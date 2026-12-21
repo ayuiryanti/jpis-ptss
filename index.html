@@ -1187,6 +1187,49 @@
     </div>
   </div>
 
+  <!-- Modal: Edit Borang -->
+  <div id="editBorangModal" class="fixed inset-0 z-[95] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full overflow-hidden border border-amber-500/50 shadow-2xl">
+      <div class="px-5 py-4 bg-navy-900 border-b border-slate-700 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-amber-400"></i> Kemaskini Borang
+        </h3>
+        <button onclick="closeEditBorangModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSaveEditBorang(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="editBorangId" />
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tajuk Borang *</label>
+          <input id="editBorangTajuk" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Unit / Portfolio</label>
+          <select id="editBorangUnit" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Paparan Kepada Siapa?</label>
+          <select id="editBorangSasaran" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+            <option value="Semua">Pensyarah & Pelajar (Kedua-duanya)</option>
+            <option value="Pensyarah">Pensyarah Sahaja</option>
+            <option value="Pelajar">Pelajar Sahaja</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
+          <label class="block text-xs font-semibold text-amber-300">Ganti Fail Baharu (Pilihan — Kosongkan jika kekalkan fail sedia ada)</label>
+          <input id="editBorangFile" type="file" accept=".pdf,.doc,.docx,image/*" onchange="previewFile(this, 'editBorangPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white" />
+          <input id="editBorangLink" type="url" placeholder="ATAU Ganti dengan Pautan / Google Form baharu" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+          <div id="editBorangPreview" class="text-xs text-slate-400"></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditBorangModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold"><i class="fa-solid fa-save mr-1"></i> Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="mt-auto border-t border-slate-800 bg-navy-900/80 py-4 text-center text-xs text-slate-500">
     &copy; 2026–2027 JPiS — Jabatan Perdagangan, Politeknik Tuanku Syed Sirajuddin (PTSS).
@@ -2714,6 +2757,105 @@
       updatePICProgramTabs();
     }
 
+    // ==================== KEBENARAN & KEMASKINI BORANG ====================
+    function canEditBorang(b) {
+      // Admin Sistem (Ketua Jabatan) boleh edit semua borang
+      if (state.currentAdmin) return true;
+      // PIC / Pensyarah yang memuat naik borang boleh edit borang sendiri
+      const uploader = String(b.Penyelaras || '').trim().toUpperCase();
+      if (state.currentLecturer) {
+        const lecName = String(getVal(state.currentLecturer, 'Nama', 'nama') || '').trim().toUpperCase();
+        if (lecName && uploader && lecName === uploader) return true;
+      }
+      if (state.currentKJ) {
+        const kjName = String(state.currentKJ.nama || '').trim().toUpperCase();
+        if (kjName && uploader && (kjName === uploader || uploader === 'KETUA PROGRAM')) return true;
+      }
+      return false;
+    }
+
+    function openEditBorangModal(borangId) {
+      const b = state.borang.find(item => item.ID === borangId);
+      if (!b) return;
+      if (!canEditBorang(b)) {
+        showToast('Anda tidak mempunyai kebenaran untuk mengemaskini borang ini.', 'error');
+        return;
+      }
+      document.getElementById('editBorangId').value = b.ID;
+      document.getElementById('editBorangTajuk').value = b.Tajuk || '';
+      document.getElementById('editBorangSasaran').value = b.Sasaran || 'Semua';
+      document.getElementById('editBorangLink').value = (b.DataUrl && b.DataUrl.startsWith('http') && !b.DataUrl.includes('drive.google.com')) ? b.DataUrl : '';
+      document.getElementById('editBorangFile').value = '';
+      document.getElementById('editBorangPreview').innerHTML = b.NamaFail ? `Fail semasa: <b>${b.NamaFail}</b>` : '';
+      delete uploadedPreviews['editBorangPreview'];
+
+      const unitSel = document.getElementById('editBorangUnit');
+      const units = getUniquePICUnits();
+      if (b.Unit && !units.includes(String(b.Unit).toUpperCase())) units.unshift(String(b.Unit).toUpperCase());
+      unitSel.innerHTML = units.map(u => `<option value="${u}" ${u === String(b.Unit || '').toUpperCase() ? 'selected' : ''}>${u}</option>`).join('');
+
+      document.getElementById('editBorangModal').classList.remove('hidden');
+    }
+
+    function closeEditBorangModal() {
+      document.getElementById('editBorangModal').classList.add('hidden');
+    }
+
+    async function handleSaveEditBorang(e) {
+      e.preventDefault();
+      const id = document.getElementById('editBorangId').value;
+      const b = state.borang.find(item => item.ID === id);
+      if (!b) return;
+
+      const tajuk = document.getElementById('editBorangTajuk').value.trim();
+      const unit = document.getElementById('editBorangUnit').value;
+      const sasaran = document.getElementById('editBorangSasaran').value;
+      const newLink = document.getElementById('editBorangLink').value.trim();
+      const newFile = uploadedPreviews['editBorangPreview'] || null;
+
+      b.Tajuk = tajuk;
+      b.Unit = unit;
+      b.Sasaran = sasaran;
+      b.Tarikh = new Date().toLocaleDateString('ms-MY') + ' (Dikemaskini)';
+
+      if (newFile) {
+        b.DataUrl = await uploadFileToDrive(newFile);
+        b.NamaFail = newFile.name;
+      } else if (newLink) {
+        b.DataUrl = newLink;
+        b.NamaFail = 'Pautan Google Form / Web';
+      }
+
+      localStorage.setItem('jpis_borang', JSON.stringify(state.borang));
+      closeEditBorangModal();
+      renderAll();
+      showToast('Borang berjaya dikemaskini!');
+
+      try {
+        await postSheetAction({
+          action: 'update_borang',
+          sheet: 'Borang',
+          id: b.ID,
+          rowData: [b.ID, b.Tajuk, b.Unit, b.Penyelaras, b.Sasaran, b.Tarikh, b.DataUrl.startsWith('data:') ? '(Lampiran Tempatan)' : b.DataUrl, b.NamaFail]
+        });
+      } catch (_) {}
+    }
+
+    async function handleDeleteBorang(borangId) {
+      const b = state.borang.find(item => item.ID === borangId);
+      if (!b || !canEditBorang(b)) return;
+      if (!confirm(`Adakah anda pasti mahu memadam borang "${b.Tajuk}"?`)) return;
+
+      state.borang = state.borang.filter(item => item.ID !== borangId);
+      localStorage.setItem('jpis_borang', JSON.stringify(state.borang));
+      renderAll();
+      showToast('Borang telah dipadam.');
+
+      try {
+        await postSheetAction({ action: 'delete_borang', sheet: 'Borang', id: borangId });
+      } catch (_) {}
+    }
+
     function renderBorangPage() {
       const container = document.getElementById('borangByUnitContainer');
       if (!container) return;
@@ -2762,6 +2904,11 @@
                 ${b.DataUrl
                   ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
                   : `<span class="text-[11px] text-slate-500 italic">Tiada fail lampiran</span>`}
+                ${canEditBorang(b) ? `
+                  <div class="flex gap-2 pt-2 border-t border-slate-700/60">
+                    <button type="button" onclick="openEditBorangModal('${b.ID}')" class="flex-1 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-[11px] font-semibold"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button>
+                    <button type="button" onclick="handleDeleteBorang('${b.ID}')" class="px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 text-[11px] font-semibold"><i class="fa-solid fa-trash"></i></button>
+                  </div>` : ''}
               </div>`;
             }).join('')}
           </div>
@@ -2891,6 +3038,11 @@
                 ${b.DataUrl
                   ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
                   : `<span class="text-[11px] text-slate-500 italic">Tiada fail lampiran</span>`}
+                ${canEditBorang(b) ? `
+                  <div class="flex gap-2 pt-2 border-t border-slate-700/60">
+                    <button type="button" onclick="openEditBorangModal('${b.ID}')" class="flex-1 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-[11px] font-semibold"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button>
+                    <button type="button" onclick="handleDeleteBorang('${b.ID}')" class="px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 text-[11px] font-semibold"><i class="fa-solid fa-trash"></i></button>
+                  </div>` : ''}
               </div>`;
             }).join('')}
           </div>
