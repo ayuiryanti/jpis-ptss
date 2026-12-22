@@ -1015,12 +1015,12 @@
           <form onsubmit="handleStudentRegister(event)" class="space-y-3 text-sm">
             <input id="regNama" required placeholder="Nama Penuh Pelajar (auto HURUF BESAR)" oninput="this.value = this.value.toUpperCase()" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white uppercase" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="regNoDaftar" required placeholder="No. Pendaftaran Pelajar" oninput="this.value = this.value.toUpperCase()" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white uppercase" />
+              <input id="regNoDaftar" required placeholder="No. Pendaftaran Pelajar" oninput="this.value = this.value.toUpperCase(); autoDetectKelasPelajar(this.value);" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white uppercase" />
               <input id="regTelefon" required placeholder="No. Telefon" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
             </div>
             <input id="regEmail" type="email" required placeholder="Emel Rasmi PTSS (cth: nama@student.ptss.edu.my)" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="regKelas" required placeholder="Kelas (cth: DAT1A)" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white uppercase" />
+              <input id="regKelas" readonly placeholder="Kelas (Auto-kesan dari rekod)" class="w-full rounded-lg bg-navy-950 border border-sky-500/40 px-3 py-2 text-sky-300 font-semibold uppercase cursor-not-allowed" />
               <select id="regProgram" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
                 <option value="DPM">DPM - Diploma Pengajian Perniagaan</option>
                 <option value="DAC">DAC - Diploma Perakaunan</option>
@@ -2329,6 +2329,31 @@
       return 'JP' + Math.random().toString(36).slice(-6).toUpperCase();
     }
 
+    function autoDetectKelasPelajar(noDaftarVal) {
+      const no = String(noDaftarVal || '').trim().toUpperCase();
+      const kelasInput = document.getElementById('regKelas');
+      const progSelect = document.getElementById('regProgram');
+      if (!kelasInput) return;
+
+      if (!no) {
+        kelasInput.value = '';
+        return;
+      }
+
+      const found = state.pelajar.find(p => String(getVal(p, 'No Pendaftaran', 'noDaftar')).trim().toUpperCase() === no);
+      if (found) {
+        const kelas = String(getVal(found, 'Kelas', 'kelas') || '').trim().toUpperCase();
+        const prog = String(getVal(found, 'Program', 'program') || '').trim().toUpperCase();
+        kelasInput.value = kelas || '';
+        if (prog && progSelect) {
+          const opt = Array.from(progSelect.options).find(o => o.value.toUpperCase() === prog);
+          if (opt) progSelect.value = opt.value;
+        }
+      } else {
+        kelasInput.value = '';
+      }
+    }
+
     async function handleStudentRegister(e) {
       e.preventDefault();
       const nama = document.getElementById('regNama').value.trim().toUpperCase();
@@ -2355,7 +2380,7 @@
         nama, noDaftar,
         document.getElementById('regEmail').value.trim(),
         document.getElementById('regTelefon').value.trim(),
-        document.getElementById('regKelas').value.trim().toUpperCase(),
+        (document.getElementById('regKelas')?.value || '').trim().toUpperCase(),
         document.getElementById('regProgram').value,
         document.getElementById('regPA').value,
         tempPass,
