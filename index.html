@@ -1,4 +1,4 @@
-index_full-v22.html
+index_full-v23.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -21,6 +21,110 @@ index_full-v22.html
         }
       }
     };
+
+    // ==================== MODUL REKOD KEHADIRAN & E-SIJIL ====================
+    function renderRekodKehadiranModule(role) {
+      const mount = document.getElementById('rekodMount-' + role);
+      if (!mount) return;
+      const user = role === 'admin' ? state.currentAdmin : role === 'kj' ? state.currentKJ : role === 'pelajar' ? state.currentStudent : state.currentLecturer;
+      const userEmail = user ? String(getVal(user, 'Email', 'email') || '').trim().toLowerCase() : '';
+      const userNoDaftar = user ? String(getVal(user, 'No Pendaftaran', 'noDaftar') || '').trim().toUpperCase() : '';
+      const userName = user ? String(getVal(user, 'Nama Penuh', 'Nama', 'nama') || '').trim() : '';
+
+      const myRecords = (state.kehadiranAktiviti || []).filter(r => {
+        if (role === 'admin' || role === 'kj') return true;
+        const idStr = String(r.idPeserta || '').trim().toUpperCase();
+        return (userNoDaftar && idStr === userNoDaftar) || (userEmail && idStr === userEmail.toUpperCase());
+      });
+
+      const cards = myRecords.length ? myRecords.map(r => {
+        const akt = (state.kalendar || []).find(a => a.id === r.aktivitiId) || {};
+        const tajuk = akt.tajuk || r.tajukAktiviti || 'Program Jabatan';
+        const tarikh = akt.tarikhMula || r.tarikh || '-';
+        const lokasi = akt.lokasi || '-';
+        const adaSijil = akt.adaSijil !== false;
+        const refNo = r.noRujukanSijil || ('PTSS/JP/' + String(r.tarikh || '2027').slice(0,4) + '/' + String(r.aktivitiId || 'PROG').slice(-4) + '/' + String(r.idPeserta || '001').slice(-4));
+        return `
+          <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-bold text-white text-sm">${tajuk}</div>
+              <div class="text-xs text-slate-400 flex flex-wrap gap-3">
+                <span><i class="fa-solid fa-calendar text-teal-400 mr-1"></i> ${tarikh}</span>
+                <span><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> ${lokasi}</span>
+                <span><i class="fa-solid fa-fingerprint text-amber-400 mr-1"></i> ${refNo}</span>
+              </div>
+              <div class="text-[11px] text-slate-300">Peserta: <b>${r.nama || userName}</b> (${r.idPeserta || '-'})</div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${adaSijil ? `
+                <button onclick="openSijilPreviewModal('${r.aktivitiId}', '${String(r.nama || userName).replace(/'/g, "\'")}', '${refNo}', '${tarikh}', '${String(tajuk).replace(/'/g, "\'")}', '${String(lokasi).replace(/'/g, "\'")}')" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-certificate"></i> Muat Turun / Cetak Sijil
+                </button>` : `
+                <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">Tiada Sijil</span>`}
+            </div>
+          </div>`;
+      }).join('') : `<div class="text-center text-slate-400 text-sm py-8 bg-navy-950/60 rounded-xl border border-slate-700/60">Belum ada rekod kehadiran program direkodkan.</div>`;
+
+      mount.innerHTML = `
+        <div class="glass-card rounded-xl p-5 border-l-4 border-l-emerald-500 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
+            <div>
+              <h3 class="font-bold text-white text-lg flex items-center gap-2"><i class="fa-solid fa-certificate text-emerald-400"></i> Rekod Kehadiran &amp; Sijil</h3>
+              <p class="text-xs text-slate-400">Senarai rekod kehadiran program yang telah diimbas QR serta muat turun E-Sijil penyertaan (jika disediakan).</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-xs text-emerald-200 font-bold">${myRecords.length} Rekod</span>
+          </div>
+          <div class="space-y-3">${cards}</div>
+        </div>`;
+    }
+
+    function openSijilPreviewModal(aktId, nama, refNo, tarikh, tajuk, lokasi) {
+      let modal = document.getElementById('sijilPreviewModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'sijilPreviewModal';
+        modal.className = 'fixed inset-0 z-[99] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4';
+        document.body.appendChild(modal);
+      }
+      const verifyUrl = window.location.origin + window.location.pathname + '?sijil=' + encodeURIComponent(refNo);
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border-8 border-double border-maroon-800 relative text-slate-900">
+          <button onclick="document.getElementById('sijilPreviewModal').remove()" class="print:hidden absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          <div class="text-center space-y-2 border-b-2 border-amber-500/60 pb-4">
+            <div class="text-xs font-bold tracking-widest uppercase text-maroon-800">Politeknik Tuanku Syed Sirajuddin (PTSS)</div>
+            <div class="text-xs font-semibold text-slate-600">Jabatan Perdagangan</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-wide text-slate-900 pt-2">SIJIL PENYERTAAN</h2>
+          </div>
+          <div class="text-center py-6 space-y-3">
+            <div class="text-xs text-slate-500">Dengan ini diperakui bahawa</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-maroon-900 uppercase border-b border-slate-300 inline-block px-6 pb-1">${nama}</div>
+            <div class="text-xs text-slate-500 pt-2">telah menghadiri dan menyertai dengan jayanya</div>
+            <div class="text-lg font-bold text-slate-800">${tajuk}</div>
+            <div class="text-xs text-slate-600">Tarikh: <b>${tarikh}</b> &nbsp;•&nbsp; Tempat: <b>${lokasi}</b></div>
+          </div>
+          <div class="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-slate-200">
+            <div class="text-left text-[11px] text-slate-600 space-y-0.5">
+              <div>No. Rujukan Unik:</div>
+              <div class="font-mono font-bold text-slate-900">${refNo}</div>
+              <div class="text-[10px] text-slate-400">Imbas QR untuk pengesahan ketulenan sijil</div>
+            </div>
+            <div id="sijilQRBox" class="p-1.5 bg-white border border-slate-300 rounded-lg"></div>
+          </div>
+          <div class="print:hidden flex justify-end gap-2 mt-5 pt-3 border-t border-slate-200">
+            <button onclick="document.getElementById('sijilPreviewModal').remove()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Tutup</button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Cetak / Simpan PDF</button>
+          </div>
+        </div>`;
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        const qrBox = document.getElementById('sijilQRBox');
+        if (qrBox && typeof QRCode !== 'undefined') {
+          qrBox.innerHTML = '';
+          new QRCode(qrBox, { text: verifyUrl, width: 72, height: 72 });
+        }
+      }, 50);
+    }
+
   </script>
   <style>
     body {
@@ -325,6 +429,7 @@ index_full-v22.html
           <button onclick="switchRoleTab('admin', 'bilik')" id="admin-tabbtn-bilik" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
           <button onclick="switchRoleTab('admin', 'kpi')" id="admin-tabbtn-kpi" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Program KPI</button>
           <button onclick="switchRoleTab('admin', 'kalendar')" id="admin-tabbtn-kalendar" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
+          <button onclick="switchRoleTab('admin', 'rekod')" id="admin-tabbtn-rekod" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i> Rekod Kehadiran</button>
           <button onclick="switchRoleTab('admin', 'hebahan')" id="admin-tabbtn-hebahan" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-rose-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('admin', 'borang')" id="admin-tabbtn-borang" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('admin', 'upload')" id="admin-tabbtn-upload" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-cloud-arrow-up mr-1 text-rose-400"></i> Upload Hebahan / Memo / Borang</button>
@@ -392,6 +497,9 @@ index_full-v22.html
         <!-- TAB: KALENDAR KJ -->
         <div id="admin-tabpane-kalendar" class="role-tabpane-admin hidden space-y-5">
           <div id="kalendarMount-admin"></div>
+        </div>
+        <div id="admin-tabpane-rekod" class="role-tabpane-admin hidden space-y-5">
+          <div id="rekodMount-admin"></div>
         </div>
 
         <!-- TAB: STATISTIK KJ -->
@@ -655,6 +763,7 @@ index_full-v22.html
           <button onclick="switchRoleTab('kj', 'bilik')" id="kj-tabbtn-bilik" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
           <button onclick="switchRoleTab('kj', 'picprogram')" id="kj-tabbtn-picprogram" class="hidden role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-check mr-1 text-teal-400"></i> PIC Program</button>
           <button onclick="switchRoleTab('kj', 'kalendar')" id="kj-tabbtn-kalendar" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
+          <button onclick="switchRoleTab('kj', 'rekod')" id="kj-tabbtn-rekod" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i> Rekod Kehadiran</button>
           <button onclick="switchRoleTab('kj', 'home')" id="kj-tabbtn-home" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-700 text-white"><i class="fa-solid fa-pen-to-square mr-1"></i> Buat Hebahan</button>
           <button onclick="switchRoleTab('kj', 'hebahan')" id="kj-tabbtn-hebahan" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-indigo-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('kj', 'borang')" id="kj-tabbtn-borang" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
@@ -824,6 +933,7 @@ index_full-v22.html
           <button onclick="switchRoleTab('lec', 'bilik')" id="lec-tabbtn-bilik" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
           <button onclick="switchRoleTab('lec', 'picprogram')" id="lec-tabbtn-picprogram" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-check mr-1 text-teal-400"></i> PIC Program</button>
           <button onclick="switchRoleTab('lec', 'kalendar')" id="lec-tabbtn-kalendar" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
+          <button onclick="switchRoleTab('lec', 'rekod')" id="lec-tabbtn-rekod" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i> Rekod Kehadiran</button>
           <button onclick="switchRoleTab('lec', 'home')" id="lec-tabbtn-home" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white"><i class="fa-solid fa-pen-to-square mr-1"></i> Buat Hebahan</button>
           <button onclick="switchRoleTab('lec', 'hebahan')" id="lec-tabbtn-hebahan" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-emerald-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('lec', 'borang')" id="lec-tabbtn-borang" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
@@ -935,6 +1045,9 @@ index_full-v22.html
         <!-- TAB: KALENDAR PENSYARAH -->
         <div id="lec-tabpane-kalendar" class="role-tabpane-lec hidden space-y-5">
           <div id="kalendarMount-lec"></div>
+        </div>
+        <div id="lec-tabpane-rekod" class="role-tabpane-lec hidden space-y-5">
+          <div id="rekodMount-lec"></div>
         </div>
 
         <!-- TAB: STATISTIK PENSYARAH -->
@@ -1086,6 +1199,7 @@ index_full-v22.html
         <div class="flex flex-wrap gap-2 border-b border-slate-700 pb-3">
           <button onclick="switchRoleTab('pelajar', 'hebahan')" id="pelajar-tabbtn-hebahan" class="role-tab-btn-pelajar px-4 py-2 rounded-lg text-sm font-semibold bg-sky-700 text-white"><i class="fa-solid fa-bullhorn mr-1"></i> Hebahan</button>
           <button onclick="switchRoleTab('pelajar', 'kalendar')" id="pelajar-tabbtn-kalendar" class="role-tab-btn-pelajar px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
+          <button onclick="switchRoleTab('pelajar', 'rekod')" id="pelajar-tabbtn-rekod" class="role-tab-btn-pelajar px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i> Rekod Kehadiran</button>
           <button onclick="switchRoleTab('pelajar', 'borang')" id="pelajar-tabbtn-borang" class="role-tab-btn-pelajar px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
         </div>
 
@@ -1100,6 +1214,9 @@ index_full-v22.html
         <!-- TAB: KALENDAR PELAJAR -->
         <div id="pelajar-tabpane-kalendar" class="role-tabpane-pelajar hidden space-y-5">
           <div id="kalendarMount-pelajar"></div>
+        </div>
+        <div id="pelajar-tabpane-rekod" class="role-tabpane-pelajar hidden space-y-5">
+          <div id="rekodMount-pelajar"></div>
         </div>
 
         <!-- TAB: BORANG PELAJAR -->
@@ -1320,10 +1437,16 @@ index_full-v22.html
           </div>
         </div>
         <div class="p-3 rounded-lg bg-navy-950/70 border border-amber-500/30 space-y-2">
+          <div class="flex flex-wrap items-center gap-4">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
             <input id="editKalAdaQR" type="checkbox" onchange="document.getElementById('editKalQRSasaranWrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-teal-500 rounded" />
             <span><i class="fa-solid fa-qrcode mr-1"></i> Ada QR Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika makluman sahaja)</span></span>
           </label>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer">
+            <input id="editKalAdaSijil" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+            <span><i class="fa-solid fa-certificate mr-1"></i> Ada Sijil Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika tiada sijil)</span></span>
+          </label>
+          </div>
           <div id="editKalQRSasaranWrap">
             <label class="block text-[11px] text-slate-300 mb-1">QR Untuk Kehadiran</label>
             <select id="editKalQRSasaran" class="w-full rounded-lg bg-navy-900 border border-teal-600/50 px-3 py-1.5 text-xs text-white font-semibold">
@@ -3141,6 +3264,8 @@ index_full-v22.html
         renderBilikModule(role);
       } else if (tabId === 'kalendar') {
         renderKalendarModule(role);
+      } else if (tabId === 'rekod') {
+        if (typeof renderRekodKehadiranModule === 'function') renderRekodKehadiranModule(role);
       } else if (tabId === 'statistik') {
         renderStudentStats();
       } else if (tabId === 'picprogram') {
@@ -5031,7 +5156,7 @@ index_full-v22.html
 
       const addFormHtml = canManage ? `
         <div class="glass-card rounded-xl p-5 border-l-4 border-l-teal-500 space-y-3">
-          <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-calendar-plus text-teal-400"></i> Tambah Aktiviti Jabatan Baharu</h3>
+          <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-calendar-plus text-teal-400"></i> Tambah Aktiviti</h3>
           <form onsubmit="handleAddKalendarAktiviti(event, '${role}')" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
             <input id="kalTajuk-${role}" required placeholder="Tajuk Aktiviti / Program" class="md:col-span-2 rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
             <input id="kalLokasi-${role}" placeholder="Lokasi" class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
@@ -5066,7 +5191,11 @@ index_full-v22.html
             <div class="md:col-span-4 p-3 rounded-lg bg-navy-950/70 border border-amber-500/30 flex flex-wrap items-center gap-4">
               <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
                 <input id="kalAdaQR-${role}" type="checkbox" checked onchange="document.getElementById('kalQRSasaranWrap-${role}').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-teal-500 rounded" />
-                <span><i class="fa-solid fa-qrcode mr-1"></i> Ada QR Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika program sekadar makluman sahaja)</span></span>
+                <span><i class="fa-solid fa-qrcode mr-1"></i> Ada QR Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika makluman sahaja)</span></span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer">
+                <input id="kalAdaSijil-${role}" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+                <span><i class="fa-solid fa-certificate mr-1"></i> Ada Sijil Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika tiada sijil)</span></span>
               </label>
               <div id="kalQRSasaranWrap-${role}" class="flex items-center gap-2">
                 <label class="text-[11px] text-slate-300 font-semibold">QR Untuk Kehadiran:</label>
@@ -5790,4 +5919,4 @@ index_full-v22.html
   </script>
 </body>
 </html>
-Displaying index_full-v22.html.
+Displaying index_full-v23.html.
