@@ -1,4 +1,4 @@
-index_full-v24.html
+index_full-v25.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3875,43 +3875,6 @@ index_full-v24.html
             </div>
           </div>
 
-          <!-- Progress / Status Setiap KPI Yang Disetkan -->
-          <div class="glass-card rounded-xl p-5 border-t-4 border-t-indigo-500 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
-              <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
-                <i class="fa-solid fa-bullseye text-indigo-500"></i> Progress / Status Setiap KPI Yang Disetkan (${kpiStatusRows.length} KPI)
-              </h3>
-              <span class="text-[11px] text-slate-400">Auto-kira berdasarkan peratus kelengkapan program</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${kpiStatusRows.length ? kpiStatusRows.map(row => {
-                const barCls = row.avgPct === 100 ? 'bg-emerald-500' : row.avgPct >= 50 ? 'bg-sky-500' : row.count > 0 ? 'bg-amber-500' : 'bg-slate-300';
-                const statusBadge = row.avgPct === 100
-                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Selesai (100%)</span>'
-                  : row.count > 0
-                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-600 text-white">Sedang Berjalan (${row.avgPct}%)</span>`
-                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-600 text-white">Belum Ada Program</span>';
-                return `
-                  <div class="bg-navy-900 rounded-xl p-3.5 border border-slate-700/80 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wide ${row.type==='KPI PTSS'?'text-maroon-700':'text-indigo-600'}">${row.type}</span>
-                        <div class="font-semibold text-xs text-white leading-snug">${row.name}</div>
-                      </div>
-                      ${statusBadge}
-                    </div>
-                    <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                      <div class="h-full ${barCls} transition-all" style="width: ${row.avgPct}%"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-400">
-                      <span>${row.count} program direkodkan</span>
-                      <span>${row.doneCount}/${row.count} program lengkap 100%</span>
-                    </div>
-                  </div>`;
-              }).join('') : '<div class="text-xs text-slate-400 py-3">Tiada KPI disetkan lagi dalam Pengurusan KPI Program.</div>'}
-            </div>
-          </div>
-
           ${reminders.length ? `
           <div class="glass-card rounded-xl p-4 border-l-4 border-l-rose-500 bg-rose-950/25 space-y-2">
             <div class="text-xs font-bold text-rose-300 uppercase flex items-center gap-2"><i class="fa-solid fa-bell animate-bounce"></i> Peringatan Automatik (${reminders.length})</div>
@@ -3923,8 +3886,42 @@ index_full-v24.html
           <!-- Senarai Pemantauan Program KPI & Progress Bar -->
           <div class="glass-card rounded-xl p-5 space-y-4">
             <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list-check text-amber-400 mr-1"></i> Pemantauan Pelan Tindakan & Progress Bar (${state.kpiPrograms.length})</h3>
-            <div class="space-y-3">
-              ${state.kpiPrograms.length ? state.kpiPrograms.map((p, idx) => {
+            <div class="space-y-4">
+              ${state.kpiPrograms.length ? (() => {
+                const withIdx = state.kpiPrograms.map((p, idx) => ({ p, idx }));
+                const getTeras = (x) => String(x.p.teras || 'Tiada Teras').trim();
+                const getNoKpi = (x) => {
+                  const s = String(x.p.kpiPTSS || x.p.kpiPOLYCC || '').trim();
+                  const m = s.match(/(\d+(?:\.\d+)*)/);
+                  return m ? m[1] : '999';
+                };
+                const cmpNo = (a, b) => {
+                  const pa = a.split('.').map(n => parseInt(n, 10) || 0);
+                  const pb = b.split('.').map(n => parseInt(n, 10) || 0);
+                  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                    const diff = (pa[i] || 0) - (pb[i] || 0);
+                    if (diff !== 0) return diff;
+                  }
+                  return 0;
+                };
+                const groups = {};
+                withIdx.forEach(item => {
+                  const t = getTeras(item);
+                  if (!groups[t]) groups[t] = [];
+                  groups[t].push(item);
+                });
+                return Object.keys(groups).sort((a, b) => cmpNo(a, b) || a.localeCompare(b)).map(teras => {
+                  const items = groups[teras].sort((a, b) => cmpNo(getNoKpi(a), getNoKpi(b)));
+                  return `
+                    <div class="rounded-xl border border-slate-700/80 bg-navy-950/60 p-3.5 space-y-3">
+                      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-700/70">
+                        <h4 class="font-bold text-amber-300 text-xs sm:text-sm flex items-center gap-2">
+                          <i class="fa-solid fa-layer-group text-amber-400"></i> ${teras}
+                        </h4>
+                        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] text-slate-300 font-semibold">${items.length} program</span>
+                      </div>
+                      <div class="space-y-3">
+                        ${items.map(({ p, idx }) => {
                 const pct = calcKPIProgress(p);
                 const barCls = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-amber-500';
                 return `
@@ -3959,7 +3956,11 @@ index_full-v24.html
                       </div>
                     </div>
                   </div>`;
-              }).join('') : `<div class="text-xs text-slate-500 text-center py-6">Belum ada program KPI direkodkan.</div>`}
+                        }).join('')}
+                      </div>
+                    </div>`;
+                }).join('');
+              })() : `<div class="text-xs text-slate-500 text-center py-6">Belum ada program KPI direkodkan.</div>`}
             </div>
           </div>
 
@@ -5968,4 +5969,4 @@ index_full-v24.html
   </script>
 </body>
 </html>
-Displaying index_full-v24.html.
+Displaying index_full-v25.html.
