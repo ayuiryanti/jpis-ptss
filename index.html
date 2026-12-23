@@ -1,4 +1,4 @@
-index_full-v19.html
+index_full-v20.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1227,6 +1227,106 @@ index_full-v19.html
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeEditBorangModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Batal</button>
           <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold"><i class="fa-solid fa-save mr-1"></i> Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <!-- Modal: Edit Aktiviti Kalendar -->
+  <div id="editKalendarModal" class="fixed inset-0 z-[96] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scroll border border-teal-500/50 shadow-2xl">
+      <div class="px-5 py-4 bg-navy-900 border-b border-slate-700 flex items-center justify-between sticky top-0 z-10">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-teal-400"></i> Edit Aktiviti Kalendar
+        </h3>
+        <button type="button" onclick="closeEditKalendarModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSaveEditKalendarAktiviti(event)" class="p-5 space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="editKalId" />
+        <input type="hidden" id="editKalRole" />
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tajuk Aktiviti / Program *</label>
+          <input id="editKalTajuk" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Tarikh Mula *</label>
+            <input id="editKalTarikhMula" type="date" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Tarikh Tamat</label>
+            <input id="editKalTarikhTamat" type="date" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Mula</label>
+            <input id="editKalMasaMula" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Tamat</label>
+            <input id="editKalMasaTamat" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Sah Hadir Mula</label>
+            <input id="editKalSahMula" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Sah Hadir Tamat</label>
+            <input id="editKalSahTamat" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Lokasi</label>
+          <input id="editKalLokasi" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">GPS Lat</label>
+            <input id="editKalLat" placeholder="cth: 6.4402" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">GPS Lng</label>
+            <input id="editKalLng" placeholder="cth: 100.3484" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Radius (m)</label>
+            <input id="editKalRadius" type="number" min="10" value="100" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Kategori</label>
+            <select id="editKalKategori" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+              <option value="Mesyuarat">Mesyuarat</option>
+              <option value="Kursus / Bengkel">Kursus / Bengkel</option>
+              <option value="Program Pelajar">Program Pelajar</option>
+              <option value="Peperiksaan">Peperiksaan</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Sasaran</label>
+            <select id="editKalSasaran" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+              <option value="Semua">Semua</option>
+              <option value="Pensyarah">Pensyarah</option>
+              <option value="Pelajar">Pelajar</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Keterangan</label>
+          <textarea id="editKalKet" rows="2" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="handleDeleteKalendarAktiviti(document.getElementById('editKalId').value, document.getElementById('editKalRole').value)" class="px-4 py-2 rounded-lg bg-rose-800 hover:bg-rose-700 text-white font-semibold"><i class="fa-solid fa-trash mr-1"></i> Padam</button>
+          <button type="button" onclick="closeEditKalendarModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold"><i class="fa-solid fa-save mr-1"></i> Simpan Perubahan</button>
         </div>
       </form>
     </div>
@@ -4367,12 +4467,89 @@ index_full-v19.html
 
     function canManageKalendar(role) {
       if (role === 'admin') return true;
-      if (role === 'lec' && state.currentLecturer) {
-        const email = getVal(state.currentLecturer, 'Email', 'email');
-        const unit = String(getVal(state.currentLecturer, 'PIC Unit', 'picUnit') || '').trim();
-        return isStaffKP(email) || Boolean(unit);
-      }
+      if (role === 'lec' && state.currentLecturer) return true;
       return false;
+    }
+
+    function canEditKalendarAktiviti(akt, role) {
+      if (role === 'admin') return true;
+      const user = getCurrentUserForAttendance();
+      if (!user) return false;
+      const creator = String(getVal(akt, 'Dicipta Oleh', 'createdBy') || '').trim().toLowerCase();
+      return Boolean(creator) && creator === String(user.identifier).trim().toLowerCase();
+    }
+
+
+    function openEditKalendarModal(id, role) {
+      const a = (state.kalendar || []).find(item => String(getVal(item, 'ID', 'id')) === String(id));
+      if (!a) return;
+      if (!canEditKalendarAktiviti(a, role)) {
+        showToast('Anda tiada kebenaran untuk mengedit aktiviti ini.', 'error');
+        return;
+      }
+      document.getElementById('editKalId').value = id;
+      document.getElementById('editKalRole').value = role;
+      document.getElementById('editKalTajuk').value = getVal(a, 'Tajuk Aktiviti', 'tajuk') || '';
+      document.getElementById('editKalTarikhMula').value = String(getVal(a, 'Tarikh Mula', 'tarikhMula') || '').slice(0, 10);
+      document.getElementById('editKalTarikhTamat').value = String(getVal(a, 'Tarikh Tamat', 'tarikhTamat') || '').slice(0, 10);
+      document.getElementById('editKalMasaMula').value = getVal(a, 'Masa Mula', 'masaMula') || '';
+      document.getElementById('editKalMasaTamat').value = getVal(a, 'Masa Tamat', 'masaTamat') || '';
+      document.getElementById('editKalSahMula').value = getVal(a, 'Masa Sah Mula', 'masaSahMula') || '';
+      document.getElementById('editKalSahTamat').value = getVal(a, 'Masa Sah Tamat', 'masaSahTamat') || '';
+      document.getElementById('editKalLokasi').value = getVal(a, 'Lokasi', 'lokasi') || '';
+      document.getElementById('editKalLat').value = getVal(a, 'GPS Lat', 'gpsLat') || '';
+      document.getElementById('editKalLng').value = getVal(a, 'GPS Lng', 'gpsLng') || '';
+      document.getElementById('editKalRadius').value = getVal(a, 'GPS Radius', 'gpsRadius') || 100;
+      document.getElementById('editKalKategori').value = getVal(a, 'Kategori', 'kategori') || 'Lain-lain';
+      document.getElementById('editKalSasaran').value = getVal(a, 'Sasaran', 'sasaran') || 'Semua';
+      document.getElementById('editKalKet').value = getVal(a, 'Keterangan', 'keterangan') || '';
+      document.getElementById('editKalendarModal').classList.remove('hidden');
+    }
+
+    function closeEditKalendarModal() {
+      document.getElementById('editKalendarModal').classList.add('hidden');
+    }
+
+    async function handleSaveEditKalendarAktiviti(e) {
+      e.preventDefault();
+      const id = document.getElementById('editKalId').value;
+      const role = document.getElementById('editKalRole').value;
+      const a = (state.kalendar || []).find(item => String(getVal(item, 'ID', 'id')) === String(id));
+      if (!a || !canEditKalendarAktiviti(a, role)) return;
+
+      const tMula = document.getElementById('editKalTarikhMula').value;
+      const tTamat = document.getElementById('editKalTarikhTamat').value || tMula;
+      a['Tajuk Aktiviti'] = document.getElementById('editKalTajuk').value.trim();
+      a['Tarikh Mula'] = tMula;
+      a['Tarikh Tamat'] = tTamat;
+      a['Masa Mula'] = document.getElementById('editKalMasaMula').value;
+      a['Masa Tamat'] = document.getElementById('editKalMasaTamat').value;
+      a['Masa Sah Mula'] = document.getElementById('editKalSahMula').value;
+      a['Masa Sah Tamat'] = document.getElementById('editKalSahTamat').value;
+      a['Lokasi'] = document.getElementById('editKalLokasi').value.trim();
+      a['GPS Lat'] = document.getElementById('editKalLat').value.trim();
+      a['GPS Lng'] = document.getElementById('editKalLng').value.trim();
+      a['GPS Radius'] = parseInt(document.getElementById('editKalRadius').value || '100', 10) || 100;
+      a['Kategori'] = document.getElementById('editKalKategori').value;
+      a['Sasaran'] = document.getElementById('editKalSasaran').value;
+      a['Keterangan'] = document.getElementById('editKalKet').value.trim();
+
+      localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
+      closeEditKalendarModal();
+      renderKalendarModule(role);
+      showToast('Aktiviti berjaya dikemaskini.');
+    }
+
+    async function handleDeleteKalendarAktiviti(id, role) {
+      const a = (state.kalendar || []).find(item => String(getVal(item, 'ID', 'id')) === String(id));
+      if (!a || !canEditKalendarAktiviti(a, role)) return;
+      if (!confirm(`Adakah anda pasti mahu memadam aktiviti "${getVal(a, 'Tajuk Aktiviti', 'tajuk')}"?`)) return;
+
+      state.kalendar = (state.kalendar || []).filter(item => String(getVal(item, 'ID', 'id')) !== String(id));
+      localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
+      closeEditKalendarModal();
+      renderKalendarModule(role);
+      showToast('Aktiviti telah dipadam.');
     }
 
     function canViewEventQR(akt, role) {
@@ -4938,6 +5115,9 @@ index_full-v19.html
                       ${canViewEventQR(a, role) ? `
                         <button onclick="openQRModal('${id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-qrcode mr-1"></i> Papar QR</button>
                         <button onclick="openLaporanHadirModal('${id}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold"><i class="fa-solid fa-clipboard-list mr-1"></i> Laporan (${countHadir})</button>
+                      ` : ''}
+                      ${canEditKalendarAktiviti(a, role) ? `
+                        <button onclick="openEditKalendarModal('${id}', '${role}')" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button>
                       ` : ''}
                       ${alreadyJoined
                         ? `<span class="px-3 py-1.5 rounded-lg bg-emerald-900/70 border border-emerald-600/40 text-emerald-200 text-[11px] font-semibold"><i class="fa-solid fa-check mr-1"></i> Telah Hadir</span>`
@@ -5544,4 +5724,4 @@ index_full-v19.html
   </script>
 </body>
 </html>
-Displaying index_full-v19.html.
+Displaying index_full-v20.html.
