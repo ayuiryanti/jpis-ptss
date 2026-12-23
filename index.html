@@ -1,4 +1,4 @@
-index.html
+index_full-v19.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -655,7 +655,7 @@ index.html
           <button onclick="switchRoleTab('kj', 'bilik')" id="kj-tabbtn-bilik" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
           <button onclick="switchRoleTab('kj', 'picprogram')" id="kj-tabbtn-picprogram" class="hidden role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-check mr-1 text-teal-400"></i> PIC Program</button>
           <button onclick="switchRoleTab('kj', 'kalendar')" id="kj-tabbtn-kalendar" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
-          <button onclick="switchRoleTab('kj', 'home')" id="kj-tabbtn-home" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-700 text-white"><i class="fa-solid fa-diagram-project mr-1"></i> Hebahan Unit</button>
+          <button onclick="switchRoleTab('kj', 'home')" id="kj-tabbtn-home" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-700 text-white"><i class="fa-solid fa-pen-to-square mr-1"></i> Buat Hebahan</button>
           <button onclick="switchRoleTab('kj', 'hebahan')" id="kj-tabbtn-hebahan" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-indigo-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('kj', 'borang')" id="kj-tabbtn-borang" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('kj', 'program')" id="kj-tabbtn-program" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-graduation-cap mr-1 text-sky-400"></i> <span id="kjProgTabLabel">Program</span></button>
@@ -824,7 +824,7 @@ index.html
           <button onclick="switchRoleTab('lec', 'bilik')" id="lec-tabbtn-bilik" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
           <button onclick="switchRoleTab('lec', 'picprogram')" id="lec-tabbtn-picprogram" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-check mr-1 text-teal-400"></i> PIC Program</button>
           <button onclick="switchRoleTab('lec', 'kalendar')" id="lec-tabbtn-kalendar" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
-          <button onclick="switchRoleTab('lec', 'home')" id="lec-tabbtn-home" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white"><i class="fa-solid fa-diagram-project mr-1"></i> Hebahan Unit</button>
+          <button onclick="switchRoleTab('lec', 'home')" id="lec-tabbtn-home" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white"><i class="fa-solid fa-pen-to-square mr-1"></i> Buat Hebahan</button>
           <button onclick="switchRoleTab('lec', 'hebahan')" id="lec-tabbtn-hebahan" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-emerald-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('lec', 'borang')" id="lec-tabbtn-borang" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('lec', 'program')" id="lec-tabbtn-program" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-graduation-cap mr-1 text-sky-400"></i> <span id="lecProgTabLabel">Program</span></button>
@@ -1351,7 +1351,7 @@ index.html
         updateLecturerAuthUI();
         if (state.currentLecturer) {
           updateProgramTabLabels('lec');
-          const hasPortfolio = Boolean(String(getVal(state.currentLecturer, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(state.currentLecturer, 'Email', 'email'));
+          const hasPortfolio = hasValidPortfolio(state.currentLecturer);
           switchRoleTab('lec', hasPortfolio ? 'home' : 'hebahan');
           renderPenyelarasDropdowns();
           renderAllHebahan();
@@ -2001,7 +2001,7 @@ index.html
       // Sesi tidak disimpan supaya wajib login setiap kali masuk
       document.getElementById('lecLoginPassword').value = '';
       updateLecturerAuthUI();
-      const hasPort = Boolean(String(getVal(found, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(found, 'Email', 'email'));
+      const hasPort = hasValidPortfolio(found);
       switchRoleTab('lec', hasPort ? 'home' : 'hebahan');
       renderCalendarDashboard();
       renderPenyelarasDropdowns();
@@ -2054,7 +2054,7 @@ index.html
         state.currentLecturer = found;
         // Sesi tidak disimpan supaya wajib login setiap kali masuk
         updateLecturerAuthUI();
-        const hasPort = Boolean(String(getVal(found, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(found, 'Email', 'email'));
+        const hasPort = hasValidPortfolio(found);
         switchRoleTab('lec', hasPort ? 'home' : 'hebahan');
         renderCalendarDashboard();
         renderPenyelarasDropdowns();
@@ -2068,6 +2068,21 @@ index.html
       // Sesi dikosongkan
       updateLecturerAuthUI();
       showToast('Anda telah log keluar dari Dashboard Pensyarah.');
+    }
+
+    
+    function hasValidUnit(lec) {
+      if (!lec) return false;
+      const raw = String(getVal(lec, 'PIC Unit', 'picUnit') || '').trim();
+      const cleaned = raw.toLowerCase();
+      if (!cleaned || ['-', '—', 'tiada', 'none', 'null', 'n/a', 'na', 'tidak ada', 'nil', '0'].includes(cleaned)) {
+        return false;
+      }
+      return true;
+    }
+    function hasValidPortfolio(lec) {
+      if (!lec) return false;
+      return hasValidUnit(lec) || isStaffKP(getVal(lec, 'Email', 'email'));
     }
 
     function isStaffKP(email) {
@@ -2134,15 +2149,14 @@ index.html
       }
       badgeBox.innerHTML = `<div class="flex flex-wrap gap-1.5">${badges.join('')}</div>`;
       const unitTabBtn = document.getElementById('lec-tabbtn-home');
-      const hasPortfolio = Boolean(unit || isKP);
+      const hasPortfolio = hasValidPortfolio(s);
       if (unitTabBtn) {
-        if (hasPortfolio) unitTabBtn.classList.remove('hidden');
-        else unitTabBtn.classList.add('hidden');
+        unitTabBtn.classList.toggle('hidden', !hasPortfolio);
       }
       if (unitCard) {
-        if (hasPortfolio) unitCard.classList.remove('hidden');
-        else unitCard.classList.add('hidden');
+        unitCard.classList.toggle('hidden', !hasPortfolio);
       }
+      if (typeof updatePICProgramTabs === 'function') updatePICProgramTabs();
       if (!hasPortfolio) {
         const homePane = document.getElementById('lec-tabpane-home');
         if (homePane && !homePane.classList.contains('hidden')) {
@@ -2984,14 +2998,16 @@ index.html
     function switchRoleTab(role, tabId) {
       document.querySelectorAll('.role-tabpane-' + role).forEach(p => p.classList.add('hidden'));
       document.querySelectorAll('.role-tab-btn-' + role).forEach(b => {
-        b.className = 'role-tab-btn-' + role + ' px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        const isHidden = b.classList.contains('hidden');
+        b.className = (isHidden ? 'hidden ' : '') + 'role-tab-btn-' + role + ' px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
       });
       const pane = document.getElementById(role + '-tabpane-' + tabId);
       if (pane) pane.classList.remove('hidden');
       const btn = document.getElementById(role + '-tabbtn-' + tabId);
       if (btn) {
+        const isHidden = btn.classList.contains('hidden');
         const activeColor = role === 'admin' ? 'bg-maroon-800' : role === 'kj' ? 'bg-indigo-700' : role === 'pelajar' ? 'bg-sky-700' : 'bg-emerald-700';
-        btn.className = 'role-tab-btn-' + role + ' px-4 py-2 rounded-lg text-sm font-semibold ' + activeColor + ' text-white';
+        btn.className = (isHidden ? 'hidden ' : '') + 'role-tab-btn-' + role + ' px-4 py-2 rounded-lg text-sm font-semibold ' + activeColor + ' text-white';
       }
 
       if (tabId === 'home') {
@@ -4745,7 +4761,7 @@ index.html
       const firstDay = new Date(y, m, 1).getDay(); // 0=Ahd
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       const dayCells = [];
-      for (let i = 0; i < firstDay; i++) dayCells.push('<div class="h-16 sm:h-20 bg-navy-950/30 rounded-lg border border-slate-800/40"></div>');
+      for (let i = 0; i < firstDay; i++) dayCells.push('<div class="min-h-[84px] sm:min-h-[104px] bg-navy-950/30 rounded-lg border border-slate-800/40"></div>');
 
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -4755,16 +4771,18 @@ index.html
           return iso >= tm && iso <= tt;
         });
         const isSelected = state.kalendarSelectedDate === iso;
-        const dots = dayEvents.slice(0, 3).map(a => {
+        const maxShow = 3;
+        const eventBadges = dayEvents.slice(0, maxShow).map(a => {
           const kat = getVal(a, 'Kategori', 'kategori') || 'Lain-lain';
           const st = KAL_KATEGORI_STYLE[kat] || KAL_KATEGORI_STYLE['Lain-lain'];
-          return `<span class="w-2 h-2 rounded-full ${st.dot}" title="${getVal(a,'Tajuk Aktiviti','tajuk')}"></span>`;
+          const tajuk = String(getVal(a, 'Tajuk Aktiviti', 'tajuk') || '-');
+          return `<div class="w-full px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold leading-tight truncate text-white ${st.dot}" title="${tajuk.replace(/"/g, '&quot;')}">${tajuk}</div>`;
         }).join('');
 
         dayCells.push(`
-          <button onclick="selectKalendarDate('${iso}', '${role}')" class="h-16 sm:h-20 p-1.5 rounded-lg border text-left flex flex-col justify-between transition ${isSelected ? 'bg-teal-900/50 border-teal-400' : dayEvents.length ? 'bg-navy-900/90 border-slate-600 hover:border-teal-500/70' : 'bg-navy-950/60 border-slate-800/70 hover:bg-slate-800/40'}">
-            <span class="text-xs font-bold ${isSelected ? 'text-teal-200' : 'text-slate-200'}">${d}</span>
-            <div class="flex flex-wrap gap-1">${dots}${dayEvents.length > 3 ? `<span class="text-[9px] text-slate-400">+${dayEvents.length - 3}</span>` : ''}</div>
+          <button onclick="selectKalendarDate('${iso}', '${role}')" class="min-h-[84px] sm:min-h-[104px] p-1 sm:p-1.5 rounded-lg border text-left flex flex-col items-stretch gap-1 overflow-hidden transition ${isSelected ? 'bg-teal-900/20 border-teal-500 ring-1 ring-teal-500' : dayEvents.length ? 'bg-navy-900/90 border-slate-600 hover:border-teal-500/70' : 'bg-navy-950/60 border-slate-800/70 hover:bg-slate-800/40'}">
+            <span class="text-xs font-bold leading-none ${isSelected ? 'text-teal-700' : 'text-slate-200'}">${d}</span>
+            <div class="flex flex-col gap-0.5 w-full overflow-hidden">${eventBadges}${dayEvents.length > maxShow ? `<span class="text-[9px] font-semibold text-slate-400 leading-none">+${dayEvents.length - maxShow} lagi</span>` : ''}</div>
           </button>`);
       }
 
@@ -5526,4 +5544,4 @@ index.html
   </script>
 </body>
 </html>
-Displaying index.html.
+Displaying index_full-v19.html.
