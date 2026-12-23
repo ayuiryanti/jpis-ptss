@@ -1,4 +1,4 @@
-index_full-v20.html
+index_full-v21.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1311,11 +1311,25 @@ index_full-v20.html
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Sasaran</label>
+            <label class="block text-xs text-slate-300 mb-1">Sasaran Paparan</label>
             <select id="editKalSasaran" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
               <option value="Semua">Semua</option>
               <option value="Pensyarah">Pensyarah</option>
               <option value="Pelajar">Pelajar</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-navy-950/70 border border-amber-500/30 space-y-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
+            <input id="editKalAdaQR" type="checkbox" onchange="document.getElementById('editKalQRSasaranWrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-teal-500 rounded" />
+            <span><i class="fa-solid fa-qrcode mr-1"></i> Ada QR Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika makluman sahaja)</span></span>
+          </label>
+          <div id="editKalQRSasaranWrap">
+            <label class="block text-[11px] text-slate-300 mb-1">QR Untuk Kehadiran</label>
+            <select id="editKalQRSasaran" class="w-full rounded-lg bg-navy-900 border border-teal-600/50 px-3 py-1.5 text-xs text-white font-semibold">
+              <option value="Semua">Pelajar & Pensyarah (Kedua-duanya)</option>
+              <option value="Pelajar">Pelajar Sahaja</option>
+              <option value="Pensyarah">Pensyarah Sahaja</option>
             </select>
           </div>
         </div>
@@ -4502,6 +4516,10 @@ index_full-v20.html
       document.getElementById('editKalRadius').value = getVal(a, 'GPS Radius', 'gpsRadius') || 100;
       document.getElementById('editKalKategori').value = getVal(a, 'Kategori', 'kategori') || 'Lain-lain';
       document.getElementById('editKalSasaran').value = getVal(a, 'Sasaran', 'sasaran') || 'Semua';
+      const adaQRVal = String(getVal(a, 'Ada QR', 'adaQR') || 'Ya').toLowerCase() !== 'tidak';
+      document.getElementById('editKalAdaQR').checked = adaQRVal;
+      document.getElementById('editKalQRSasaranWrap').classList.toggle('hidden', !adaQRVal);
+      document.getElementById('editKalQRSasaran').value = getVal(a, 'QR Sasaran', 'qrSasaran') || 'Semua';
       document.getElementById('editKalKet').value = getVal(a, 'Keterangan', 'keterangan') || '';
       document.getElementById('editKalendarModal').classList.remove('hidden');
     }
@@ -4532,6 +4550,8 @@ index_full-v20.html
       a['GPS Radius'] = parseInt(document.getElementById('editKalRadius').value || '100', 10) || 100;
       a['Kategori'] = document.getElementById('editKalKategori').value;
       a['Sasaran'] = document.getElementById('editKalSasaran').value;
+      a['Ada QR'] = document.getElementById('editKalAdaQR').checked ? 'Ya' : 'Tidak';
+      a['QR Sasaran'] = document.getElementById('editKalQRSasaran').value;
       a['Keterangan'] = document.getElementById('editKalKet').value.trim();
 
       localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
@@ -4550,6 +4570,21 @@ index_full-v20.html
       closeEditKalendarModal();
       renderKalendarModule(role);
       showToast('Aktiviti telah dipadam.');
+    }
+
+
+    function hasEventQR(akt) {
+      const v = String(getVal(akt, 'Ada QR', 'adaQR') || 'Ya').trim().toLowerCase();
+      return v !== 'tidak' && v !== 'false' && v !== 'no' && v !== '0';
+    }
+
+    function canUserAttendByQR(akt, role) {
+      if (!hasEventQR(akt)) return false;
+      const qrSas = String(getVal(akt, 'QR Sasaran', 'qrSasaran') || 'Semua').trim();
+      if (qrSas === 'Semua') return true;
+      if (role === 'pelajar' && qrSas === 'Pelajar') return true;
+      if (role === 'lec' && qrSas === 'Pensyarah') return true;
+      return false;
     }
 
     function canViewEventQR(akt, role) {
@@ -4596,12 +4631,14 @@ index_full-v20.html
       const sasaran = document.getElementById(`kalSasaran-${role}`).value;
       const ket = document.getElementById(`kalKet-${role}`).value.trim();
 
+      const adaQR = document.getElementById(`kalAdaQR-${role}`) ? document.getElementById(`kalAdaQR-${role}`).checked : true;
+      const qrSasaran = document.getElementById(`kalQRSasaran-${role}`)?.value || 'Semua';
       const user = getCurrentUserForAttendance();
       const createdBy = user ? String(user.identifier).trim().toLowerCase() : (role === 'admin' ? 'admin' : '');
       const item = {
         ID: id, 'Tajuk Aktiviti': tajuk, 'Tarikh Mula': tMula, 'Tarikh Tamat': tTamat,
         'Masa Mula': mMula, 'Masa Tamat': mTamat, Lokasi: lokasi, Kategori: kategori,
-        Sasaran: sasaran, Keterangan: ket,
+        Sasaran: sasaran, 'Ada QR': adaQR ? 'Ya' : 'Tidak', 'QR Sasaran': qrSasaran, Keterangan: ket,
         'Dicipta Oleh': createdBy,
         'Masa Sah Mula': sahMula,
         'Masa Sah Tamat': sahTamat,
@@ -4781,6 +4818,21 @@ index_full-v20.html
       }
       const akt = state.kalendar.find(a => String(getVal(a,'ID','id')) === String(aktId));
       if (!akt) return showToast('Aktiviti tidak ditemui.', 'error');
+
+      if (!hasEventQR(akt)) {
+        showToast('Program ini adalah makluman sahaja (tiada pengesahan kehadiran QR).', 'warn');
+        return;
+      }
+      const qrSas = String(getVal(akt, 'QR Sasaran', 'qrSasaran') || 'Semua').trim();
+      const userPeranan = String(user.peranan || '').toLowerCase();
+      if (qrSas === 'Pelajar' && !userPeranan.includes('pelajar')) {
+        showToast('QR kehadiran program ini adalah khas untuk Pelajar sahaja.', 'warn');
+        return;
+      }
+      if (qrSas === 'Pensyarah' && userPeranan.includes('pelajar')) {
+        showToast('QR kehadiran program ini adalah khas untuk Pensyarah sahaja.', 'warn');
+        return;
+      }
 
       const already = (state.kehadiranAktiviti || []).find(r =>
         String(getVal(r,'ID Aktiviti','idAktiviti')) === String(aktId) &&
@@ -5007,10 +5059,24 @@ index_full-v20.html
               <input id="kalMasaTamat-${role}" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white" />
             </div>
             <select id="kalSasaran-${role}" class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-              <option value="Semua">Semua (Staf & Pelajar)</option>
-              <option value="Pensyarah">Pensyarah Sahaja</option>
-              <option value="Pelajar">Pelajar Sahaja</option>
+              <option value="Semua">Paparan: Semua (Staf & Pelajar)</option>
+              <option value="Pensyarah">Paparan: Pensyarah Sahaja</option>
+              <option value="Pelajar">Paparan: Pelajar Sahaja</option>
             </select>
+            <div class="md:col-span-4 p-3 rounded-lg bg-navy-950/70 border border-amber-500/30 flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
+                <input id="kalAdaQR-${role}" type="checkbox" checked onchange="document.getElementById('kalQRSasaranWrap-${role}').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-teal-500 rounded" />
+                <span><i class="fa-solid fa-qrcode mr-1"></i> Ada QR Kehadiran? <span class="font-normal text-slate-400">(Nyah-tanda jika program sekadar makluman sahaja)</span></span>
+              </label>
+              <div id="kalQRSasaranWrap-${role}" class="flex items-center gap-2">
+                <label class="text-[11px] text-slate-300 font-semibold">QR Untuk Kehadiran:</label>
+                <select id="kalQRSasaran-${role}" class="rounded-lg bg-navy-900 border border-teal-600/50 px-2.5 py-1.5 text-xs text-white font-semibold">
+                  <option value="Semua">Pelajar & Pensyarah (Kedua-duanya)</option>
+                  <option value="Pelajar">Pelajar Sahaja</option>
+                  <option value="Pensyarah">Pensyarah Sahaja</option>
+                </select>
+              </div>
+            </div>
             <div class="md:col-span-4 p-3 rounded-lg bg-navy-950/70 border border-teal-500/30 grid grid-cols-1 md:grid-cols-5 gap-2.5 items-end">
               <div class="md:col-span-5 text-[11px] font-bold text-teal-300"><i class="fa-solid fa-shield-halved mr-1"></i> Kawalan Pengesahan Kehadiran (Pilihan)</div>
               <div>
@@ -5109,10 +5175,10 @@ index_full-v20.html
                       ${(getVal(a,'GPS Lat','gpsLat') && getVal(a,'GPS Lng','gpsLng'))
                         ? `<div class="text-[10px] text-sky-300"><i class="fa-solid fa-location-crosshairs mr-1"></i>Kawalan Lokasi GPS: Radius <b>${getVal(a,'GPS Radius','gpsRadius') || 100}m</b></div>`
                         : ''}
-                      <div class="text-[10px] text-slate-500">Sasaran: <b>${sas}</b> • Rekod Hadir: <b class="text-emerald-300">${countHadir}</b></div>
+                      <div class="text-[10px] text-slate-500">Sasaran: <b>${sas}</b>${hasEventQR(a) ? ` • QR Hadir: <b class="text-teal-600">${getVal(a,'QR Sasaran','qrSasaran') || 'Semua'}</b> • Rekod Hadir: <b class="text-emerald-300">${countHadir}</b>` : ` • <span class="px-1.5 py-0.5 rounded bg-slate-700 text-white font-semibold">Makluman Sahaja</span>`}</div>
                     </div>
                     <div class="flex flex-wrap gap-2 pt-1">
-                      ${canViewEventQR(a, role) ? `
+                      ${hasEventQR(a) && canViewEventQR(a, role) ? `
                         <button onclick="openQRModal('${id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-qrcode mr-1"></i> Papar QR</button>
                         <button onclick="openLaporanHadirModal('${id}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold"><i class="fa-solid fa-clipboard-list mr-1"></i> Laporan (${countHadir})</button>
                       ` : ''}
@@ -5121,7 +5187,7 @@ index_full-v20.html
                       ` : ''}
                       ${alreadyJoined
                         ? `<span class="px-3 py-1.5 rounded-lg bg-emerald-900/70 border border-emerald-600/40 text-emerald-200 text-[11px] font-semibold"><i class="fa-solid fa-check mr-1"></i> Telah Hadir</span>`
-                        : (role !== 'admin' ? `<button onclick="confirmProgramAttendance('${id}', '${role}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-check-circle mr-1"></i> Sahkan Kehadiran</button>` : '')}
+                        : (role !== 'admin' && canUserAttendByQR(a, role) ? `<button onclick="confirmProgramAttendance('${id}', '${role}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-check-circle mr-1"></i> Sahkan Kehadiran</button>` : '')}
                     </div>
                   </div>`;
               }).join('') : `<div class="col-span-full text-center text-xs text-slate-500 py-6">Tiada aktiviti dijumpai.</div>`}
@@ -5724,4 +5790,4 @@ index_full-v20.html
   </script>
 </body>
 </html>
-Displaying index_full-v20.html.
+Displaying index_full-v21.html.
