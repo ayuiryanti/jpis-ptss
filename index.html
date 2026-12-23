@@ -5175,7 +5175,7 @@ index_full-v21.html
                       ${(getVal(a,'GPS Lat','gpsLat') && getVal(a,'GPS Lng','gpsLng'))
                         ? `<div class="text-[10px] text-sky-300"><i class="fa-solid fa-location-crosshairs mr-1"></i>Kawalan Lokasi GPS: Radius <b>${getVal(a,'GPS Radius','gpsRadius') || 100}m</b></div>`
                         : ''}
-                      <div class="text-[10px] text-slate-500">Sasaran: <b>${sas}</b>${hasEventQR(a) ? ` • QR Hadir: <b class="text-teal-600">${getVal(a,'QR Sasaran','qrSasaran') || 'Semua'}</b> • Rekod Hadir: <b class="text-emerald-300">${countHadir}</b>` : ` • <span class="px-1.5 py-0.5 rounded bg-slate-700 text-white font-semibold">Makluman Sahaja</span>`}</div>
+                      <div class="text-[10px] text-slate-500">Sasaran: <b>${sas}</b>${hasEventQR(a) ? ` • QR Hadir: <b class="text-teal-600">${getVal(a,'QR Sasaran','qrSasaran') || 'Semua'}</b> • Rekod Hadir: <b class="text-emerald-300">${countHadir}</b>` : ` • <span class="px-1.5 py-0.5 rounded bg-slate-700 text-white font-semibold">Makluman</span>`}</div>
                     </div>
                     <div class="flex flex-wrap gap-2 pt-1">
                       ${hasEventQR(a) && canViewEventQR(a, role) ? `
