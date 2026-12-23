@@ -1,4 +1,4 @@
-index_full-v26.html
+index_full-v27.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5170,6 +5170,30 @@ index_full-v26.html
       showToast('Fail CSV laporan kehadiran berjaya dimuat turun.');
     }
 
+    const KAL_EVENT_PALETTE = [
+      { bg: 'bg-sky-600', border: 'border-l-4 border-l-sky-500', badge: 'bg-sky-600 text-white' },
+      { bg: 'bg-emerald-600', border: 'border-l-4 border-l-emerald-500', badge: 'bg-emerald-600 text-white' },
+      { bg: 'bg-purple-600', border: 'border-l-4 border-l-purple-500', badge: 'bg-purple-600 text-white' },
+      { bg: 'bg-amber-600', border: 'border-l-4 border-l-amber-500', badge: 'bg-amber-600 text-white' },
+      { bg: 'bg-rose-600', border: 'border-l-4 border-l-rose-500', badge: 'bg-rose-600 text-white' },
+      { bg: 'bg-teal-600', border: 'border-l-4 border-l-teal-500', badge: 'bg-teal-600 text-white' },
+      { bg: 'bg-indigo-600', border: 'border-l-4 border-l-indigo-500', badge: 'bg-indigo-600 text-white' },
+      { bg: 'bg-pink-600', border: 'border-l-4 border-l-pink-500', badge: 'bg-pink-600 text-white' },
+      { bg: 'bg-cyan-600', border: 'border-l-4 border-l-cyan-500', badge: 'bg-cyan-600 text-white' },
+      { bg: 'bg-orange-600', border: 'border-l-4 border-l-orange-500', badge: 'bg-orange-600 text-white' },
+      { bg: 'bg-fuchsia-600', border: 'border-l-4 border-l-fuchsia-500', badge: 'bg-fuchsia-600 text-white' },
+      { bg: 'bg-lime-600', border: 'border-l-4 border-l-lime-500', badge: 'bg-lime-600 text-white' }
+    ];
+    function getKalendarEventColor(a) {
+      const key = String(getVal(a, 'Tajuk Aktiviti', 'tajuk') || getVal(a, 'ID', 'id') || 'Acara').trim().toUpperCase();
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = ((hash << 5) - hash) + key.charCodeAt(i);
+        hash |= 0;
+      }
+      return KAL_EVENT_PALETTE[Math.abs(hash) % KAL_EVENT_PALETTE.length];
+    }
+
     function renderKalendarModule(role) {
       const mount = document.getElementById('kalendarMount-' + role);
       if (!mount) return;
@@ -5204,10 +5228,9 @@ index_full-v26.html
         const isSelected = state.kalendarSelectedDate === iso;
         const maxShow = 3;
         const eventBadges = dayEvents.slice(0, maxShow).map(a => {
-          const kat = getVal(a, 'Kategori', 'kategori') || 'Lain-lain';
-          const st = KAL_KATEGORI_STYLE[kat] || KAL_KATEGORI_STYLE['Lain-lain'];
+          const evCol = getKalendarEventColor(a);
           const tajuk = String(getVal(a, 'Tajuk Aktiviti', 'tajuk') || '-');
-          return `<div class="w-full px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold leading-tight truncate text-white ${st.dot}" title="${tajuk.replace(/"/g, '&quot;')}">${tajuk}</div>`;
+          return `<div class="w-full px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold leading-tight truncate text-white shadow-sm ${evCol.bg}" title="${tajuk.replace(/"/g, '&quot;')}">${tajuk}</div>`;
         }).join('');
 
         dayCells.push(`
@@ -5366,11 +5389,12 @@ index_full-v26.html
                   String(getVal(r,'No Daftar / Emel','identifier')).toLowerCase() === String(user.identifier).toLowerCase()
                 );
 
+                const evCol = getKalendarEventColor(a);
                 return `
-                  <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2.5 flex flex-col justify-between">
+                  <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 ${evCol.border} shadow-sm space-y-2.5 flex flex-col justify-between">
                     <div class="space-y-1.5">
                       <div class="flex items-start justify-between gap-2">
-                        <div class="font-bold text-white text-sm">${tajuk}</div>
+                        <div class="font-bold text-white text-sm flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${evCol.bg}"></span><span>${tajuk}</span></div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${st.badge}">${kat}</span>
                       </div>
                       <div class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-1">
@@ -6000,5 +6024,4 @@ index_full-v26.html
   </script>
 </body>
 </html>
-Download
-Displaying index_full-v26.html.
+Displaying index_full-v27.html.
