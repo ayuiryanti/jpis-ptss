@@ -1,3 +1,5 @@
+index.html
+100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
 <head>
@@ -1349,7 +1351,8 @@
         updateLecturerAuthUI();
         if (state.currentLecturer) {
           updateProgramTabLabels('lec');
-          switchRoleTab('lec', 'home');
+          const hasPortfolio = Boolean(String(getVal(state.currentLecturer, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(state.currentLecturer, 'Email', 'email'));
+          switchRoleTab('lec', hasPortfolio ? 'home' : 'hebahan');
           renderPenyelarasDropdowns();
           renderAllHebahan();
         }
@@ -1998,6 +2001,8 @@
       // Sesi tidak disimpan supaya wajib login setiap kali masuk
       document.getElementById('lecLoginPassword').value = '';
       updateLecturerAuthUI();
+      const hasPort = Boolean(String(getVal(found, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(found, 'Email', 'email'));
+      switchRoleTab('lec', hasPort ? 'home' : 'hebahan');
       renderCalendarDashboard();
       renderPenyelarasDropdowns();
       renderAllHebahan();
@@ -2049,6 +2054,8 @@
         state.currentLecturer = found;
         // Sesi tidak disimpan supaya wajib login setiap kali masuk
         updateLecturerAuthUI();
+        const hasPort = Boolean(String(getVal(found, 'PIC Unit', 'picUnit')).trim()) || isStaffKP(getVal(found, 'Email', 'email'));
+        switchRoleTab('lec', hasPort ? 'home' : 'hebahan');
         renderCalendarDashboard();
         renderPenyelarasDropdowns();
         renderAllHebahan();
@@ -2126,9 +2133,21 @@
         badges.push(`<span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs">Pensyarah</span>`);
       }
       badgeBox.innerHTML = `<div class="flex flex-wrap gap-1.5">${badges.join('')}</div>`;
+      const unitTabBtn = document.getElementById('lec-tabbtn-home');
+      const hasPortfolio = Boolean(unit || isKP);
+      if (unitTabBtn) {
+        if (hasPortfolio) unitTabBtn.classList.remove('hidden');
+        else unitTabBtn.classList.add('hidden');
+      }
       if (unitCard) {
-        if (unit || isKP) unitCard.classList.remove('hidden');
+        if (hasPortfolio) unitCard.classList.remove('hidden');
         else unitCard.classList.add('hidden');
+      }
+      if (!hasPortfolio) {
+        const homePane = document.getElementById('lec-tabpane-home');
+        if (homePane && !homePane.classList.contains('hidden')) {
+          switchRoleTab('lec', 'hebahan');
+        }
       }
     }
 
@@ -5507,3 +5526,4 @@
   </script>
 </body>
 </html>
+Displaying index.html.
