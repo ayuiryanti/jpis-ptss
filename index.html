@@ -1,4 +1,4 @@
-index_full-v25.html
+index_full-v26.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3910,24 +3910,55 @@ index_full-v25.html
                   if (!groups[t]) groups[t] = [];
                   groups[t].push(item);
                 });
-                return Object.keys(groups).sort((a, b) => cmpNo(a, b) || a.localeCompare(b)).map(teras => {
+                const terasThemes = [
+                  { box: 'border-l-4 border-l-sky-600 border-sky-200 bg-sky-50/40', header: 'bg-sky-100/70 border-sky-200', title: 'text-sky-900', icon: 'text-sky-600', count: 'bg-sky-700 text-white' },
+                  { box: 'border-l-4 border-l-emerald-600 border-emerald-200 bg-emerald-50/40', header: 'bg-emerald-100/70 border-emerald-200', title: 'text-emerald-900', icon: 'text-emerald-600', count: 'bg-emerald-700 text-white' },
+                  { box: 'border-l-4 border-l-purple-600 border-purple-200 bg-purple-50/40', header: 'bg-purple-100/70 border-purple-200', title: 'text-purple-900', icon: 'text-purple-600', count: 'bg-purple-700 text-white' },
+                  { box: 'border-l-4 border-l-amber-500 border-amber-200 bg-amber-50/40', header: 'bg-amber-100/70 border-amber-200', title: 'text-amber-900', icon: 'text-amber-600', count: 'bg-amber-600 text-white' },
+                  { box: 'border-l-4 border-l-rose-600 border-rose-200 bg-rose-50/40', header: 'bg-rose-100/70 border-rose-200', title: 'text-rose-900', icon: 'text-rose-600', count: 'bg-rose-700 text-white' },
+                  { box: 'border-l-4 border-l-teal-600 border-teal-200 bg-teal-50/40', header: 'bg-teal-100/70 border-teal-200', title: 'text-teal-900', icon: 'text-teal-600', count: 'bg-teal-700 text-white' },
+                  { box: 'border-l-4 border-l-indigo-600 border-indigo-200 bg-indigo-50/40', header: 'bg-indigo-100/70 border-indigo-200', title: 'text-indigo-900', icon: 'text-indigo-600', count: 'bg-indigo-700 text-white' },
+                  { box: 'border-l-4 border-l-pink-600 border-pink-200 bg-pink-50/40', header: 'bg-pink-100/70 border-pink-200', title: 'text-pink-900', icon: 'text-pink-600', count: 'bg-pink-700 text-white' }
+                ];
+                const kpiPalettes = [
+                  { border: 'border-l-4 border-l-blue-500', badge: 'bg-blue-700 text-white' },
+                  { border: 'border-l-4 border-l-emerald-500', badge: 'bg-emerald-700 text-white' },
+                  { border: 'border-l-4 border-l-violet-500', badge: 'bg-violet-700 text-white' },
+                  { border: 'border-l-4 border-l-orange-500', badge: 'bg-orange-600 text-white' },
+                  { border: 'border-l-4 border-l-rose-500', badge: 'bg-rose-700 text-white' },
+                  { border: 'border-l-4 border-l-cyan-600', badge: 'bg-cyan-700 text-white' },
+                  { border: 'border-l-4 border-l-fuchsia-600', badge: 'bg-fuchsia-700 text-white' },
+                  { border: 'border-l-4 border-l-lime-600', badge: 'bg-lime-700 text-white' }
+                ];
+                return Object.keys(groups).sort((a, b) => cmpNo(a, b) || a.localeCompare(b)).map((teras, tIdx) => {
+                  const th = terasThemes[tIdx % terasThemes.length];
                   const items = groups[teras].sort((a, b) => cmpNo(getNoKpi(a), getNoKpi(b)));
+                  const kpiColorMap = {};
+                  let kpiCounter = 0;
                   return `
-                    <div class="rounded-xl border border-slate-700/80 bg-navy-950/60 p-3.5 space-y-3">
-                      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-700/70">
-                        <h4 class="font-bold text-amber-300 text-xs sm:text-sm flex items-center gap-2">
-                          <i class="fa-solid fa-layer-group text-amber-400"></i> ${teras}
+                    <div class="rounded-xl border p-3.5 space-y-3 ${th.box}">
+                      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${th.header}">
+                        <h4 class="font-bold text-xs sm:text-sm flex items-center gap-2 ${th.title}">
+                          <i class="fa-solid fa-layer-group ${th.icon}"></i> ${teras}
                         </h4>
-                        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] text-slate-300 font-semibold">${items.length} program</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${th.count}">${items.length} program</span>
                       </div>
                       <div class="space-y-3">
                         ${items.map(({ p, idx }) => {
+                const kpiCode = getNoKpi({ p });
+                if (!(kpiCode in kpiColorMap)) {
+                  kpiColorMap[kpiCode] = kpiPalettes[kpiCounter % kpiPalettes.length];
+                  kpiCounter++;
+                }
+                const kp = kpiColorMap[kpiCode];
+                const kpiLabel = String(p.kpiPTSS || p.kpiPOLYCC || '').trim();
                 const pct = calcKPIProgress(p);
                 const barCls = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-amber-500';
                 return `
-                  <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2.5">
+                  <div class="bg-navy-900 rounded-xl p-4 border border-slate-200 ${kp.border} shadow-sm space-y-2.5">
                     <div class="flex flex-wrap items-start justify-between gap-2">
-                      <div>
+                      <div class="space-y-1">
+                        ${kpiLabel ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${kp.badge}">${kpiLabel}</span>` : ''}
                         <div class="font-bold text-white text-sm">${p.namaProgram}</div>
                         <div class="text-[11px] text-slate-400">${[p.teras, p.kpiPTSS, p.kpiPOLYCC, p.iltizam, p.catalyst].filter(Boolean).join(' • ') || 'Umum'}</div>
                         <div class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-diagram-project text-purple-400 mr-1"></i> PIC: <b>${p.pic}</b> ${p.pegawai ? `• Pegawai: <b>${p.pegawai}</b>` : ''}</div>
@@ -5969,4 +6000,5 @@ index_full-v25.html
   </script>
 </body>
 </html>
-Displaying index_full-v25.html.
+Download
+Displaying index_full-v26.html.
