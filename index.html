@@ -1,4 +1,4 @@
-index_full-v46.html
+index_full-v48.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1973,8 +1973,8 @@ index_full-v46.html
           localStorage.setItem('jpis_hebahan', JSON.stringify(hebahan));
         }
         if (Array.isArray(kalendar)) {
-          state.kalendar = kalendar;
-          localStorage.setItem('jpis_kalendar', JSON.stringify(kalendar));
+          state.kalendar = kalendar.filter(a => a && (getVal(a, 'Tajuk Aktiviti', 'tajukAktiviti', 'Tajuk', 'tajuk', 'Tajuk Program', 'Nama Aktiviti') || getVal(a, 'ID', 'id')));
+          localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
         }
         if (Array.isArray(kehadiranAkt)) {
           state.kehadiranAktiviti = kehadiranAkt;
@@ -2360,7 +2360,19 @@ index_full-v46.html
 
     // ==================== STAF ====================
     function getVal(obj, ...keys) {
-      for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== '') return obj[k];
+      if (!obj || typeof obj !== 'object') return '';
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return obj[k];
+      }
+      // Fallback carian tanpa mengira huruf besar/kecil & ruang kosong
+      const normMap = {};
+      for (const ok of Object.keys(obj)) {
+        normMap[ok.trim().toLowerCase().replace(/\s+/g, ' ')] = obj[ok];
+      }
+      for (const k of keys) {
+        const nk = String(k).trim().toLowerCase().replace(/\s+/g, ' ');
+        if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') return normMap[nk];
+      }
       return '';
     }
 
@@ -4173,10 +4185,11 @@ index_full-v46.html
     }
 
     function toggleKPI411Fields(role) {
-      const sel = document.getElementById(`kpiPTSS-${role}`);
       const box = document.getElementById(`kpi411Box-${role}`);
-      if (!sel || !box) return;
-      box.classList.toggle('hidden', !isKPI411(sel.value));
+      if (!box) return;
+      const checked = Array.from(document.querySelectorAll(`.kpi-ptss-${role}:checked`)).map(c => c.value);
+      const has411 = checked.some(v => isKPI411(v));
+      box.classList.toggle('hidden', !has411);
     }
 
     function buildKPI411SummaryCardHTML() {
@@ -4791,19 +4804,27 @@ index_full-v46.html
                   <label class="block text-xs text-slate-300 mb-1">Nama Program / Aktiviti *</label>
                   <input id="kpiNama-${role}" required placeholder="cth: Bengkel Keusahawanan Digital" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-300 mb-1">Teras (Jika ada)</label>
-                  <select id="kpiTeras-${role}" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                    <option value="">-- Tiada / Pilih Teras --</option>
-                    ${terasList.map(t => `<option value="${t}">${t}</option>`).join('')}
-                  </select>
+                <div class="md:col-span-3">
+                  <label class="block text-xs text-slate-300 mb-1 font-semibold">Teras (Boleh pilih lebih dari 1)</label>
+                  <div class="max-h-36 overflow-y-auto rounded-lg bg-navy-900 border border-slate-700 p-2.5 flex flex-wrap gap-2">
+                    ${terasList.map(t => `
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 hover:border-amber-500 text-xs text-slate-200">
+                        <input type="checkbox" value="${t}" class="kpi-teras-${role} w-3.5 h-3.5 accent-amber-500 rounded" />
+                        <span>${t}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-300 mb-1">KPI PTSS (Jika ada)</label>
-                  <select id="kpiPTSS-${role}" onchange="toggleKPI411Fields('${role}')" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                    <option value="">-- Tiada --</option>
-                    ${state.kpiMaster.kpiPTSS.map(k => `<option value="${k}">${k}</option>`).join('')}
-                  </select>
+                <div class="md:col-span-3">
+                  <label class="block text-xs text-slate-300 mb-1 font-semibold">KPI PTSS (Boleh pilih lebih dari 1)</label>
+                  <div class="max-h-36 overflow-y-auto rounded-lg bg-navy-900 border border-slate-700 p-2.5 flex flex-wrap gap-2">
+                    ${state.kpiMaster.kpiPTSS.map(k => `
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 hover:border-indigo-500 text-xs text-slate-200">
+                        <input type="checkbox" value="${k}" onchange="toggleKPI411Fields('${role}')" class="kpi-ptss-${role} w-3.5 h-3.5 accent-indigo-500 rounded" />
+                        <span>${k}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                   <div id="kpi411Box-${role}" class="hidden mt-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-300 space-y-3">
                     <div>
                       <div class="text-xs font-bold text-indigo-800 mb-1.5"><i class="fa-solid fa-layer-group mr-1"></i> Pilih Program KPI PTSS 4.1.1 (Boleh pilih lebih dari 1)</div>
@@ -4828,29 +4849,42 @@ index_full-v46.html
                     </div>
                   </div>
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-300 mb-1">KPI POLYCC (Jika ada)</label>
-                  <select id="kpiPOLYCC-${role}" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                    <option value="">-- Tiada --</option>
-                    ${state.kpiMaster.kpiPOLYCC.map(k => `<option value="${k}">${k}</option>`).join('')}
-                  </select>
+                <div class="md:col-span-3">
+                  <label class="block text-xs text-slate-300 mb-1 font-semibold">KPI POLYCC (Boleh pilih lebih dari 1)</label>
+                  <div class="max-h-36 overflow-y-auto rounded-lg bg-navy-900 border border-slate-700 p-2.5 flex flex-wrap gap-2">
+                    ${state.kpiMaster.kpiPOLYCC.map(k => `
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 hover:border-sky-500 text-xs text-slate-200">
+                        <input type="checkbox" value="${k}" class="kpi-polycc-${role} w-3.5 h-3.5 accent-sky-500 rounded" />
+                        <span>${k}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-300 mb-1">Iltizam (Jika ada)</label>
-                  <select id="kpiIltizam-${role}" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                    <option value="">-- Tiada --</option>
-                    ${state.kpiMaster.iltizam.map(k => `<option value="${k}">${k}</option>`).join('')}
-                  </select>
+                <div class="md:col-span-3">
+                  <label class="block text-xs text-slate-300 mb-1 font-semibold">Iltizam (Boleh pilih lebih dari 1)</label>
+                  <div class="max-h-36 overflow-y-auto rounded-lg bg-navy-900 border border-slate-700 p-2.5 flex flex-wrap gap-2">
+                    ${state.kpiMaster.iltizam.map(k => `
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 hover:border-emerald-500 text-xs text-slate-200">
+                        <input type="checkbox" value="${k}" class="kpi-iltizam-${role} w-3.5 h-3.5 accent-emerald-500 rounded" />
+                        <span>${k}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-xs text-slate-300 mb-1 font-semibold">PIC / PORTFOLIO (Boleh pilih lebih dari 1)</label>
+                  <div class="max-h-36 overflow-y-auto rounded-lg bg-navy-900 border border-slate-700 p-2.5 flex flex-wrap gap-2">
+                    ${units.map(u => `
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 hover:border-purple-500 text-xs text-slate-200">
+                        <input type="checkbox" value="${u}" class="kpi-pic-${role} w-3.5 h-3.5 accent-purple-500 rounded" />
+                        <span>${u}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs text-slate-300 mb-1">Catalyst (Jika ada)</label>
                   <input id="kpiCatalyst-${role}" placeholder="Masukkan Catalyst..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-300 mb-1">PIC (PORTFOLIO)</label>
-                  <select id="kpiPIC-${role}" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                    ${units.map(u => `<option value="${u}">${u}</option>`).join('')}
-                  </select>
                 </div>
                 <div>
                   <label class="block text-xs text-slate-300 mb-1">Nama Pegawai (Jika ada)</label>
@@ -5089,8 +5123,12 @@ index_full-v46.html
         if (url) gambarUrls.push(url);
       }
 
-      const kpiPTSSVal = document.getElementById(`kpiPTSS-${role}`).value;
-      const is411 = isKPI411(kpiPTSSVal);
+      const terasVals = Array.from(document.querySelectorAll(`.kpi-teras-${role}:checked`)).map(c => c.value);
+      const kpiPTSSVals = Array.from(document.querySelectorAll(`.kpi-ptss-${role}:checked`)).map(c => c.value);
+      const kpiPOLYCCVals = Array.from(document.querySelectorAll(`.kpi-polycc-${role}:checked`)).map(c => c.value);
+      const iltizamVals = Array.from(document.querySelectorAll(`.kpi-iltizam-${role}:checked`)).map(c => c.value);
+      const picVals = Array.from(document.querySelectorAll(`.kpi-pic-${role}:checked`)).map(c => c.value);
+      const is411 = kpiPTSSVals.some(v => isKPI411(v));
       const selected411Progs = is411 ? Array.from(document.querySelectorAll(`.kpi411-prog-${role}:checked`)).map(c => c.value) : [];
       const tempohJam = is411 ? Math.max(0, parseInt(document.getElementById(`kpi411Jam-${role}`)?.value || 0, 10) || 0) : 0;
       const tempohMinit = is411 ? Math.max(0, Math.min(59, parseInt(document.getElementById(`kpi411Minit-${role}`)?.value || 0, 10) || 0)) : 0;
@@ -5101,12 +5139,12 @@ index_full-v46.html
         tempohJam: tempohJam,
         tempohMinit: tempohMinit,
         namaProgram: document.getElementById(`kpiNama-${role}`).value.trim(),
-        teras: document.getElementById(`kpiTeras-${role}`).value,
-        kpiPTSS: document.getElementById(`kpiPTSS-${role}`).value,
-        kpiPOLYCC: document.getElementById(`kpiPOLYCC-${role}`).value,
-        iltizam: document.getElementById(`kpiIltizam-${role}`).value,
+        teras: terasVals.join(', '),
+        kpiPTSS: kpiPTSSVals.join(', '),
+        kpiPOLYCC: kpiPOLYCCVals.join(', '),
+        iltizam: iltizamVals.join(', '),
         catalyst: document.getElementById(`kpiCatalyst-${role}`).value.trim(),
-        pic: document.getElementById(`kpiPIC-${role}`).value,
+        pic: picVals.join(', '),
         pegawai: document.getElementById(`kpiPegawai-${role}`).value,
         cadanganTarikh: document.getElementById(`kpiTarikhCad-${role}`).value,
         tarikhSebenar: document.getElementById(`kpiTarikhSeb-${role}`).value,
@@ -6177,19 +6215,19 @@ index_full-v46.html
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${listEvents.length ? listEvents.map(a => {
-                const id = getVal(a, 'ID', 'id');
-                const tajuk = getVal(a, 'Tajuk Aktiviti', 'tajuk');
-                const tMula = getVal(a, 'Tarikh Mula', 'tarikhMula');
+                const id = getVal(a, 'ID', 'id', 'ID Aktiviti', 'aktivitiId');
+                const tajuk = getVal(a, 'Tajuk Aktiviti', 'tajukAktiviti', 'Tajuk', 'tajuk', 'Tajuk Program', 'Nama Aktiviti') || 'Aktiviti Tanpa Tajuk';
+                const tMula = getVal(a, 'Tarikh Mula', 'tarikhMula', 'Tarikh', 'tarikh');
                 const tTamat = getVal(a, 'Tarikh Tamat', 'tarikhTamat') || tMula;
                 const mMula = getVal(a, 'Masa Mula', 'masaMula');
                 const mTamat = getVal(a, 'Masa Tamat', 'masaTamat');
                 const masaText = (mMula || mTamat) ? `${mMula || ''} – ${mTamat || ''}` : 'Sepanjang Hari';
-                const lokasi = getVal(a, 'Lokasi', 'lokasi') || '-';
+                const lokasi = getVal(a, 'Lokasi', 'lokasi', 'Tempat', 'tempat') || '-';
                 const kat = getVal(a, 'Kategori', 'kategori') || 'Lain-lain';
                 const sas = getVal(a, 'Sasaran', 'sasaran') || 'Semua';
-                const ket = getVal(a, 'Keterangan', 'keterangan');
+                const ket = getVal(a, 'Keterangan', 'keterangan', 'Catatan', 'catatan');
                 const st = KAL_KATEGORI_STYLE[kat] || KAL_KATEGORI_STYLE['Lain-lain'];
-                const countHadir = (state.kehadiranAktiviti || []).filter(r => String(getVal(r,'ID Aktiviti','idAktiviti')) === String(id)).length;
+                const countHadir = id ? (state.kehadiranAktiviti || []).filter(r => String(getVal(r,'ID Aktiviti','idAktiviti','aktivitiId')).trim() === String(id).trim()).length : 0;
                 const alreadyJoined = user && (state.kehadiranAktiviti || []).some(r =>
                   String(getVal(r,'ID Aktiviti','idAktiviti')) === String(id) &&
                   String(getVal(r,'No Daftar / Emel','identifier')).toLowerCase() === String(user.identifier).toLowerCase()
@@ -6830,4 +6868,4 @@ index_full-v46.html
   </script>
 </body>
 </html>
-Displaying index_full-v46.html.
+Displaying index_full-v48.html.
