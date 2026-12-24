@@ -1,4 +1,4 @@
-index_full-v32.html
+index_full-v33.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3904,6 +3904,27 @@ index_full-v32.html
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             ${cards}
           </div>
+          ${(() => {
+            const akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
+            if (!akt411.length) return '';
+            return `
+              <div class="pt-4 mt-2 border-t border-slate-700/70 space-y-2.5">
+                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check"></i> Senarai Aktiviti KPI PTSS 4.1.1 Berdaftar (${akt411.length})
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${akt411.map(a => `
+                    <div class="bg-navy-900/90 rounded-lg p-3 border border-indigo-500/30 flex items-start justify-between gap-2 text-xs">
+                      <div class="space-y-0.5 min-w-0">
+                        <div class="font-bold text-white truncate">${a.nama || '-'}</div>
+                        <div class="text-[11px] text-slate-400">Program: <b class="text-sky-300">${a.program411 || 'Semua'}</b> &bull; Tarikh: ${a.tarikh || '-'}</div>
+                        ${a.penyelaras ? `<div class="text-[10px] text-slate-500">Penyelaras: ${a.penyelaras}</div>` : ''}
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-indigo-700 text-white font-bold shrink-0">${a.jam411 || 0} Jam</span>
+                    </div>`).join('')}
+                </div>
+              </div>`;
+          })()}
         </div>`;
     }
 
@@ -4084,6 +4105,7 @@ index_full-v32.html
           </div>` : ''}
 
           ${buildKPI411SummaryCardHTML()}
+          ${buildSDGMonitoringCardHTML()}
 
           <!-- Senarai Pemantauan Program KPI & Progress Bar -->
           <div class="glass-card rounded-xl p-5 space-y-4">
@@ -4200,19 +4222,7 @@ index_full-v32.html
 
 
           
-          <!-- Ringkasan SDG Hujung Tahun -->
-          <div class="glass-card rounded-xl p-5 border-t-4 border-t-emerald-500 space-y-3">
-            <h3 class="font-bold text-white text-sm"><i class="fa-solid fa-earth-asia text-emerald-400 mr-1"></i> Jumlah Program Mengikut SDG (Rumusan Hujung Tahun)</h3>
-            ${Object.keys(sdgTotals).length ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                ${Object.entries(sdgTotals).map(([s, c]) => `
-                  <div class="flex items-center justify-between bg-navy-900 rounded-lg px-3 py-2 border border-slate-700/70">
-                    <span class="text-slate-200 truncate pr-2">${s}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold shrink-0">${c}</span>
-                  </div>`).join('')}
-              </div>` : `<div class="text-xs text-slate-500">Tiada data SDG direkodkan lagi.</div>`}
           </div>
-        </div>
       `;
     }
 
@@ -6276,4 +6286,4 @@ index_full-v32.html
   </script>
 </body>
 </html>
-Displaying index_full-v32.html.
+Displaying index_full-v33.html.
