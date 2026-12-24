@@ -1,4 +1,4 @@
-index_full-v45.html
+index_full-v46.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -135,7 +135,10 @@ index_full-v45.html
               <h3 class="font-bold text-white text-lg flex items-center gap-2"><i class="fa-solid fa-certificate text-emerald-400"></i> Rekod Kehadiran &amp; Sijil</h3>
               <p class="text-xs text-slate-400">Senarai rekod kehadiran program yang telah diimbas QR serta paparan preview, muat turun &amp; cetak E-Sijil penyertaan (A4 Portrait).</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-xs text-emerald-200 font-bold">${myRecords.length} Rekod</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-xs text-emerald-200 font-bold">${myRecords.length} Rekod</span>
+              ${getRefreshBtnHTML()}
+            </div>
           </div>
           <div class="space-y-3">${cards}</div>
         </div>`;
@@ -707,7 +710,7 @@ index_full-v45.html
         <!-- TAB: HEBAHAN KJ -->
         <div id="admin-tabpane-hebahan" class="role-tabpane-admin hidden space-y-4">
           <div class="glass-card rounded-xl p-5 space-y-4">
-            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-rose-400"></i> Semua Hebahan & Memo Jabatan</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-rose-400"></i> Semua Hebahan & Memo Jabatan</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button></div>
             <div id="hebahanList-admin" class="space-y-3 max-h-[600px] overflow-y-auto custom-scroll"></div>
           </div>
         </div>
@@ -784,7 +787,7 @@ index_full-v45.html
 
         <div class="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-white text-sm">Direktori Staf Berdaftar</h3>
+            <div class="flex items-center gap-2"><h3 class="font-bold text-white text-sm">Direktori Staf Berdaftar</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow"><i class="fa-solid fa-rotate"></i> Kemaskini</button></div>
             <input id="searchStaf" oninput="renderStafTable()" placeholder="Cari nama/gred/unit..." class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white w-48" />
           </div>
           <div class="overflow-x-auto custom-scroll flex-1">
@@ -825,7 +828,7 @@ index_full-v45.html
 
         <div class="lg:col-span-2 glass-card rounded-xl p-5">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-white text-sm">Senarai Pelajar Sah (Whitelist)</h3>
+            <div class="flex items-center gap-2"><h3 class="font-bold text-white text-sm">Senarai Pelajar Sah (Whitelist)</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow"><i class="fa-solid fa-rotate"></i> Kemaskini</button></div>
             <input id="searchWhitelist" oninput="renderWhitelistTable()" placeholder="Cari nama/no daftar..." class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white w-48" />
           </div>
           <div class="overflow-x-auto custom-scroll max-h-96">
@@ -853,7 +856,7 @@ index_full-v45.html
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="searchStatusPelajar" oninput="renderStatusPelajarTable()" placeholder="Cari nama / no daftar / kelas..." class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white w-56" />
-              <select id="filterStatusPelajar" onchange="renderStatusPelajarTable()" class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white">
+              <button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button><select id="filterStatusPelajar" onchange="renderStatusPelajarTable()" class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white">
                 <option value="ALL">Semua Status</option>
                 <option value="Aktif">Aktif</option>
                 <option value="Latihan Industri">Latihan Industri</option>
@@ -1039,7 +1042,7 @@ index_full-v45.html
         <!-- TAB: HEBAHAN KP -->
         <div id="kj-tabpane-hebahan" class="role-tabpane-kj hidden space-y-4">
           <div class="glass-card rounded-xl p-5 space-y-4">
-            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-indigo-400"></i> Hebahan Terkini</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-indigo-400"></i> Hebahan Terkini</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button></div>
             <div id="hebahanList-kj" class="space-y-3 max-h-[600px] overflow-y-auto custom-scroll"></div>
           </div>
         </div>
@@ -1283,7 +1286,7 @@ index_full-v45.html
           <!-- Hebahan Pensyarah (Berkumpul mengikut Penyelaras / Unit) -->
       <div class="glass-card rounded-xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-emerald-400"></i> Hebahan & Memo Khas Pensyarah (Dikumpulkan Mengikut Penyelaras / Unit)</h3>
+          <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-emerald-400"></i> Hebahan & Memo Khas Pensyarah (Dikumpulkan Mengikut Penyelaras / Unit)</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button>
         </div>
         <div id="hebahanList-pensyarah" class="space-y-4"></div>
       </div>
@@ -1325,7 +1328,7 @@ index_full-v45.html
           <button onclick="setBorangViewRole('Pelajar')" id="brole-Pelajar" class="brole-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Pelajar</button>
           <button onclick="setBorangViewRole('Semua')" id="brole-Semua" class="brole-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Semua (Admin)</button>
         </div>
-        <input id="searchBorang" oninput="renderBorangPage()" placeholder="Cari nama borang / unit..." class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white w-56" />
+        <div class="flex flex-wrap items-center gap-2"><input id="searchBorang" oninput="renderBorangPage()" placeholder="Cari nama borang / unit..." class="rounded-lg bg-navy-900 border border-slate-700 px-3 py-1.5 text-xs text-white w-56" /><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button></div>
       </div>
 
       <!-- Senarai Borang Mengikut Unit -->
@@ -1429,7 +1432,7 @@ index_full-v45.html
         <!-- TAB: HEBAHAN PELAJAR -->
         <div id="pelajar-tabpane-hebahan" class="role-tabpane-pelajar space-y-4">
           <div class="glass-card rounded-xl p-5 space-y-4">
-            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-sky-400"></i> Hebahan & Memo Pelajar (Dikumpulkan Mengikut Penyelaras / Unit)</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-sky-400"></i> Hebahan & Memo Pelajar (Dikumpulkan Mengikut Penyelaras / Unit)</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button></div>
             <div id="hebahanList-pelajar" class="space-y-4 max-h-[600px] overflow-y-auto custom-scroll"></div>
           </div>
         </div>
@@ -1897,6 +1900,36 @@ index_full-v45.html
     async function postSheetAction(payload) {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
       return await res.json();
+    }
+
+    
+    // ==================== BUTANG KEMASKINI / REFRESH SERAGAM (SEMUA TAB) ====================
+    async function refreshAllModulesFromSheet(btnEl) {
+      let origHtml = '';
+      if (btnEl) {
+        origHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Mengemaskini...';
+      }
+      try {
+        await syncAllData(false);
+        // Segerakkan juga matriks kehadiran jika pengguna berada di panel berkaitan
+        if (typeof fetchKehadiran === 'function') {
+          const kalPane = document.querySelector('.role-tabpane-lec:not(.hidden), .role-tabpane-kj:not(.hidden), .role-tabpane-admin:not(.hidden)');
+          if (kalPane && kalPane.id && kalPane.id.includes('kehadiran')) {
+            await fetchKehadiran('pensyarah');
+          }
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml || '<i class="fa-solid fa-rotate"></i> Kemaskini Data';
+        }
+      }
+    }
+
+    function getRefreshBtnHTML(extraClass = '') {
+      return `<button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition shrink-0 ${extraClass}" title="Muat turun data terkini dari Google Sheet"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button>`;
     }
 
     async function syncAllData(silent = false) {
@@ -6122,6 +6155,7 @@ index_full-v45.html
                 <p class="text-xs text-slate-400">Klik mana-mana tarikh bertanda untuk melihat aktiviti pada hari tersebut.</p>
               </div>
               <div class="flex items-center gap-2">
+                ${getRefreshBtnHTML()}
                 <button onclick="changeKalendarMonth(-1, '${role}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white"><i class="fa-solid fa-chevron-left"></i></button>
                 <span class="text-xs font-bold text-teal-300 min-w-[110px] text-center">${BULAN_PENUH_MS[m]} ${y}</span>
                 <button onclick="changeKalendarMonth(1, '${role}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white"><i class="fa-solid fa-chevron-right"></i></button>
@@ -6727,7 +6761,7 @@ index_full-v45.html
 
           <!-- Borang Tempahan Bilik (Isi Tarikh, Masa Mula & Tamat dahulu -> Auto senarai bilik kosong) -->
           <div class="glass-card rounded-xl p-5 border-l-4 border-l-cyan-500 space-y-3">
-            <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-door-open text-cyan-400"></i> Borang Tempahan Bilik / Makmal</h3>
+            <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-door-open text-cyan-400"></i> Borang Tempahan Bilik / Makmal</h3> ${getRefreshBtnHTML("ml-2")}
             <form onsubmit="handleAddTempahanBilik(event, '${role}')" class="space-y-3 text-xs">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
@@ -6796,4 +6830,4 @@ index_full-v45.html
   </script>
 </body>
 </html>
-Displaying index_full-v45.html.
+Displaying index_full-v46.html.
