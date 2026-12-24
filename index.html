@@ -1,4 +1,4 @@
-index_full-v33.html
+index_full-v34.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -819,6 +819,7 @@ index_full-v33.html
           <button onclick="switchRoleTab('kj', 'hebahan')" id="kj-tabbtn-hebahan" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-indigo-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('kj', 'borang')" id="kj-tabbtn-borang" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('kj', 'program')" id="kj-tabbtn-program" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-graduation-cap mr-1 text-sky-400"></i> <span id="kjProgTabLabel">Program</span></button>
+          <button onclick="switchRoleTab('kj', 'kpi')" id="kj-tabbtn-kpi" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Program KPI</button>
           <button onclick="switchRoleTab('kj', 'statistik')" id="kj-tabbtn-statistik" class="role-tab-btn-kj px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-chart-column mr-1 text-sky-400"></i> Statistik</button>
         </div>
 
@@ -893,6 +894,11 @@ index_full-v33.html
         <!-- TAB: UNIT PROGRAM KP -->
         <div id="kj-tabpane-program" class="role-tabpane-kj hidden space-y-4">
           <div id="progContent-kj"></div>
+        </div>
+
+        <!-- TAB: PROGRAM KPI KP (Walaupun bukan PIC) -->
+        <div id="kj-tabpane-kpi" class="role-tabpane-kj hidden space-y-5">
+          <div id="kpiMount-kj"></div>
         </div>
       </div> <!-- End kjDashboardContent -->
     </section>
@@ -990,6 +996,7 @@ index_full-v33.html
           <button onclick="switchRoleTab('lec', 'hebahan')" id="lec-tabbtn-hebahan" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-emerald-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('lec', 'borang')" id="lec-tabbtn-borang" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('lec', 'program')" id="lec-tabbtn-program" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-graduation-cap mr-1 text-sky-400"></i> <span id="lecProgTabLabel">Program</span></button>
+          <button onclick="switchRoleTab('lec', 'kpi')" id="lec-tabbtn-kpi" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Program KPI</button>
           <button onclick="switchRoleTab('lec', 'statistik')" id="lec-tabbtn-statistik" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-chart-column mr-1 text-sky-400"></i> Statistik</button>
         </div>
 
@@ -1133,6 +1140,11 @@ index_full-v33.html
         <!-- TAB: UNIT PROGRAM PENSYARAH -->
         <div id="lec-tabpane-program" class="role-tabpane-lec hidden space-y-4">
           <div id="progContent-lec"></div>
+        </div>
+
+        <!-- TAB: PROGRAM KPI KETUA PROGRAM (Walaupun bukan PIC) -->
+        <div id="lec-tabpane-kpi" class="role-tabpane-lec hidden space-y-5">
+          <div id="kpiMount-lec"></div>
         </div>
       </div> <!-- End lecturerDashboardContent -->
     </section>
@@ -2461,6 +2473,8 @@ index_full-v33.html
       if (unitCard) {
         unitCard.classList.toggle('hidden', !hasPortfolio);
       }
+      const lecKpiTabBtn = document.getElementById('lec-tabbtn-kpi');
+      if (lecKpiTabBtn) lecKpiTabBtn.classList.toggle('hidden', !isKP);
       if (typeof updatePICProgramTabs === 'function') updatePICProgramTabs();
       if (!hasPortfolio) {
         const homePane = document.getElementById('lec-tabpane-home');
@@ -3345,7 +3359,11 @@ index_full-v33.html
       } else if (['DAC', 'DPM', 'DSK'].includes(tabId)) {
         renderProgramTab('progContent-admin-' + tabId, tabId);
       } else if (tabId === 'kpi') {
-        renderKPITab(role);
+        if (role === 'admin') {
+          renderKPITab(role);
+        } else {
+          renderKPITabKetuaProgram(role);
+        }
       } else if (tabId === 'program') {
         const progCode = getActiveUserProgram(role);
         renderProgramTab('progContent-' + role, progCode);
@@ -3904,27 +3922,7 @@ index_full-v33.html
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             ${cards}
           </div>
-          ${(() => {
-            const akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
-            if (!akt411.length) return '';
-            return `
-              <div class="pt-4 mt-2 border-t border-slate-700/70 space-y-2.5">
-                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wide flex items-center gap-1.5">
-                  <i class="fa-solid fa-list-check"></i> Senarai Aktiviti KPI PTSS 4.1.1 Berdaftar (${akt411.length})
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  ${akt411.map(a => `
-                    <div class="bg-navy-900/90 rounded-lg p-3 border border-indigo-500/30 flex items-start justify-between gap-2 text-xs">
-                      <div class="space-y-0.5 min-w-0">
-                        <div class="font-bold text-white truncate">${a.nama || '-'}</div>
-                        <div class="text-[11px] text-slate-400">Program: <b class="text-sky-300">${a.program411 || 'Semua'}</b> &bull; Tarikh: ${a.tarikh || '-'}</div>
-                        ${a.penyelaras ? `<div class="text-[10px] text-slate-500">Penyelaras: ${a.penyelaras}</div>` : ''}
-                      </div>
-                      <span class="px-2 py-0.5 rounded-full bg-indigo-700 text-white font-bold shrink-0">${a.jam411 || 0} Jam</span>
-                    </div>`).join('')}
-                </div>
-              </div>`;
-          })()}
+          
         </div>`;
     }
 
@@ -4008,6 +4006,76 @@ index_full-v33.html
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             ${cards}
           </div>
+        </div>`;
+    }
+
+
+    function buildKPI411IEEPListHTML() {
+      const akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
+      const progBadgeCls = (prog) => {
+        const pr = String(prog || '').toUpperCase();
+        if (pr === 'DPM') return 'bg-emerald-700 text-white';
+        if (pr === 'DSK') return 'bg-purple-700 text-white';
+        if (pr === 'DAT') return 'bg-amber-600 text-white';
+        if (pr === 'DAC') return 'bg-sky-700 text-white';
+        return 'bg-slate-600 text-white';
+      };
+      return `
+        <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
+            <div>
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <i class="fa-solid fa-industry text-pink-400"></i> Senarai Program KPI PTSS 4.1.1 — Peratus program pengajian yang melaksanakan aktiviti Industry Expert Enrichment Programme (IEEP) bagi semua Jabatan
+              </h3>
+              <p class="text-xs text-slate-400">Senarai penuh aktiviti KPI PTSS 4.1.1 merentas semua program pengajian (DPM, DSK, DAT, DAC) di Jabatan Perdagangan.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-pink-700 text-white text-xs font-bold shrink-0">${akt411.length} Aktiviti</span>
+          </div>
+          ${akt411.length ? `
+            <div class="space-y-3">
+              ${akt411.map((p, idx) => {
+                const jam = Number(p.jam411 || 0);
+                const minit = Number(p.minit411 || 0);
+                const nama = p.nama || p.namaProgram || p.tajuk || 'Program Tanpa Tajuk';
+                const prog = p.program411 || 'Semua Program';
+                const tarikh = p.tarikh || '-';
+                const penyelaras = p.penyelaras || '-';
+                const unit = p.picUnit || p.unit || '-';
+                const status = p.status || (p.laporanUrl ? 'Laporan Selesai' : (p.kertasKerjaUrl ? 'Kertas Kerja Siap' : 'Didaftarkan'));
+                return `
+                  <div class="bg-navy-900/90 rounded-xl p-4 border border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="space-y-1 min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                        <span class="font-bold text-white text-sm">${nama}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${progBadgeCls(prog)}">${prog}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400 flex flex-wrap gap-3">
+                        <span><i class="fa-solid fa-calendar text-teal-400 mr-1"></i> ${tarikh}</span>
+                        <span><i class="fa-solid fa-user text-sky-400 mr-1"></i> Penyelaras: <b>${penyelaras}</b></span>
+                        <span><i class="fa-solid fa-folder text-purple-400 mr-1"></i> Unit: ${unit}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2.5 py-1 rounded-full bg-indigo-700 text-white font-bold">${jam} jam ${minit} min</span>
+                      <span class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-200 font-semibold">${status}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>` : `
+            <div class="text-center text-slate-400 text-sm py-8 bg-navy-950/60 rounded-xl border border-slate-700/60">
+              Belum ada program KPI PTSS 4.1.1 (IEEP) direkodkan.
+            </div>`}
+        </div>`;
+    }
+
+    function renderKPITabKetuaProgram(role) {
+      const mount = document.getElementById('kpiMount-' + role);
+      if (!mount) return;
+      mount.innerHTML = `
+        <div class="space-y-5">
+          ${buildKPI411SummaryCardHTML()}
+          ${buildKPI411IEEPListHTML()}
         </div>`;
     }
 
@@ -6286,4 +6354,4 @@ index_full-v33.html
   </script>
 </body>
 </html>
-Displaying index_full-v33.html.
+Displaying index_full-v34.html.
