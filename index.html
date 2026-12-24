@@ -1,4 +1,4 @@
-index_full-v34.html
+index_full-v35.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -294,6 +294,58 @@ index_full-v34.html
     .view-section { display: none; animation: fadeIn 0.2s ease-in-out; }
     .view-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* === PENAMBAHBAIKAN KONTRAS TULISAN (AUTO GELAP/CERAH) === */
+    /* 1. Latar belakang GELAP (bg-slate-700/800/900, bg-indigo-*, bg-purple-*, bg-emerald-*, bg-sky-*, bg-maroon-*, bg-rose-*, bg-red-*, bg-pink-*, bg-amber-600/700, bg-teal-*, bg-cyan-*) => Tulisan CERAH (Putih / Kuning cair) */
+    main button.bg-slate-800, main button.bg-slate-700,
+    main span[class*="bg-slate-700"], main span[class*="bg-slate-800"],
+    main span[class*="bg-indigo-600"], main span[class*="bg-indigo-700"], main span[class*="bg-indigo-800"],
+    main span[class*="bg-purple-600"], main span[class*="bg-purple-700"], main span[class*="bg-purple-800"],
+    main span[class*="bg-emerald-600"], main span[class*="bg-emerald-700"], main span[class*="bg-emerald-800"],
+    main span[class*="bg-sky-600"], main span[class*="bg-sky-700"], main span[class*="bg-sky-800"],
+    main span[class*="bg-maroon-800"], main span[class*="bg-maroon-700"], main span[class*="bg-maroon-900"],
+    main span[class*="bg-rose-600"], main span[class*="bg-rose-700"], main span[class*="bg-rose-800"], main span[class*="bg-rose-900"],
+    main span[class*="bg-red-600"], main span[class*="bg-red-700"], main span[class*="bg-red-800"],
+    main span[class*="bg-pink-600"], main span[class*="bg-pink-700"], main span[class*="bg-pink-800"],
+    main span[class*="bg-amber-600"], main span[class*="bg-amber-700"],
+    main span[class*="bg-teal-600"], main span[class*="bg-teal-700"],
+    main span[class*="bg-cyan-600"], main span[class*="bg-cyan-700"],
+    main .bg-slate-800, main .bg-slate-900, main .bg-slate-950,
+    main .bg-indigo-700, main .bg-indigo-800, main .bg-indigo-900,
+    main .bg-purple-700, main .bg-purple-800, main .bg-purple-900,
+    main .bg-emerald-700, main .bg-emerald-800, main .bg-emerald-900,
+    main .bg-sky-700, main .bg-sky-800, main .bg-sky-900,
+    main .bg-maroon-800, main .bg-maroon-900,
+    main .bg-rose-700, main .bg-rose-800, main .bg-rose-900,
+    main .bg-red-700, main .bg-red-800, main .bg-red-900,
+    main .bg-pink-700, main .bg-pink-800,
+    main .bg-teal-700, main .bg-teal-800 {
+      color: #ffffff !important;
+    }
+    /* Pastikan teks dalam butang kelabu gelap (tab tidak aktif) juga putih terang */
+    main button.bg-slate-800 *, main button.bg-slate-700 *,
+    main button[class*="bg-maroon-"] *, main button[class*="bg-indigo-"] *,
+    main button[class*="bg-emerald-"] *, main button[class*="bg-sky-"] *,
+    main button[class*="bg-purple-"] *, main button[class*="bg-amber-6"] *,
+    main button[class*="bg-amber-7"] *, main button[class*="bg-rose-"] *,
+    main button[class*="bg-teal-"] *, main button[class*="bg-pink-"] * {
+      color: #ffffff !important;
+    }
+    /* Pastikan teks aksen cair di atas latar belakang cerah (putih / slate-50) menjadi gelap & tajam */
+    main .text-indigo-300 { color: #3730a3 !important; }
+    main .text-purple-300, main .text-purple-200 { color: #6b21a8 !important; }
+    main .text-rose-300, main .text-rose-200 { color: #9f1239 !important; }
+    main .text-pink-300, main .text-pink-200 { color: #9d174d !important; }
+    main .text-teal-300, main .text-teal-200 { color: #115e59 !important; }
+    main .text-cyan-300, main .text-cyan-200 { color: #155e75 !important; }
+    main .text-emerald-300 { color: #065f46 !important; }
+    main .text-amber-200 { color: #92400e !important; }
+    main .text-sky-200 { color: #075985 !important; }
+    /* Kekalkan teks kuning cerah/putih apabila berada di atas latar belakang gelap */
+    main .bg-slate-800 .text-amber-300, main .bg-slate-900 .text-amber-300,
+    main .bg-navy-800 .text-amber-300, header .text-amber-300, header .text-white {
+      color: #fde68a !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -589,6 +641,7 @@ index_full-v34.html
             <button onclick="switchAdminTab('statuspelajar')" id="admtab-statuspelajar" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-tag mr-1 text-sky-400"></i> Status Pelajar</button>
             <button onclick="switchAdminTab('kpimaster')" id="admtab-kpimaster" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-sliders mr-1 text-purple-400"></i> Pengurusan KPI Program</button>
             <button onclick="switchAdminTab('kpitambah')" id="admtab-kpitambah" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-plus-circle mr-1 text-pink-400"></i> Tambah / Rekod Program KPI</button>
+            <button onclick="switchAdminTab('peruntukan')" id="admtab-peruntukan" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-wallet mr-1 text-emerald-400"></i> Peruntukan Jabatan</button>
           </div>
           <!-- Admin Tab: Staf -->
       <div id="admpane-staf" class="adm-pane grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -737,6 +790,11 @@ index_full-v34.html
       <!-- Admin Tab: Tambah / Rekod Program KPI, Kertas Kerja & Laporan -->
       <div id="admpane-kpitambah" class="adm-pane hidden space-y-4">
         <div id="kpiTambahAdminMount"></div>
+      </div>
+
+      <!-- Admin Tab: Tetapan Peruntukan Jabatan (OS29000, OS29000 EKK, OS42000) -->
+      <div id="admpane-peruntukan" class="adm-pane hidden space-y-4">
+        <div id="peruntukanAdminMount"></div>
       </div>
         </div>
 
@@ -1589,6 +1647,7 @@ index_full-v34.html
       hebahan: JSON.parse(localStorage.getItem('jpis_hebahan') || '[]'),
       borang: JSON.parse(localStorage.getItem('jpis_borang') || '[]'),
       kpiPrograms: JSON.parse(localStorage.getItem('jpis_kpi_programs') || '[]'),
+      peruntukanJabatan: JSON.parse(localStorage.getItem('jpis_peruntukan_jabatan') || '{"os29000":0,"os29000EKK":0,"os42000":0}'),
       kpiMaster: JSON.parse(localStorage.getItem('jpis_kpi_master') || JSON.stringify({
         teras: Array.from({length: 8}, (_, i) => 'Teras ' + (i + 1)),
         kpiPTSS: ['KPI PTSS 1: Peningkatan Kualiti Akademik', 'KPI PTSS 2: Kebolehpasaran Graduan'],
@@ -1683,6 +1742,7 @@ index_full-v34.html
       if (typeof renderKPI411ForKetuaProgram === 'function') renderKPI411ForKetuaProgram();
       if (tabId === 'kpimaster') renderKPIMasterAdmin();
       if (tabId === 'kpitambah') renderKPITambahForm('admin');
+      if (tabId === 'peruntukan') renderPeruntukanAdmin();
     }
 
     function setApiStatus(ok, text) {
@@ -4079,6 +4139,107 @@ index_full-v34.html
         </div>`;
     }
 
+
+    // ==================== PENGURUSAN PERUNTUKAN JABATAN (OS29000, OS29000 EKK, OS42000) ====================
+    function calcPeruntukanSummary() {
+      const p = state.peruntukanJabatan || { os29000: 0, os29000EKK: 0, os42000: 0 };
+      const alloc29 = Number(p.os29000 || 0);
+      const alloc29EKK = Number(p.os29000EKK || 0);
+      const alloc42 = Number(p.os42000 || 0);
+
+      let used29 = 0, used29EKK = 0, used42 = 0;
+      (state.kpiPrograms || []).forEach(prog => {
+        used29 += Number(prog.os29000 || 0);
+        used29EKK += Number(prog.os29000EKK || 0);
+        used42 += Number(prog.os42000 || 0);
+      });
+
+      const bal29 = alloc29 - used29;
+      const bal29EKK = alloc29EKK - used29EKK;
+      const bal42 = alloc42 - used42;
+      const totalAlloc = alloc29 + alloc29EKK + alloc42;
+      const totalUsed = used29 + used29EKK + used42;
+      const totalBal = totalAlloc - totalUsed;
+
+      return { alloc29, alloc29EKK, alloc42, used29, used29EKK, used42, bal29, bal29EKK, bal42, totalAlloc, totalUsed, totalBal };
+    }
+
+    function fmtRM(val) {
+      return 'RM ' + Number(val || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function savePeruntukanJabatan(e) {
+      e.preventDefault();
+      const os29000 = parseFloat(document.getElementById('setPeruntukanOS29')?.value || 0) || 0;
+      const os29000EKK = parseFloat(document.getElementById('setPeruntukanOS29EKK')?.value || 0) || 0;
+      const os42000 = parseFloat(document.getElementById('setPeruntukanOS42')?.value || 0) || 0;
+      state.peruntukanJabatan = { os29000, os29000EKK, os42000 };
+      localStorage.setItem('jpis_peruntukan_jabatan', JSON.stringify(state.peruntukanJabatan));
+      showToast('Tetapan Peruntukan Jabatan berjaya disimpan!');
+      renderPeruntukanAdmin();
+    }
+
+    function renderPeruntukanAdmin() {
+      const mount = document.getElementById('peruntukanAdminMount');
+      if (!mount) return;
+      const s = calcPeruntukanSummary();
+      const makeCard = (title, code, alloc, used, bal, accentBorder, badgeBg) => {
+        const pct = alloc > 0 ? Math.min(Math.round((used / alloc) * 100), 100) : 0;
+        const over = bal < 0;
+        return `
+          <div class="glass-card rounded-xl p-4 border-l-4 ${accentBorder} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeBg}">${code}</span>
+              <span class="text-xs font-bold ${over ? 'text-red-700' : 'text-emerald-700'}">${over ? 'Melebihi Bajet!' : pct + '% digunakan'}</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold">${title}</div>
+            <div class="text-sm space-y-1 pt-1 border-t border-slate-200">
+              <div class="flex justify-between"><span class="text-slate-600">Peruntukan:</span><b class="text-slate-900">${fmtRM(alloc)}</b></div>
+              <div class="flex justify-between"><span class="text-slate-600">Digunakan (KPI):</span><b class="text-amber-700">${fmtRM(used)}</b></div>
+              <div class="flex justify-between pt-1 border-t border-dashed border-slate-300"><span class="font-bold text-slate-800">Baki Semasa:</span><b class="${over ? 'text-red-700' : 'text-emerald-700'}">${fmtRM(bal)}</b></div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full ${over ? 'bg-red-600' : 'bg-emerald-600'}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      };
+
+      mount.innerHTML = `
+        <div class="glass-card rounded-xl p-5 border-l-4 border-l-emerald-600 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i class="fa-solid fa-wallet text-emerald-600"></i> Tetapan Peruntukan Jabatan</h3>
+              <p class="text-xs text-slate-600">Masukkan jumlah peruntukan tahunan jabatan. Baki akan dikira secara automatik berdasarkan perbelanjaan dalam program KPI.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold">Jumlah Baki: ${fmtRM(s.totalBal)}</span>
+          </div>
+
+          <form onsubmit="savePeruntukanJabatan(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Peruntukan OS29000 (RM)</label>
+              <input id="setPeruntukanOS29" type="number" step="0.01" min="0" value="${s.alloc29}" class="w-full rounded-lg border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Peruntukan OS29000 (EKK) (RM)</label>
+              <input id="setPeruntukanOS29EKK" type="number" step="0.01" min="0" value="${s.alloc29EKK}" class="w-full rounded-lg border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Peruntukan OS42000 (RM)</label>
+              <input id="setPeruntukanOS42" type="number" step="0.01" min="0" value="${s.alloc42}" class="w-full rounded-lg border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <button type="submit" class="py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold shadow">
+              <i class="fa-solid fa-save mr-1"></i> Simpan Peruntukan
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            ${makeCard('Perkhidmatan Ikhtisas & Hospitaliti', 'OS29000', s.alloc29, s.used29, s.bal29, 'border-l-sky-600', 'bg-sky-700 text-white')}
+            ${makeCard('Ekonomi, Kualiti & Kebolehpasaran', 'OS29000 (EKK)', s.alloc29EKK, s.used29EKK, s.bal29EKK, 'border-l-purple-600', 'bg-purple-700 text-white')}
+            ${makeCard('Pemberian Dalam Negeri / Bantuan', 'OS42000', s.alloc42, s.used42, s.bal42, 'border-l-amber-600', 'bg-amber-600 text-white')}
+          </div>
+        </div>`;
+    }
+
     function renderKPI411ForKetuaProgram() {
       const combined = buildKPI411SummaryCardHTML() + buildSDGMonitoringCardHTML();
       const mountKJ = document.getElementById('kjKPI411Mount');
@@ -6354,4 +6515,4 @@ index_full-v34.html
   </script>
 </body>
 </html>
-Displaying index_full-v34.html.
+Displaying index_full-v35.html.
