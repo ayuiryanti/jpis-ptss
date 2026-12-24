@@ -1,4 +1,4 @@
-index_full-v48.html
+index_full-v49.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1616,11 +1616,19 @@ index_full-v48.html
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Masa Sah Hadir Mula</label>
+            <label class="block text-xs text-slate-300 mb-1">Tarikh Mula Sah Hadir</label>
+            <input id="editKalSahTarikhMula" type="date" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Mula Sah Hadir</label>
             <input id="editKalSahMula" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Masa Sah Hadir Tamat</label>
+            <label class="block text-xs text-slate-300 mb-1">Tarikh Tamat Sah Hadir</label>
+            <input id="editKalSahTarikhTamat" type="date" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Masa Tamat Sah Hadir</label>
             <input id="editKalSahTamat" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
           </div>
         </div>
@@ -6154,15 +6162,24 @@ index_full-v48.html
               </div>
             </div>
             <div class="md:col-span-4 p-3 rounded-lg bg-navy-950/70 border border-teal-500/30 grid grid-cols-1 md:grid-cols-5 gap-2.5 items-end">
-              <div class="md:col-span-5 text-[11px] font-bold text-teal-300"><i class="fa-solid fa-shield-halved mr-1"></i> Kawalan Pengesahan Kehadiran (Pilihan)</div>
+              <div class="md:col-span-5 text-[11px] font-bold text-teal-300"><i class="fa-solid fa-shield-halved mr-1"></i> Kawalan Pengesahan Kehadiran & Lokasi GPS (Pilihan — Sokong Program &gt; 1 Hari)</div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Tarikh Mula Sah Hadir</label>
+                <input id="kalSahTarikhMula-${role}" type="date" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white" />
+              </div>
               <div>
                 <label class="block text-[10px] text-slate-400 mb-1">Masa Mula Sah Hadir</label>
                 <input id="kalSahMula-${role}" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white" />
               </div>
               <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Tarikh Tamat Sah Hadir</label>
+                <input id="kalSahTarikhTamat-${role}" type="date" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white" />
+              </div>
+              <div>
                 <label class="block text-[10px] text-slate-400 mb-1">Masa Tamat Sah Hadir</label>
                 <input id="kalSahTamat-${role}" type="time" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white" />
               </div>
+              <div class="hidden md:block"></div>
               <div>
                 <label class="block text-[10px] text-slate-400 mb-1">GPS Latitud</label>
                 <input id="kalLat-${role}" type="text" placeholder="cth: 6.443500" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-2.5 py-1.5 text-white text-[11px]" />
@@ -6868,4 +6885,4 @@ index_full-v48.html
   </script>
 </body>
 </html>
-Displaying index_full-v48.html.
+Displaying index_full-v49.html.
