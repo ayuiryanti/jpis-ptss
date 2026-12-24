@@ -1,4 +1,4 @@
-index_full-v42.html
+index_full-v43.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -38,6 +38,18 @@ index_full-v42.html
       return parts.join(' ') || '—';
     }
 
+    function deleteRekodKehadiran(aktivitiId, idPeserta, role) {
+      if (!confirm('Adakah anda pasti mahu memadam rekod & sijil peserta ini?')) return;
+      state.kehadiranAktiviti = (state.kehadiranAktiviti || []).filter(r => {
+        const sameAkt = String(r.aktivitiId || '') === String(aktivitiId || '');
+        const samePeserta = String(r.idPeserta || '').trim().toUpperCase() === String(idPeserta || '').trim().toUpperCase();
+        return !(sameAkt && samePeserta);
+      });
+      localStorage.setItem('jpis_kehadiran_aktiviti', JSON.stringify(state.kehadiranAktiviti));
+      renderRekodKehadiranModule(role);
+      showToast('Rekod & sijil peserta telah dipadam.');
+    }
+
     function renderRekodKehadiranModule(role) {
       const mount = document.getElementById('rekodMount-' + role);
       if (!mount) return;
@@ -46,8 +58,9 @@ index_full-v42.html
       const userNoDaftar = user ? String(getVal(user, 'No Pendaftaran', 'noDaftar') || '').trim().toUpperCase() : '';
       const userName = user ? String(getVal(user, 'Nama Penuh', 'Nama', 'nama') || '').trim() : '';
 
+      const isAdmin = (role === 'admin' || role === 'kj');
       const myRecords = (state.kehadiranAktiviti || []).filter(r => {
-        if (role === 'admin' || role === 'kj') return true;
+        if (isAdmin) return true;
         const idStr = String(r.idPeserta || '').trim().toUpperCase();
         return (userNoDaftar && idStr === userNoDaftar) || (userEmail && idStr === userEmail.toUpperCase());
       });
@@ -64,15 +77,18 @@ index_full-v42.html
         const refNo = r.noRujukanSijil || ('PTSS/JP/' + String(tarikh).slice(0,4) + '/' + String(r.aktivitiId || 'PROG').slice(-4) + '/' + String(r.idPeserta || '001').slice(-4));
         const safeArgs = [
           r.aktivitiId || '',
-          String(r.nama || userName).replace(/'/g, "\'"),
+          String(r.nama || userName).replace(/'/g, "\\'"),
           refNo,
           tarikh,
-          String(tajuk).replace(/'/g, "\'"),
-          String(lokasi).replace(/'/g, "\'"),
-          String(tempoh).replace(/'/g, "\'"),
-          String(noDaftar).replace(/'/g, "\'"),
-          String(peranan).replace(/'/g, "\'")
+          String(tajuk).replace(/'/g, "\\'"),
+          String(lokasi).replace(/'/g, "\\'"),
+          String(tempoh).replace(/'/g, "\\'"),
+          String(noDaftar).replace(/'/g, "\\'"),
+          String(peranan).replace(/'/g, "\\'")
         ].map(x => `'${x}'`).join(', ');
+        const safeIdPeserta = String(r.idPeserta || '').replace(/'/g, "\\'");
+        const safeAktId = String(r.aktivitiId || '').replace(/'/g, "\\'");
+
         return `
           <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-1">
@@ -85,12 +101,16 @@ index_full-v42.html
               </div>
               <div class="text-[11px] text-slate-300">Peserta: <b>${r.nama || userName}</b>${noDaftar ? ` (${noDaftar})` : ''}</div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               ${adaSijil ? `
                 <button onclick="openSijilPreviewModal(${safeArgs})" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5">
-                  <i class="fa-solid fa-certificate"></i> Muat Turun / Cetak Sijil
+                  <i class="fa-solid fa-eye"></i> Preview / Muat Turun / Cetak Sijil
                 </button>` : `
                 <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">Tiada Sijil</span>`}
+              ${isAdmin ? `
+                <button onclick="deleteRekodKehadiran('${safeAktId}', '${safeIdPeserta}', '${role}')" class="px-3 py-2 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5" title="Padam rekod & sijil peserta ini">
+                  <i class="fa-solid fa-trash"></i> Delete
+                </button>` : ''}
             </div>
           </div>`;
       }).join('') : `<div class="text-center text-slate-400 text-sm py-8 bg-navy-950/60 rounded-xl border border-slate-700/60">Belum ada rekod kehadiran program direkodkan.</div>`;
@@ -100,7 +120,7 @@ index_full-v42.html
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
             <div>
               <h3 class="font-bold text-white text-lg flex items-center gap-2"><i class="fa-solid fa-certificate text-emerald-400"></i> Rekod Kehadiran &amp; Sijil</h3>
-              <p class="text-xs text-slate-400">Senarai rekod kehadiran program yang telah diimbas QR serta muat turun E-Sijil penyertaan (jika disediakan).</p>
+              <p class="text-xs text-slate-400">Senarai rekod kehadiran program yang telah diimbas QR serta paparan preview, muat turun &amp; cetak E-Sijil penyertaan (A4 Portrait).</p>
             </div>
             <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-xs text-emerald-200 font-bold">${myRecords.length} Rekod</span>
           </div>
@@ -6632,4 +6652,4 @@ index_full-v42.html
   </script>
 </body>
 </html>
-Displaying index_full-v42.html.
+Displaying index_full-v43.html.
