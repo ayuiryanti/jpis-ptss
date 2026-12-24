@@ -1,4 +1,4 @@
-index_full-v50.html
+index_full-v52.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1769,11 +1769,11 @@ index_full-v50.html
       kehadiranRaw: null,
       kehadiranParsed: { monthName: 'JANUARY', year: 2027, monthIndex: 0, days: [], staff: [] },
       activeModalDayIndex: null,
-      // Sesi aktif disimpan dalam memori sahaja supaya wajib log masuk setiap kali masuk / refresh
-      currentLecturer: null,
-      currentAdmin: null,
-      currentKJ: null,
-      currentStudent: null,
+      // Sesi aktif disimpan dalam localStorage supaya kekal log masuk walaupun browser di-refresh
+      currentLecturer: JSON.parse(localStorage.getItem('jpis_session_lecturer') || 'null'),
+      currentAdmin: JSON.parse(localStorage.getItem('jpis_session_admin') || 'null'),
+      currentKJ: JSON.parse(localStorage.getItem('jpis_session_kj') || 'null'),
+      currentStudent: JSON.parse(localStorage.getItem('jpis_session_student') || 'null'),
       roleAccounts: JSON.parse(localStorage.getItem('jpis_role_accounts') || '{"admin":{},"kj":{}}'),
       pendingRoleEmail: { admin: null, kj: null },
       pendingStudentNoDaftar: null,
@@ -1808,6 +1808,7 @@ index_full-v50.html
     }
 
     function navigate(viewId) {
+      localStorage.setItem('jpis_last_view', viewId);
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       const target = document.getElementById('view-' + viewId);
       if (target) target.classList.add('active');
@@ -2219,21 +2220,47 @@ index_full-v50.html
       if (calMetaEl) calMetaEl.textContent = `Sedang memuat turun data tab ${bulan} dari Google Sheet...`;
 
       try {
-        const res = await fetch(`${API_URL}?action=kehadiran&bulan=${encodeURIComponent(bulan)}`);
-        const json = await res.json();
-        if (json.status === 'success' && Array.isArray(json.data)) {
+        // 1. Cuba endpoint utama (?action=kehadiran&bulan=...)
+        let res = await fetch(`${API_URL}?action=kehadiran&bulan=${encodeURIComponent(bulan)}`);
+        let json = await res.json();
+
+        // 2. Fallback pintar: jika respons tidak berjaya atau kosong, cuba baca melalui ?sheet=...
+        if (!(json && json.status === 'success' && Array.isArray(json.data) && json.data.length > 0)) {
+          const res2 = await fetch(`${API_URL}?sheet=${encodeURIComponent(bulan)}`);
+          const json2 = await res2.json();
+          if (json2 && json2.status === 'success' && Array.isArray(json2.data) && json2.data.length > 0) {
+            if (!Array.isArray(json2.data[0])) {
+              const headers = Object.keys(json2.data[0]);
+              json = {
+                status: 'success',
+                data: [
+                  [bulan, new Date().getFullYear()],
+                  [],
+                  headers,
+                  headers,
+                  ...json2.data.map(obj => headers.map(h => obj[h] ?? ''))
+                ]
+              };
+            } else {
+              json = json2;
+            }
+          }
+        }
+
+        if (json && json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
           state.kehadiranRaw = json.data;
           state.kehadiranParsed = parseKehadiranMatrix(json.data, bulan);
           if (metaEl) metaEl.textContent = `Berjaya disegerakkan dari tab ${bulan}: ${state.kehadiranParsed.staff.length} staf, ${state.kehadiranParsed.days.length} hari.`;
           showToast(`Jadual kehadiran tab ${bulan} berjaya dimuat turun.`);
         } else {
-          throw new Error(json.message || 'Ralat bacaan tab');
+          throw new Error((json && json.message) ? json.message : `Tab "${bulan}" kosong atau tidak ditemui dalam Google Sheet.`);
         }
       } catch (err) {
-        console.warn('Guna data contoh kehadiran:', err);
+        console.error('Ralat fetchKehadiran:', err);
         state.kehadiranParsed = getSampleKehadiran(bulan);
-        if (metaEl) metaEl.textContent = `Memaparkan data contoh (${bulan}) — pastikan capaian internet & kebenaran Apps Script aktif.`;
-        showToast(`Gagal akses tab ${bulan} secara langsung. Memaparkan data contoh.`, 'warn');
+        const errMsg = err && err.message ? err.message : 'Ralat sambungan API';
+        if (metaEl) metaEl.textContent = `Memaparkan data contoh (${bulan}) — ${errMsg}`;
+        showToast(`Gagal akses tab ${bulan}: ${errMsg}`, 'warn');
       }
       renderAdminMatrix();
       renderCalendarDashboard();
@@ -2517,8 +2544,8 @@ index_full-v50.html
         return;
       }
 
-      if (role === 'admin') state.currentAdmin = { email, nama: acc.nama };
-      if (role === 'kj') state.currentKJ = { email, nama: acc.nama };
+      if (role === 'admin') { state.currentAdmin = { email, nama: acc.nama }; localStorage.setItem('jpis_session_admin', JSON.stringify(state.currentAdmin)); }
+      if (role === 'kj') { state.currentKJ = { email, nama: acc.nama }; localStorage.setItem('jpis_session_kj', JSON.stringify(state.currentKJ)); }
       document.getElementById(role + 'LoginPassword').value = '';
       updateRoleAuthUI(role);
       showToast('Log masuk berjaya.');
@@ -2566,15 +2593,15 @@ index_full-v50.html
       document.getElementById(role + 'ChangePassBox').classList.add('hidden');
       document.getElementById(role + 'LoginPassword').value = '';
 
-      if (role === 'admin') state.currentAdmin = { email, nama: acc.nama };
-      if (role === 'kj') state.currentKJ = { email, nama: acc.nama };
+      if (role === 'admin') { state.currentAdmin = { email, nama: acc.nama }; localStorage.setItem('jpis_session_admin', JSON.stringify(state.currentAdmin)); }
+      if (role === 'kj') { state.currentKJ = { email, nama: acc.nama }; localStorage.setItem('jpis_session_kj', JSON.stringify(state.currentKJ)); }
       updateRoleAuthUI(role);
       showToast('Kata laluan baharu disimpan. Log masuk berjaya.');
     }
 
     function handleRoleLogout(role) {
-      if (role === 'admin') state.currentAdmin = null;
-      if (role === 'kj') state.currentKJ = null;
+      if (role === 'admin') { state.currentAdmin = null; localStorage.removeItem('jpis_session_admin'); }
+      if (role === 'kj') { state.currentKJ = null; localStorage.removeItem('jpis_session_kj'); }
       updateRoleAuthUI(role);
       showToast('Anda telah log keluar.');
     }
@@ -2666,7 +2693,7 @@ index_full-v50.html
       }
 
       state.currentLecturer = found;
-      // Sesi tidak disimpan supaya wajib login setiap kali masuk
+      localStorage.setItem('jpis_session_lecturer', JSON.stringify(found));
       document.getElementById('lecLoginPassword').value = '';
       updateLecturerAuthUI();
       const hasPort = hasValidPortfolio(found);
@@ -2720,7 +2747,7 @@ index_full-v50.html
 
       if (found) {
         state.currentLecturer = found;
-        // Sesi tidak disimpan supaya wajib login setiap kali masuk
+        localStorage.setItem('jpis_session_lecturer', JSON.stringify(found));
         updateLecturerAuthUI();
         const hasPort = hasValidPortfolio(found);
         switchRoleTab('lec', hasPort ? 'home' : 'hebahan');
@@ -2733,7 +2760,7 @@ index_full-v50.html
 
     function handleLecturerLogout() {
       state.currentLecturer = null;
-      // Sesi dikosongkan
+      localStorage.removeItem('jpis_session_lecturer');
       updateLecturerAuthUI();
       showToast('Anda telah log keluar dari Dashboard Pensyarah.');
     }
@@ -3134,7 +3161,7 @@ index_full-v50.html
       }
 
       box.classList.add('hidden');
-      state.currentStudent = user;
+      state.currentStudent = user; localStorage.setItem('jpis_session_student', JSON.stringify(user));
       document.getElementById('loginPassword').value = '';
       updateStudentAuthUI();
       switchRoleTab('pelajar', 'hebahan');
@@ -3173,7 +3200,7 @@ index_full-v50.html
       if (changeBox) changeBox.classList.add('hidden');
       box.classList.add('hidden');
 
-      state.currentStudent = user;
+      state.currentStudent = user; localStorage.setItem('jpis_session_student', JSON.stringify(user));
       updateStudentAuthUI();
       switchRoleTab('pelajar', 'hebahan');
       renderAllHebahan();
@@ -3186,7 +3213,7 @@ index_full-v50.html
     }
 
     function handleStudentLogout() {
-      state.currentStudent = null;
+      state.currentStudent = null; localStorage.removeItem('jpis_session_student');
       updateStudentAuthUI();
       showToast('Anda telah log keluar dari Portal Pelajar.');
     }
@@ -6912,9 +6939,13 @@ index_full-v50.html
     document.addEventListener('DOMContentLoaded', () => {
       renderAll();
       renderCalendarDashboard();
+      const lastView = localStorage.getItem('jpis_last_view');
+      if (lastView && document.getElementById('view-' + lastView)) {
+        navigate(lastView);
+      }
       syncAllData();
     });
   </script>
 </body>
 </html>
-Displaying index_full-v50.html.
+Displaying index_full-v52.html.
