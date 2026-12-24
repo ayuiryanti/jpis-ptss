@@ -1,4 +1,4 @@
-index_full-v31.html
+index_full-v32.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -588,6 +588,7 @@ index_full-v31.html
             <button onclick="switchAdminTab('whitelist')" id="admtab-whitelist" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Senarai Pelajar Sah (Whitelist)</button>
             <button onclick="switchAdminTab('statuspelajar')" id="admtab-statuspelajar" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-user-tag mr-1 text-sky-400"></i> Status Pelajar</button>
             <button onclick="switchAdminTab('kpimaster')" id="admtab-kpimaster" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-sliders mr-1 text-purple-400"></i> Pengurusan KPI Program</button>
+            <button onclick="switchAdminTab('kpitambah')" id="admtab-kpitambah" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-plus-circle mr-1 text-pink-400"></i> Tambah / Rekod Program KPI</button>
           </div>
           <!-- Admin Tab: Staf -->
       <div id="admpane-staf" class="adm-pane grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -731,6 +732,11 @@ index_full-v31.html
       <!-- Admin Tab: Pengurusan KPI Program (Dropdown Master Khusus KJ) -->
       <div id="admpane-kpimaster" class="adm-pane hidden space-y-4">
         <div id="kpiMasterAdminMount"></div>
+      </div>
+
+      <!-- Admin Tab: Tambah / Rekod Program KPI, Kertas Kerja & Laporan -->
+      <div id="admpane-kpitambah" class="adm-pane hidden space-y-4">
+        <div id="kpiTambahAdminMount"></div>
       </div>
         </div>
 
@@ -1664,6 +1670,7 @@ index_full-v31.html
       if (tabId === 'statuspelajar') renderStatusPelajarTable();
       if (typeof renderKPI411ForKetuaProgram === 'function') renderKPI411ForKetuaProgram();
       if (tabId === 'kpimaster') renderKPIMasterAdmin();
+      if (tabId === 'kpitambah') renderKPITambahForm('admin');
     }
 
     function setApiStatus(ok, text) {
@@ -4192,7 +4199,44 @@ index_full-v31.html
           </div>
 
 
-          <!-- Borang Tambah Program KPI -->
+          
+          <!-- Ringkasan SDG Hujung Tahun -->
+          <div class="glass-card rounded-xl p-5 border-t-4 border-t-emerald-500 space-y-3">
+            <h3 class="font-bold text-white text-sm"><i class="fa-solid fa-earth-asia text-emerald-400 mr-1"></i> Jumlah Program Mengikut SDG (Rumusan Hujung Tahun)</h3>
+            ${Object.keys(sdgTotals).length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                ${Object.entries(sdgTotals).map(([s, c]) => `
+                  <div class="flex items-center justify-between bg-navy-900 rounded-lg px-3 py-2 border border-slate-700/70">
+                    <span class="text-slate-200 truncate pr-2">${s}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold shrink-0">${c}</span>
+                  </div>`).join('')}
+              </div>` : `<div class="text-xs text-slate-500">Tiada data SDG direkodkan lagi.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateKPIAutoSum(role) {
+      const os29 = parseFloat(document.getElementById(`kpiOS29-${role}`)?.value || 0);
+      const os29EKK = parseFloat(document.getElementById(`kpiOS29EKK-${role}`)?.value || 0);
+      const os42 = parseFloat(document.getElementById(`kpiOS42-${role}`)?.value || 0);
+      const jml = document.getElementById(`kpiJumlah-${role}`);
+      if (jml) jml.value = (os29 + os29EKK + os42).toFixed(2);
+    }
+
+
+
+    function renderKPITambahForm(role) {
+      const mount = document.getElementById('kpiTambahAdminMount');
+      if (!mount) return;
+      const terasList = (state.kpiMaster && Array.isArray(state.kpiMaster.teras) && state.kpiMaster.teras.length)
+        ? state.kpiMaster.teras
+        : TERAS_LIST;
+      const units = getUniquePICUnits();
+      const staffNames = getUniqueStaffNames();
+
+      mount.innerHTML = `
+        <!-- Borang Tambah Program KPI -->
           <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 space-y-4">
             <h3 class="font-bold text-white text-base"><i class="fa-solid fa-plus-circle text-pink-400 mr-1"></i> Tambah / Rekod Program KPI, Kertas Kerja & Laporan</h3>
             <form onsubmit="handleAddKPIProgram(event, '${role}')" class="space-y-4 text-xs sm:text-sm">
@@ -4350,32 +4394,8 @@ index_full-v31.html
               </div>
             </form>
           </div>
-
-
-          <!-- Ringkasan SDG Hujung Tahun -->
-          <div class="glass-card rounded-xl p-5 border-t-4 border-t-emerald-500 space-y-3">
-            <h3 class="font-bold text-white text-sm"><i class="fa-solid fa-earth-asia text-emerald-400 mr-1"></i> Jumlah Program Mengikut SDG (Rumusan Hujung Tahun)</h3>
-            ${Object.keys(sdgTotals).length ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                ${Object.entries(sdgTotals).map(([s, c]) => `
-                  <div class="flex items-center justify-between bg-navy-900 rounded-lg px-3 py-2 border border-slate-700/70">
-                    <span class="text-slate-200 truncate pr-2">${s}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold shrink-0">${c}</span>
-                  </div>`).join('')}
-              </div>` : `<div class="text-xs text-slate-500">Tiada data SDG direkodkan lagi.</div>`}
-          </div>
-        </div>
       `;
     }
-
-    function updateKPIAutoSum(role) {
-      const os29 = parseFloat(document.getElementById(`kpiOS29-${role}`)?.value || 0);
-      const os29EKK = parseFloat(document.getElementById(`kpiOS29EKK-${role}`)?.value || 0);
-      const os42 = parseFloat(document.getElementById(`kpiOS42-${role}`)?.value || 0);
-      const jml = document.getElementById(`kpiJumlah-${role}`);
-      if (jml) jml.value = (os29 + os29EKK + os42).toFixed(2);
-    }
-
 
     function renderKPIMasterAdmin() {
       const mount = document.getElementById('kpiMasterAdminMount');
@@ -4441,6 +4461,10 @@ index_full-v31.html
       const p = state.kpiPrograms.find(item => item.id === id);
       if (!p) return;
       state.editingKPIId = id;
+      if (role === 'admin') {
+        switchRoleTab('admin', 'pengurusan');
+        switchAdminTab('kpitambah');
+      }
 
       document.getElementById(`kpiNama-${role}`).value = p.namaProgram || '';
       document.getElementById(`kpiTeras-${role}`).value = p.teras || '';
@@ -6252,4 +6276,4 @@ index_full-v31.html
   </script>
 </body>
 </html>
-Displaying index_full-v31.html.
+Displaying index_full-v32.html.
