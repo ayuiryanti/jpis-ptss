@@ -1,4 +1,4 @@
-index_full-v43.html
+index_full-v44.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -41,8 +41,10 @@ index_full-v43.html
     function deleteRekodKehadiran(aktivitiId, idPeserta, role) {
       if (!confirm('Adakah anda pasti mahu memadam rekod & sijil peserta ini?')) return;
       state.kehadiranAktiviti = (state.kehadiranAktiviti || []).filter(r => {
-        const sameAkt = String(r.aktivitiId || '') === String(aktivitiId || '');
-        const samePeserta = String(r.idPeserta || '').trim().toUpperCase() === String(idPeserta || '').trim().toUpperCase();
+        const rAkt = String(getVal(r, 'ID Aktiviti', 'aktivitiId') || '');
+        const rId = String(getVal(r, 'No Daftar / Emel', 'idPeserta') || '').trim().toUpperCase();
+        const sameAkt = rAkt === String(aktivitiId || '');
+        const samePeserta = rId === String(idPeserta || '').trim().toUpperCase();
         return !(sameAkt && samePeserta);
       });
       localStorage.setItem('jpis_kehadiran_aktiviti', JSON.stringify(state.kehadiranAktiviti));
@@ -61,33 +63,44 @@ index_full-v43.html
       const isAdmin = (role === 'admin' || role === 'kj');
       const myRecords = (state.kehadiranAktiviti || []).filter(r => {
         if (isAdmin) return true;
-        const idStr = String(r.idPeserta || '').trim().toUpperCase();
+        const idStr = String(getVal(r, 'No Daftar / Emel', 'idPeserta') || '').trim().toUpperCase();
         return (userNoDaftar && idStr === userNoDaftar) || (userEmail && idStr === userEmail.toUpperCase());
       });
 
       const cards = myRecords.length ? myRecords.map(r => {
-        const akt = (state.kalendar || []).find(a => a.id === r.aktivitiId) || {};
-        const tajuk = akt.tajuk || r.tajukAktiviti || 'Program Jabatan';
-        const tarikh = akt.tarikhMula || r.tarikh || '-';
-        const lokasi = akt.lokasi || '-';
-        const tempoh = akt.tempoh || calcTempohAktiviti(akt.masaMula, akt.masaTamat);
-        const adaSijil = akt.adaSijil !== false;
-        const peranan = r.peranan || (String(r.idPeserta || '').includes('@') ? 'Pensyarah' : 'Pelajar');
-        const noDaftar = (peranan === 'Pelajar') ? (r.idPeserta || userNoDaftar || '') : '';
-        const refNo = r.noRujukanSijil || ('PTSS/JP/' + String(tarikh).slice(0,4) + '/' + String(r.aktivitiId || 'PROG').slice(-4) + '/' + String(r.idPeserta || '001').slice(-4));
+        const rAktId = String(getVal(r, 'ID Aktiviti', 'aktivitiId') || '');
+        const rIdPeserta = String(getVal(r, 'No Daftar / Emel', 'idPeserta') || '').trim();
+        const rNama = String(getVal(r, 'Nama Penuh', 'nama') || userName || '-');
+        const rTajuk = String(getVal(r, 'Tajuk Aktiviti', 'tajukAktiviti') || '');
+        const rTarikh = String(getVal(r, 'Tarikh', 'tarikh') || '');
+        const rPeranan = String(getVal(r, 'Peranan', 'peranan') || (rIdPeserta.includes('@') ? 'Pensyarah' : 'Pelajar'));
+        const rMasa = String(getVal(r, 'Masa Daftar', 'masaDaftar') || '');
+
+        const akt = (state.kalendar || []).find(a => String(getVal(a, 'ID', 'id') || '') === rAktId) || {};
+        const tajuk = getVal(akt, 'Tajuk Aktiviti', 'tajuk') || rTajuk || 'Program Jabatan';
+        const tarikh = getVal(akt, 'Tarikh Mula', 'tarikhMula') || rTarikh || '-';
+        const lokasi = getVal(akt, 'Lokasi', 'lokasi') || '-';
+        const masaMula = getVal(akt, 'Masa Mula', 'masaMula');
+        const masaTamat = getVal(akt, 'Masa Tamat', 'masaTamat');
+        const tempoh = getVal(akt, 'Tempoh', 'tempoh') || calcTempohAktiviti(masaMula, masaTamat);
+        const adaSijilVal = String(getVal(akt, 'Ada Sijil', 'adaSijil') || 'Ya').trim().toLowerCase();
+        const adaSijil = !(adaSijilVal === 'tidak' || adaSijilVal === 'no' || adaSijilVal === 'false');
+        const noDaftar = (rPeranan.toLowerCase() === 'pelajar') ? (rIdPeserta || userNoDaftar || '') : '';
+        const refNo = getVal(r, 'No Rujukan Sijil', 'noRujukanSijil') || ('PTSS/JP/' + String(tarikh).slice(0,4) + '/' + String(rAktId || 'PROG').slice(-4) + '/' + String(rIdPeserta || '001').slice(-4));
+
         const safeArgs = [
-          r.aktivitiId || '',
-          String(r.nama || userName).replace(/'/g, "\\'"),
+          rAktId,
+          rNama.replace(/'/g, "\\'"),
           refNo,
           tarikh,
-          String(tajuk).replace(/'/g, "\\'"),
-          String(lokasi).replace(/'/g, "\\'"),
-          String(tempoh).replace(/'/g, "\\'"),
-          String(noDaftar).replace(/'/g, "\\'"),
-          String(peranan).replace(/'/g, "\\'")
+          tajuk.replace(/'/g, "\\'"),
+          lokasi.replace(/'/g, "\\'"),
+          tempoh.replace(/'/g, "\\'"),
+          noDaftar.replace(/'/g, "\\'"),
+          rPeranan.replace(/'/g, "\\'")
         ].map(x => `'${x}'`).join(', ');
-        const safeIdPeserta = String(r.idPeserta || '').replace(/'/g, "\\'");
-        const safeAktId = String(r.aktivitiId || '').replace(/'/g, "\\'");
+        const safeIdPeserta = rIdPeserta.replace(/'/g, "\\'");
+        const safeAktId = rAktId.replace(/'/g, "\\'");
 
         return `
           <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
@@ -99,7 +112,7 @@ index_full-v43.html
                 <span><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> ${lokasi}</span>
                 <span><i class="fa-solid fa-fingerprint text-amber-400 mr-1"></i> ${refNo}</span>
               </div>
-              <div class="text-[11px] text-slate-300">Peserta: <b>${r.nama || userName}</b>${noDaftar ? ` (${noDaftar})` : ''}</div>
+              <div class="text-[11px] text-slate-300">Peserta: <b>${rNama}</b>${noDaftar ? ` (${noDaftar})` : ''}${rMasa ? ` • Daftar: <span class="text-emerald-400 font-semibold">${rMasa}</span>` : ''}</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               ${adaSijil ? `
@@ -1889,17 +1902,27 @@ index_full-v43.html
     async function syncAllData() {
       setApiStatus(false, 'Menyegerakkan...');
       try {
-        const [staf, whitelist, pelajar, hebahan, borang] = await Promise.all([
+        const [staf, whitelist, pelajar, hebahan, borang, kalendar, kehadiranAkt] = await Promise.all([
           loadSheetData('Staf'),
           loadSheetData('Whitelist'),
           loadSheetData('Pelajar'),
           loadSheetData('Hebahan'),
-          loadSheetData('Borang').catch(() => state.borang)
+          loadSheetData('Borang').catch(() => state.borang),
+          loadSheetData('Kalendar').catch(() => state.kalendar),
+          loadSheetData('Kehadiran_Aktiviti').catch(() => state.kehadiranAktiviti)
         ]);
         state.staf = staf;
         state.whitelist = whitelist;
         state.pelajar = pelajar;
         state.hebahan = hebahan;
+        if (Array.isArray(kalendar)) {
+          state.kalendar = kalendar;
+          localStorage.setItem('jpis_kalendar', JSON.stringify(kalendar));
+        }
+        if (Array.isArray(kehadiranAkt)) {
+          state.kehadiranAktiviti = kehadiranAkt;
+          localStorage.setItem('jpis_kehadiran_aktiviti', JSON.stringify(kehadiranAkt));
+        }
         if (Array.isArray(borang)) {
           state.borang = borang.map(b => ({
             ID: b.ID || '',
@@ -6652,4 +6675,4 @@ index_full-v43.html
   </script>
 </body>
 </html>
-Displaying index_full-v43.html.
+Displaying index_full-v44.html.
