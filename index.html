@@ -1,4 +1,4 @@
-index_full-v44.html
+index_full-v45.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1899,22 +1899,46 @@ index_full-v44.html
       return await res.json();
     }
 
-    async function syncAllData() {
-      setApiStatus(false, 'Menyegerakkan...');
+    async function syncAllData(silent = false) {
+      if (!silent) setApiStatus(false, 'Menyegerakkan...');
       try {
-        const [staf, whitelist, pelajar, hebahan, borang, kalendar, kehadiranAkt] = await Promise.all([
-          loadSheetData('Staf'),
-          loadSheetData('Whitelist'),
-          loadSheetData('Pelajar'),
-          loadSheetData('Hebahan'),
+        const [
+          staf, whitelist, pelajar, hebahan, borang,
+          kalendar, kehadiranAkt, tempahanBilik, kpiPrograms,
+          peruntukanArr, kpiMasterArr, kpEmailsArr, lecAccArr, roleAccArr
+        ] = await Promise.all([
+          loadSheetData('Staf').catch(() => state.staf),
+          loadSheetData('Whitelist').catch(() => state.whitelist),
+          loadSheetData('Pelajar').catch(() => state.pelajar),
+          loadSheetData('Hebahan').catch(() => state.hebahan),
           loadSheetData('Borang').catch(() => state.borang),
           loadSheetData('Kalendar').catch(() => state.kalendar),
-          loadSheetData('Kehadiran_Aktiviti').catch(() => state.kehadiranAktiviti)
+          loadSheetData('Kehadiran_Aktiviti').catch(() => state.kehadiranAktiviti),
+          loadSheetData('Tempahan_Bilik').catch(() => state.tempahanBilik),
+          loadSheetData('KPI_Programs').catch(() => state.kpiPrograms),
+          loadSheetData('Peruntukan_Jabatan').catch(() => null),
+          loadSheetData('KPI_Master').catch(() => null),
+          loadSheetData('KP_Emails').catch(() => null),
+          loadSheetData('Lecturer_Accounts').catch(() => null),
+          loadSheetData('Role_Accounts').catch(() => null)
         ]);
-        state.staf = staf;
-        state.whitelist = whitelist;
-        state.pelajar = pelajar;
-        state.hebahan = hebahan;
+
+        if (Array.isArray(staf)) {
+          state.staf = staf;
+          localStorage.setItem('jpis_staf', JSON.stringify(staf));
+        }
+        if (Array.isArray(whitelist)) {
+          state.whitelist = whitelist;
+          localStorage.setItem('jpis_whitelist', JSON.stringify(whitelist));
+        }
+        if (Array.isArray(pelajar)) {
+          state.pelajar = pelajar;
+          localStorage.setItem('jpis_pelajar', JSON.stringify(pelajar));
+        }
+        if (Array.isArray(hebahan)) {
+          state.hebahan = hebahan;
+          localStorage.setItem('jpis_hebahan', JSON.stringify(hebahan));
+        }
         if (Array.isArray(kalendar)) {
           state.kalendar = kalendar;
           localStorage.setItem('jpis_kalendar', JSON.stringify(kalendar));
@@ -1922,6 +1946,14 @@ index_full-v44.html
         if (Array.isArray(kehadiranAkt)) {
           state.kehadiranAktiviti = kehadiranAkt;
           localStorage.setItem('jpis_kehadiran_aktiviti', JSON.stringify(kehadiranAkt));
+        }
+        if (Array.isArray(tempahanBilik)) {
+          state.tempahanBilik = tempahanBilik;
+          localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(tempahanBilik));
+        }
+        if (Array.isArray(kpiPrograms)) {
+          state.kpiPrograms = kpiPrograms;
+          localStorage.setItem('jpis_kpi_programs', JSON.stringify(kpiPrograms));
         }
         if (Array.isArray(borang)) {
           state.borang = borang.map(b => ({
@@ -1936,18 +1968,107 @@ index_full-v44.html
           }));
           localStorage.setItem('jpis_borang', JSON.stringify(state.borang));
         }
-        localStorage.setItem('jpis_staf', JSON.stringify(staf));
-        localStorage.setItem('jpis_whitelist', JSON.stringify(whitelist));
-        localStorage.setItem('jpis_pelajar', JSON.stringify(pelajar));
-        localStorage.setItem('jpis_hebahan', JSON.stringify(hebahan));
+        if (Array.isArray(peruntukanArr) && peruntukanArr.length > 0 && peruntukanArr[0].JSON) {
+          try {
+            state.peruntukanJabatan = JSON.parse(peruntukanArr[0].JSON);
+            localStorage.setItem('jpis_peruntukan_jabatan', JSON.stringify(state.peruntukanJabatan));
+          } catch (_) {}
+        }
+        if (Array.isArray(kpiMasterArr) && kpiMasterArr.length > 0 && kpiMasterArr[0].JSON) {
+          try {
+            state.kpiMaster = JSON.parse(kpiMasterArr[0].JSON);
+            localStorage.setItem('jpis_kpi_master', JSON.stringify(state.kpiMaster));
+          } catch (_) {}
+        }
+        if (Array.isArray(kpEmailsArr) && kpEmailsArr.length > 0 && kpEmailsArr[0].JSON) {
+          try {
+            state.kpEmails = JSON.parse(kpEmailsArr[0].JSON);
+            localStorage.setItem('jpis_kp_emails', JSON.stringify(state.kpEmails));
+          } catch (_) {}
+        }
+        if (Array.isArray(lecAccArr) && lecAccArr.length > 0 && lecAccArr[0].JSON) {
+          try {
+            state.lecturerAccounts = JSON.parse(lecAccArr[0].JSON);
+            localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts));
+          } catch (_) {}
+        }
+        if (Array.isArray(roleAccArr) && roleAccArr.length > 0 && roleAccArr[0].JSON) {
+          try {
+            state.roleAccounts = JSON.parse(roleAccArr[0].JSON);
+            localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
+          } catch (_) {}
+        }
+
         setApiStatus(true, 'Google Sheet Aktif');
-        showToast('Semua data berjaya disegerakkan dari Google Sheets.');
+        if (!silent) showToast('Semua data berjaya disegerakkan dari Google Sheets.');
       } catch (err) {
         console.warn('Guna cache tempatan:', err);
         setApiStatus(false, 'Mod Luar Talian (Cache)');
       }
       renderAll();
+      // Pastikan paparan aktif (Kalendar / Rekod Kehadiran / Bilik) turut dikemaskini serta-merta
+      ['admin', 'kj', 'lec', 'pelajar'].forEach(r => {
+        const kalPane = document.getElementById(r + '-tabpane-kalendar');
+        if (kalPane && !kalPane.classList.contains('hidden') && typeof renderKalendarModule === 'function') {
+          renderKalendarModule(r);
+        }
+        const rekPane = document.getElementById(r + '-tabpane-rekod');
+        if (rekPane && !rekPane.classList.contains('hidden') && typeof renderRekodKehadiranModule === 'function') {
+          renderRekodKehadiranModule(r);
+        }
+        const bilikPane = document.getElementById(r + '-tabpane-bilik');
+        if (bilikPane && !bilikPane.classList.contains('hidden') && typeof renderBilikModule === 'function') {
+          renderBilikModule(r);
+        }
+      });
     }
+
+    // ==================== AUTO-SEGERAK MASA NYATA (CROSS-DEVICE) ====================
+    // 1. Segerak automatik secara senyap setiap 45 saat
+    setInterval(() => {
+      if (navigator.onLine) syncAllData(true);
+    }, 45000);
+
+    // 2. Segerak serta-merta apabila pengguna kembali ke tab / skrin telefon
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine) syncAllData(true);
+    });
+    window.addEventListener('focus', () => {
+      if (navigator.onLine) syncAllData(true);
+    });
+
+    // 3. Auto-hantar ke Google Sheet untuk setiap kemaskini localStorage (tanpa perlu ubah fungsi sedia ada)
+    const _origSetItem = localStorage.setItem.bind(localStorage);
+    const _autoSyncKeyMap = {
+      'jpis_kalendar': { sheet: 'Kalendar', mode: 'array' },
+      'jpis_kehadiran_aktiviti': { sheet: 'Kehadiran_Aktiviti', mode: 'array' },
+      'jpis_tempahan_bilik': { sheet: 'Tempahan_Bilik', mode: 'array' },
+      'jpis_kpi_programs': { sheet: 'KPI_Programs', mode: 'array' },
+      'jpis_peruntukan_jabatan': { sheet: 'Peruntukan_Jabatan', mode: 'json' },
+      'jpis_kpi_master': { sheet: 'KPI_Master', mode: 'json' },
+      'jpis_kp_emails': { sheet: 'KP_Emails', mode: 'json' },
+      'jpis_lecturer_accounts': { sheet: 'Lecturer_Accounts', mode: 'json' },
+      'jpis_role_accounts': { sheet: 'Role_Accounts', mode: 'json' }
+    };
+    const _syncDebounceTimers = {};
+    localStorage.setItem = function(key, value) {
+      _origSetItem(key, value);
+      const cfg = _autoSyncKeyMap[key];
+      if (!cfg || !navigator.onLine) return;
+      clearTimeout(_syncDebounceTimers[key]);
+      _syncDebounceTimers[key] = setTimeout(() => {
+        try {
+          if (cfg.mode === 'json') {
+            postSheetAction({
+              action: 'upsert_kv',
+              sheet: cfg.sheet,
+              key: key,
+              json: value
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }, 600);
+    };
 
     // ==================== JADUAL KEHADIRAN ====================
     function getSampleKehadiran(bulan) {
@@ -6675,4 +6796,4 @@ index_full-v44.html
   </script>
 </body>
 </html>
-Displaying index_full-v44.html.
+Displaying index_full-v45.html.
