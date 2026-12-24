@@ -1,4 +1,4 @@
-index_full-v39.html
+index_full-v40.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -4087,8 +4087,23 @@ index_full-v39.html
     }
 
 
-    function buildKPI411IEEPListHTML() {
-      const akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
+    function buildKPI411IEEPListHTML(role) {
+      let akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
+      if (role && role !== 'admin') {
+        const myName = String(getLoggedInName(role) || '').trim().toUpperCase();
+        const myProg = String(getActiveUserProgram(role) || '').trim().toUpperCase();
+        akt411 = akt411.filter(p => {
+          const picName = String(p.pegawai || p.penyelaras || '').trim().toUpperCase();
+          const progUnit = String(p.pic || p.program411 || '').trim().toUpperCase();
+          const tajukUpper = String(p.nama || p.namaProgram || p.tajuk || '').trim().toUpperCase();
+          const matchPic = myName && picName && (picName === myName || picName.includes(myName) || myName.includes(picName));
+          const matchProg = myProg && (
+            (progUnit && (progUnit === myProg || progUnit.includes(myProg))) ||
+            tajukUpper.includes('[' + myProg + ']')
+          );
+          return matchPic || matchProg;
+        });
+      }
       const progBadgeCls = (prog) => {
         const pr = String(prog || '').toUpperCase();
         if (pr === 'DPM') return 'bg-emerald-700 text-white';
@@ -4104,7 +4119,7 @@ index_full-v39.html
               <h3 class="font-bold text-white text-base flex items-center gap-2">
                 <i class="fa-solid fa-industry text-pink-400"></i> Senarai Program KPI PTSS 4.1.1 — Peratus program pengajian yang melaksanakan aktiviti Industry Expert Enrichment Programme (IEEP) bagi semua Jabatan
               </h3>
-              <p class="text-xs text-slate-400">Senarai penuh aktiviti KPI PTSS 4.1.1 merentas semua program pengajian (DPM, DSK, DAT, DAC) di Jabatan Perdagangan.</p>
+              <p class="text-xs text-slate-400">Aktiviti KPI PTSS 4.1.1 yang didaftarkan atas nama anda sebagai PIC atau program anda sahaja.</p>
             </div>
             <span class="px-3 py-1 rounded-full bg-pink-700 text-white text-xs font-bold shrink-0">${akt411.length} Aktiviti</span>
           </div>
@@ -4152,7 +4167,7 @@ index_full-v39.html
       mount.innerHTML = `
         <div class="space-y-5">
           ${buildKPI411SummaryCardHTML()}
-          ${buildKPI411IEEPListHTML()}
+          ${buildKPI411IEEPListHTML(role)}
         </div>`;
     }
 
@@ -6539,4 +6554,4 @@ index_full-v39.html
   </script>
 </body>
 </html>
-Displaying index_full-v39.html.
+Displaying index_full-v40.html.
