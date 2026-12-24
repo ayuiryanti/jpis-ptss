@@ -1,4 +1,4 @@
-index_full-v40.html
+index_full-v41.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -4089,6 +4089,7 @@ index_full-v40.html
 
     function buildKPI411IEEPListHTML(role) {
       let akt411 = (state.kpiPrograms || []).filter(p => String(p.kpiPTSS || '').includes('4.1.1'));
+
       if (role && role !== 'admin') {
         const myName = String(getLoggedInName(role) || '').trim().toUpperCase();
         const myProg = String(getActiveUserProgram(role) || '').trim().toUpperCase();
@@ -4104,14 +4105,38 @@ index_full-v40.html
           return matchPic || matchProg;
         });
       }
-      const progBadgeCls = (prog) => {
+
+      const progBadgeStyle = (prog) => {
         const pr = String(prog || '').toUpperCase();
-        if (pr === 'DPM') return 'bg-emerald-700 text-white';
-        if (pr === 'DSK') return 'bg-purple-700 text-white';
-        if (pr === 'DAT') return 'bg-amber-600 text-white';
-        if (pr === 'DAC') return 'bg-sky-700 text-white';
-        return 'bg-slate-600 text-white';
+        if (pr === 'DPM') return 'background-color:#047857;color:#ffffff;'; // Hijau
+        if (pr === 'DSK') return 'background-color:#7e22ce;color:#ffffff;'; // Ungu
+        if (pr === 'DAT') return 'background-color:#d97706;color:#ffffff;'; // Amber
+        if (pr === 'DAC') return 'background-color:#0369a1;color:#ffffff;'; // Biru
+        return 'background-color:#334155;color:#ffffff;';
       };
+
+      const extractPrograms = (p) => {
+        const allProgs = ['DAC', 'DAT', 'DPM', 'DSK'];
+        const found = new Set();
+        const raw = [
+          p.program411,
+          Array.isArray(p.programs) ? p.programs.join(',') : p.programs,
+          p.pic,
+          p.nama,
+          p.namaProgram,
+          p.tajuk
+        ].filter(Boolean).join(' ').toUpperCase();
+
+        allProgs.forEach(code => {
+          if (raw.includes(code)) found.add(code);
+        });
+
+        if (found.size === 0 && (raw.includes('SEMUA') || raw.includes('ALL'))) {
+          return allProgs;
+        }
+        return Array.from(found);
+      };
+
       return `
         <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
@@ -4129,35 +4154,38 @@ index_full-v40.html
                 const jam = Number(p.jam411 || 0);
                 const minit = Number(p.minit411 || 0);
                 const nama = p.nama || p.namaProgram || p.tajuk || 'Program Tanpa Tajuk';
-                const prog = p.program411 || 'Semua Program';
+                const progList = extractPrograms(p);
                 const tarikh = p.tarikh || '-';
-                const penyelaras = p.penyelaras || '-';
+                const penyelaras = p.penyelaras || p.pegawai || '-';
                 const unit = p.picUnit || p.unit || '-';
                 const status = p.status || (p.laporanUrl ? 'Laporan Selesai' : (p.kertasKerjaUrl ? 'Kertas Kerja Siap' : 'Didaftarkan'));
+
+                const badgesHTML = progList.length
+                  ? progList.map(pr => `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-sm" style="${progBadgeStyle(pr)}">${pr}</span>`).join('')
+                  : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color:#334155;color:#ffffff;">-</span>`;
+
                 return `
                   <div class="bg-navy-900/90 rounded-xl p-4 border border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div class="space-y-1 min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
                         <span class="font-bold text-white text-sm">${nama}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${progBadgeCls(prog)}">${prog}</span>
+                        <div class="flex flex-wrap items-center gap-1">${badgesHTML}</div>
                       </div>
                       <div class="text-[11px] text-slate-400 flex flex-wrap gap-3">
                         <span><i class="fa-solid fa-calendar text-teal-400 mr-1"></i> ${tarikh}</span>
-                        <span><i class="fa-solid fa-user text-sky-400 mr-1"></i> Penyelaras: <b>${penyelaras}</b></span>
+                        <span><i class="fa-solid fa-user text-sky-400 mr-1"></i> Penyelaras: ${penyelaras}</span>
                         <span><i class="fa-solid fa-folder text-purple-400 mr-1"></i> Unit: ${unit}</span>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                      <span class="px-2.5 py-1 rounded-full bg-indigo-700 text-white font-bold">${jam} jam ${minit} min</span>
-                      <span class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-200 font-semibold">${status}</span>
+                      <span class="px-2.5 py-1 rounded-full bg-indigo-700 text-white text-[10px] font-bold">${jam} jam ${minit} min</span>
+                      <span class="px-2.5 py-1 rounded-full bg-slate-800 text-white text-[10px] font-bold">${status}</span>
                     </div>
                   </div>`;
               }).join('')}
-            </div>` : `
-            <div class="text-center text-slate-400 text-sm py-8 bg-navy-950/60 rounded-xl border border-slate-700/60">
-              Belum ada program KPI PTSS 4.1.1 (IEEP) direkodkan.
-            </div>`}
+            </div>
+          ` : `<div class="text-center text-slate-400 text-xs py-6 bg-navy-900/60 rounded-xl border border-slate-700/60">Tiada aktiviti KPI PTSS 4.1.1 direkodkan buat masa ini.</div>`}
         </div>`;
     }
 
@@ -6554,4 +6582,4 @@ index_full-v40.html
   </script>
 </body>
 </html>
-Displaying index_full-v40.html.
+Displaying index_full-v41.html.
