@@ -1,4 +1,4 @@
-index_full-v49.html
+index_full-v50.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1981,7 +1981,14 @@ index_full-v49.html
           localStorage.setItem('jpis_hebahan', JSON.stringify(hebahan));
         }
         if (Array.isArray(kalendar)) {
-          state.kalendar = kalendar.filter(a => a && (getVal(a, 'Tajuk Aktiviti', 'tajukAktiviti', 'Tajuk', 'tajuk', 'Tajuk Program', 'Nama Aktiviti') || getVal(a, 'ID', 'id')));
+          const deletedIds = getDeletedKalendarIds();
+          state.kalendar = kalendar.filter(a => {
+            if (!a) return false;
+            const hasTitleOrId = getVal(a, 'Tajuk Aktiviti', 'tajukAktiviti', 'Tajuk', 'tajuk', 'Tajuk Program', 'Nama Aktiviti') || getVal(a, 'ID', 'id');
+            if (!hasTitleOrId) return false;
+            const aId = String(getVal(a, 'ID', 'id') || '').trim();
+            return !aId || !deletedIds.includes(aId);
+          });
           localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
         }
         if (Array.isArray(kehadiranAkt)) {
@@ -5613,16 +5620,41 @@ index_full-v49.html
       showToast('Aktiviti berjaya dikemaskini.');
     }
 
+    async function getDeletedKalendarIds() {
+      try {
+        return JSON.parse(localStorage.getItem('jpis_kalendar_deleted') || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
     async function handleDeleteKalendarAktiviti(id, role) {
       const a = (state.kalendar || []).find(item => String(getVal(item, 'ID', 'id')) === String(id));
       if (!a || !canEditKalendarAktiviti(a, role)) return;
       if (!confirm(`Adakah anda pasti mahu memadam aktiviti "${getVal(a, 'Tajuk Aktiviti', 'tajuk')}"?`)) return;
 
-      state.kalendar = (state.kalendar || []).filter(item => String(getVal(item, 'ID', 'id')) !== String(id));
+      const targetId = String(id).trim();
+      const deleted = getDeletedKalendarIds();
+      if (!deleted.includes(targetId)) {
+        deleted.push(targetId);
+        localStorage.setItem('jpis_kalendar_deleted', JSON.stringify(deleted));
+      }
+
+      state.kalendar = (state.kalendar || []).filter(item => String(getVal(item, 'ID', 'id')).trim() !== targetId);
       localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
       closeEditKalendarModal();
       renderKalendarModule(role);
       showToast('Aktiviti telah dipadam.');
+
+      try {
+        await postSheetAction({
+          action: 'delete',
+          sheet: 'Kalendar',
+          id: targetId
+        });
+      } catch (_) {
+        console.warn('Gagal padam dari Google Sheet (akan kekal disembunyikan melalui cache tempatan).');
+      }
     }
 
 
@@ -6885,4 +6917,4 @@ index_full-v49.html
   </script>
 </body>
 </html>
-Displaying index_full-v49.html.
+Displaying index_full-v50.html.
