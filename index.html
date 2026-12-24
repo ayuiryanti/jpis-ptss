@@ -1,4 +1,4 @@
-index_full-v35.html
+index_full-v36.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -341,10 +341,23 @@ index_full-v35.html
     main .text-emerald-300 { color: #065f46 !important; }
     main .text-amber-200 { color: #92400e !important; }
     main .text-sky-200 { color: #075985 !important; }
-    /* Kekalkan teks kuning cerah/putih apabila berada di atas latar belakang gelap */
+    /* Kekalkan teks kuning cerah hanya untuk text-amber-300 di atas latar belakang gelap */
     main .bg-slate-800 .text-amber-300, main .bg-slate-900 .text-amber-300,
-    main .bg-navy-800 .text-amber-300, header .text-amber-300, header .text-white {
+    main .bg-navy-800 .text-amber-300, header .text-amber-300 {
       color: #fde68a !important;
+    }
+    /* Pastikan semua tulisan dalam header (termasuk butang Admin Sistem, Pensyarah, Pelajar) berwarna PUTIH */
+    header .text-white, header .nav-btn, header .nav-btn i {
+      color: #ffffff !important;
+    }
+    /* Pastikan latar belakang biru & ungu (purple) mempunyai tulisan PUTIH yang jelas */
+    main .bg-blue-600, main .bg-blue-700, main .bg-blue-800, main .bg-blue-900,
+    main .bg-blue-600 *, main .bg-blue-700 *, main .bg-blue-800 *, main .bg-blue-900 *,
+    main .bg-purple-600, main .bg-purple-700, main .bg-purple-800, main .bg-purple-900,
+    main .bg-purple-600 *, main .bg-purple-700 *, main .bg-purple-800 *, main .bg-purple-900 *,
+    main .bg-indigo-600, main .bg-indigo-700, main .bg-indigo-800, main .bg-indigo-900,
+    main .bg-indigo-600 *, main .bg-indigo-700 *, main .bg-indigo-800 *, main .bg-indigo-900 * {
+      color: #ffffff !important;
     }
   </style>
 </head>
@@ -6515,4 +6528,4 @@ index_full-v35.html
   </script>
 </body>
 </html>
-Displaying index_full-v35.html.
+Displaying index_full-v36.html.
