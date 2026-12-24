@@ -1,4 +1,4 @@
-index_full-v27.html
+index_full-v28.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -819,6 +819,7 @@ index_full-v27.html
         <!-- TAB: MUKA DEPAN KP -->
         <div id="kj-tabpane-home" class="role-tabpane-kj space-y-6">
           <div id="kjTopHebahan"></div>
+          <div id="kjKPI411Mount"></div>
           <div class="glass-card rounded-xl p-5 border-l-4 border-l-indigo-500">
             <h3 class="font-bold text-white text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i> Upload Hebahan / Memo / Borang (Semua PORTFOLIO)</h3>
             <form onsubmit="handleAddHebahan(event, 'Ketua Program', 'kj')" class="space-y-3 text-sm">
@@ -989,6 +990,7 @@ index_full-v27.html
         <!-- TAB: MUKA DEPAN PENSYARAH -->
         <div id="lec-tabpane-home" class="role-tabpane-lec space-y-6">
           <div id="lecTopHebahan"></div>
+          <div id="lecKPI411Mount"></div>
           <!-- NEW: Ruang Input Penyelaras PORTFOLIO (Hanya papar jika pensyarah ada lantikan PIC Unit) -->
       <div id="lecUnitInputCard" class="glass-card rounded-xl p-5 border-l-4 border-l-purple-600 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1660,6 +1662,7 @@ index_full-v27.html
       document.getElementById('admpane-' + tabId).classList.remove('hidden');
       document.getElementById('admtab-' + tabId).className = 'adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-maroon-800 text-white';
       if (tabId === 'statuspelajar') renderStatusPelajarTable();
+      if (typeof renderKPI411ForKetuaProgram === 'function') renderKPI411ForKetuaProgram();
       if (tabId === 'kpimaster') renderKPIMasterAdmin();
     }
 
@@ -3801,6 +3804,99 @@ index_full-v27.html
       disp.textContent = inputEl && inputEl.value ? formatDateDDMMMYYYY(inputEl.value) : 'Pilih tarikh...';
     }
 
+
+    // ==================== MODUL PEMANTAUAN KPI PTSS 4.1.1 (15 JAM / PROGRAM) ====================
+    function isKPI411(kpiVal) {
+      return String(kpiVal || '').includes('4.1.1');
+    }
+
+    function toggleKPI411Fields(role) {
+      const sel = document.getElementById(`kpiPTSS-${role}`);
+      const box = document.getElementById(`kpi411Box-${role}`);
+      if (!sel || !box) return;
+      box.classList.toggle('hidden', !isKPI411(sel.value));
+    }
+
+    function buildKPI411SummaryCardHTML() {
+      const PROGRAMS = ['DPM', 'DSK', 'DAT', 'DAC'];
+      const TARGET_MIN = 15 * 60; // 15 jam = 900 minit
+      const totals = { DPM: 0, DSK: 0, DAT: 0, DAC: 0 };
+      const counts = { DPM: 0, DSK: 0, DAT: 0, DAC: 0 };
+
+      (state.kpiPrograms || []).forEach(p => {
+        if (!isKPI411(p.kpiPTSS)) return;
+        const mins = (parseInt(p.tempohJam || 0, 10) * 60) + parseInt(p.tempohMinit || 0, 10);
+        const progs = Array.isArray(p.kpi411Programs) ? p.kpi411Programs : [];
+        progs.forEach(code => {
+          const c = String(code || '').trim().toUpperCase();
+          if (c in totals) {
+            totals[c] += mins;
+            counts[c] += 1;
+          }
+        });
+      });
+
+      const colors = {
+        DPM: { border: 'border-l-emerald-500', bar: 'bg-emerald-500', badge: 'bg-emerald-700 text-white' },
+        DSK: { border: 'border-l-purple-500', bar: 'bg-purple-500', badge: 'bg-purple-700 text-white' },
+        DAT: { border: 'border-l-amber-500', bar: 'bg-amber-500', badge: 'bg-amber-600 text-white' },
+        DAC: { border: 'border-l-sky-500', bar: 'bg-sky-500', badge: 'bg-sky-700 text-white' }
+      };
+
+      const cards = PROGRAMS.map(prog => {
+        const totalM = totals[prog];
+        const jam = Math.floor(totalM / 60);
+        const min = totalM % 60;
+        const pct = Math.min(100, Math.round((totalM / TARGET_MIN) * 100));
+        const col = colors[prog];
+        const barCls = pct >= 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : col.bar;
+        return `
+          <div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 border-l-4 ${col.border} space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${col.badge}">${prog}</span>
+              <span class="text-[11px] font-semibold text-slate-400">${counts[prog]} program</span>
+            </div>
+            <div>
+              <div class="text-lg font-extrabold text-white">${jam} jam ${min} minit</div>
+              <div class="text-[11px] text-slate-400">Sasaran KPI: <b>15 jam 0 minit</b> setahun</div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full ${barCls} transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span class="text-slate-300">Pencapaian</span>
+              <span class="${pct >= 100 ? 'text-emerald-600 font-bold' : 'text-slate-200'}">${pct}%</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="glass-card rounded-xl p-5 border-l-4 border-l-indigo-600 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/70">
+            <div>
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <i class="fa-solid fa-clock text-indigo-500"></i> Pemantauan Jumlah Jam KPI PTSS 4.1.1 (Mengikut Program)
+              </h3>
+              <p class="text-xs text-slate-400">Sasaran tahunan: <b>15 jam pelaksanaan</b> bagi setiap program (DPM, DSK, DAT, DAC).</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-bold">Sasaran: 15 Jam / Program</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${cards}
+          </div>
+        </div>`;
+    }
+
+    function renderKPI411ForKetuaProgram() {
+      const mountKJ = document.getElementById('kjKPI411Mount');
+      if (mountKJ) mountKJ.innerHTML = buildKPI411SummaryCardHTML();
+      const mountLec = document.getElementById('lecKPI411Mount');
+      if (mountLec) {
+        const isKP = state.currentLecturer && isStaffKP(getVal(state.currentLecturer, 'Email', 'email'));
+        mountLec.innerHTML = isKP ? buildKPI411SummaryCardHTML() : '';
+      }
+    }
+
     function renderKPITab(role) {
       const mount = document.getElementById('kpiMount-' + role);
       if (!mount) return;
@@ -3883,6 +3979,8 @@ index_full-v27.html
             </div>
           </div>` : ''}
 
+          ${buildKPI411SummaryCardHTML()}
+
           <!-- Senarai Pemantauan Program KPI & Progress Bar -->
           <div class="glass-card rounded-xl p-5 space-y-4">
             <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list-check text-amber-400 mr-1"></i> Pemantauan Pelan Tindakan & Progress Bar (${state.kpiPrograms.length})</h3>
@@ -3961,6 +4059,7 @@ index_full-v27.html
                         ${kpiLabel ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${kp.badge}">${kpiLabel}</span>` : ''}
                         <div class="font-bold text-white text-sm">${p.namaProgram}</div>
                         <div class="text-[11px] text-slate-400">${[p.teras, p.kpiPTSS, p.kpiPOLYCC, p.iltizam, p.catalyst].filter(Boolean).join(' • ') || 'Umum'}</div>
+                        ${(isKPI411(p.kpiPTSS) && (p.kpi411Programs?.length || p.tempohJam || p.tempohMinit)) ? `<div class="text-[11px] font-semibold text-indigo-700 mt-0.5"><i class="fa-solid fa-clock mr-1"></i> Program: <b>${(p.kpi411Programs || []).join(', ') || '-'}</b> &nbsp;•&nbsp; Tempoh: <b>${p.tempohJam || 0} jam ${p.tempohMinit || 0} minit</b></div>` : ''}
                         <div class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-diagram-project text-purple-400 mr-1"></i> PIC: <b>${p.pic}</b> ${p.pegawai ? `• Pegawai: <b>${p.pegawai}</b>` : ''}</div>
                       </div>
                       <div class="text-right">
@@ -4014,10 +4113,33 @@ index_full-v27.html
                 </div>
                 <div>
                   <label class="block text-xs text-slate-300 mb-1">KPI PTSS (Jika ada)</label>
-                  <select id="kpiPTSS-${role}" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+                  <select id="kpiPTSS-${role}" onchange="toggleKPI411Fields('${role}')" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
                     <option value="">-- Tiada --</option>
                     ${state.kpiMaster.kpiPTSS.map(k => `<option value="${k}">${k}</option>`).join('')}
                   </select>
+                  <div id="kpi411Box-${role}" class="hidden mt-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-300 space-y-3">
+                    <div>
+                      <div class="text-xs font-bold text-indigo-800 mb-1.5"><i class="fa-solid fa-layer-group mr-1"></i> Pilih Program KPI PTSS 4.1.1 (Boleh pilih lebih dari 1)</div>
+                      <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-800">
+                        ${['DPM', 'DSK', 'DAT', 'DAC'].map(prog => `
+                          <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100">
+                            <input type="checkbox" value="${prog}" class="kpi411-prog-${role} w-4 h-4 accent-indigo-600 rounded" />
+                            <span>${prog}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-[11px] font-bold text-indigo-800 mb-1">Tempoh (Jam)</label>
+                        <input id="kpi411Jam-${role}" type="number" min="0" value="0" placeholder="cth: 2" class="w-full rounded-lg bg-white border border-indigo-300 px-3 py-1.5 text-slate-900 text-xs" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-indigo-800 mb-1">Tempoh (Minit)</label>
+                        <input id="kpi411Minit-${role}" type="number" min="0" max="59" value="0" placeholder="cth: 30" class="w-full rounded-lg bg-white border border-indigo-300 px-3 py-1.5 text-slate-900 text-xs" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs text-slate-300 mb-1">KPI POLYCC (Jika ada)</label>
@@ -4300,8 +4422,17 @@ index_full-v27.html
         if (url) gambarUrls.push(url);
       }
 
+      const kpiPTSSVal = document.getElementById(`kpiPTSS-${role}`).value;
+      const is411 = isKPI411(kpiPTSSVal);
+      const selected411Progs = is411 ? Array.from(document.querySelectorAll(`.kpi411-prog-${role}:checked`)).map(c => c.value) : [];
+      const tempohJam = is411 ? Math.max(0, parseInt(document.getElementById(`kpi411Jam-${role}`)?.value || 0, 10) || 0) : 0;
+      const tempohMinit = is411 ? Math.max(0, Math.min(59, parseInt(document.getElementById(`kpi411Minit-${role}`)?.value || 0, 10) || 0)) : 0;
+
       const item = {
         id: existing ? existing.id : ('KPI-' + Date.now()),
+        kpi411Programs: selected411Progs,
+        tempohJam: tempohJam,
+        tempohMinit: tempohMinit,
         namaProgram: document.getElementById(`kpiNama-${role}`).value.trim(),
         teras: document.getElementById(`kpiTeras-${role}`).value,
         kpiPTSS: document.getElementById(`kpiPTSS-${role}`).value,
@@ -6024,4 +6155,4 @@ index_full-v27.html
   </script>
 </body>
 </html>
-Displaying index_full-v27.html.
+Displaying index_full-v28.html.
