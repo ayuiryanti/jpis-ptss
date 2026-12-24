@@ -1,4 +1,4 @@
-index_full-v38.html
+index_full-v39.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -4917,9 +4917,16 @@ index_full-v38.html
     }
 
     function getAssignedProgramsForRole(role) {
-      const myName = getLoggedInName(role);
+      const myName = String(getLoggedInName(role) || '').trim().toUpperCase();
       if (!myName) return [];
-      return (state.kpiPrograms || []).filter(p => String(p.pegawai || '').trim().toUpperCase() === myName);
+      const myProg = String(getActiveUserProgram(role) || '').trim().toUpperCase();
+      return (state.kpiPrograms || []).filter(p => {
+        const picName = String(p.pegawai || '').trim().toUpperCase();
+        const progUnit = String(p.pic || '').trim().toUpperCase();
+        const matchPic = picName && (picName === myName || picName.includes(myName) || myName.includes(picName));
+        const matchProg = myProg && progUnit && (progUnit === myProg || progUnit.includes(myProg));
+        return matchPic || matchProg;
+      });
     }
 
     function updatePICProgramTabs() {
@@ -6532,4 +6539,4 @@ index_full-v38.html
   </script>
 </body>
 </html>
-Displaying index_full-v38.html.
+Displaying index_full-v39.html.
