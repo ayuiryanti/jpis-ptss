@@ -1,4 +1,4 @@
-index_full-v28.html
+index_full-v30.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1893,6 +1893,11 @@ index_full-v28.html
       ).join('');
     }
 
+    function isWeekendDay(dayName) {
+      const s = String(dayName || '').trim().toLowerCase();
+      return s.startsWith('sat') || s.startsWith('sun') || s.startsWith('sab') || s.startsWith('aha');
+    }
+
     function renderAdminMatrix() {
       const { days, staff } = state.kehadiranParsed;
       const thead = document.getElementById('kehadiranMatrixHead');
@@ -1905,7 +1910,10 @@ index_full-v28.html
         <th class="py-1.5 px-1.5 text-center border-r border-slate-700 w-8">#</th>
         <th class="py-1.5 px-2 text-left sticky-col min-w-[210px] border-r border-slate-700">Nama Staf</th>
         <th class="py-1.5 px-1.5 border-r border-slate-700">Gred</th>
-        ${days.map(d => `<th class="p-1 min-w-[30px] border-r border-slate-800"><div>${d.dayNum}</div><div class="text-[8px] text-slate-400 font-normal">${d.dayName}</div></th>`).join('')}
+        ${days.map(d => {
+          const wk = isWeekendDay(d.dayName);
+          return `<th class="p-1 min-w-[30px] border-r border-slate-800 ${wk ? 'bg-slate-200 text-slate-600' : ''}"><div>${d.dayNum}</div><div class="text-[8px] ${wk ? 'text-slate-500 font-semibold' : 'text-slate-400 font-normal'}">${d.dayName}</div></th>`;
+        }).join('')}
       </tr>`;
 
       tbody.innerHTML = staff.map((s, idx) => `
@@ -1913,9 +1921,10 @@ index_full-v28.html
           <td class="py-1 px-1 text-center text-[10px] text-slate-500 border-r border-slate-800">${idx + 1}</td>
           <td class="py-1 px-2 text-left font-medium text-slate-200 sticky-col border-r border-slate-700 whitespace-nowrap text-[11px]">${s.nama}</td>
           <td class="py-1 px-1.5 text-slate-400 border-r border-slate-700 font-mono text-[10px]">${s.gred}</td>
-          ${s.statuses.map(code => {
+          ${s.statuses.map((code, i) => {
             const st = STATUS_MAP[code];
-            return `<td class="p-0.5 border-r border-slate-800">${st ? `<span class="inline-block w-full px-0.5 py-0.5 rounded font-bold text-[9px] ${st.cls}" title="${st.label}">${code}</span>` : `<span class="text-slate-600 text-[9px]">-</span>`}</td>`;
+            const wk = isWeekendDay(days[i]?.dayName);
+            return `<td class="p-0.5 border-r border-slate-800 ${wk ? 'bg-slate-200/80' : ''}">${st ? `<span class="inline-block w-full px-0.5 py-0.5 rounded font-bold text-[9px] ${st.cls}" title="${st.label}">${code}</span>` : `<span class="${wk ? 'text-slate-400' : 'text-slate-600'} text-[9px]">-</span>`}</td>`;
           }).join('')}
         </tr>`).join('');
     }
@@ -1942,7 +1951,10 @@ index_full-v28.html
         <th class="py-1.5 px-1.5 text-center border-r border-slate-700 w-8">#</th>
         <th class="py-1.5 px-2 text-left sticky-col min-w-[210px] border-r border-slate-700">Nama Staf</th>
         <th class="py-1.5 px-1.5 border-r border-slate-700">Gred</th>
-        ${days.map(d => `<th class="p-1 min-w-[30px] border-r border-slate-800"><div>${d.dayNum}</div><div class="text-[8px] text-slate-400 font-normal">${d.dayName}</div></th>`).join('')}
+        ${days.map(d => {
+          const wk = isWeekendDay(d.dayName);
+          return `<th class="p-1 min-w-[30px] border-r border-slate-800 ${wk ? 'bg-slate-200 text-slate-600' : ''}"><div>${d.dayNum}</div><div class="text-[8px] ${wk ? 'text-slate-500 font-semibold' : 'text-slate-400 font-normal'}">${d.dayName}</div></th>`;
+        }).join('')}
       </tr>`;
 
       tbody.innerHTML = staff.map((s, idx) => `
@@ -1950,9 +1962,10 @@ index_full-v28.html
           <td class="py-1 px-1 text-center text-[10px] text-slate-500 border-r border-slate-800">${idx + 1}</td>
           <td class="py-1 px-2 text-left font-medium text-slate-200 sticky-col border-r border-slate-700 whitespace-nowrap text-[11px]">${s.nama}</td>
           <td class="py-1 px-1.5 text-slate-400 border-r border-slate-700 font-mono text-[10px]">${s.gred}</td>
-          ${s.statuses.map(code => {
+          ${s.statuses.map((code, i) => {
             const st = STATUS_MAP[code];
-            return `<td class="p-0.5 border-r border-slate-800">${st ? `<span class="inline-block w-full px-0.5 py-0.5 rounded font-bold text-[9px] ${st.cls}" title="${st.label}">${code}</span>` : `<span class="text-slate-600 text-[9px]">-</span>`}</td>`;
+            const wk = isWeekendDay(days[i]?.dayName);
+            return `<td class="p-0.5 border-r border-slate-800 ${wk ? 'bg-slate-200/80' : ''}">${st ? `<span class="inline-block w-full px-0.5 py-0.5 rounded font-bold text-[9px] ${st.cls}" title="${st.label}">${code}</span>` : `<span class="${wk ? 'text-slate-400' : 'text-slate-600'} text-[9px]">-</span>`}</td>`;
           }).join('')}
         </tr>`).join('');
     }
@@ -4499,6 +4512,40 @@ index_full-v28.html
       const inProgCount = items.length - completeCount;
       const avgPct = Math.round(items.reduce((sum, p) => sum + calcKPIProgress(p), 0) / items.length);
 
+      // Kira pemantauan SDG yang didaftarkan
+      const sdgCounts = {};
+      let totalSdgTags = 0;
+      items.forEach(p => {
+        (p.sdg || []).forEach(s => {
+          sdgCounts[s] = (sdgCounts[s] || 0) + 1;
+          totalSdgTags++;
+        });
+      });
+      const sdgEntries = Object.entries(sdgCounts).sort((a, b) => b[1] - a[1]);
+      const uniqueSdgCount = sdgEntries.length;
+
+      const sdgMonitoringHTML = `
+        <div class="pt-4 border-t border-slate-700/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-white text-sm flex items-center gap-2">
+                <i class="fa-solid fa-leaf text-emerald-400"></i> Pemantauan SDG Berdaftar
+              </h4>
+              <p class="text-[11px] text-slate-400">Jumlah SDG unik yang telah didaftarkan merentas semua program KPI: <b class="text-emerald-300">${uniqueSdgCount} / 17 SDG</b> (${totalSdgTags} penyertaan program)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-emerald-200 text-xs font-bold">${uniqueSdgCount} SDG Aktif</span>
+          </div>
+          ${sdgEntries.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+              ${sdgEntries.map(([sdgName, count]) => `
+                <div class="flex items-center justify-between gap-2 bg-navy-900/90 rounded-lg px-3 py-2 border border-emerald-700/40">
+                  <span class="text-slate-200 truncate" title="${sdgName}"><i class="fa-solid fa-seedling text-emerald-400 mr-1.5"></i>${sdgName}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold text-[10px] shrink-0">${count} Program</span>
+                </div>`).join('')}
+            </div>` : `
+            <div class="text-xs text-slate-400 bg-navy-900/60 rounded-lg px-3 py-2 border border-slate-700/60">Belum ada SDG didaftarkan pada mana-mana program KPI.</div>`}
+        </div>`;
+
       mount.innerHTML = `
         <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
@@ -4529,6 +4576,7 @@ index_full-v28.html
                 </div>`;
             }).join('')}
           </div>
+          ${sdgMonitoringHTML}
         </div>`;
     }
 
@@ -6155,4 +6203,4 @@ index_full-v28.html
   </script>
 </body>
 </html>
-Displaying index_full-v28.html.
+Displaying index_full-v30.html.
