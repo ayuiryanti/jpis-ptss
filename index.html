@@ -1,4 +1,4 @@
-index_full-v54.html
+index_full-v55.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5656,8 +5656,11 @@ index_full-v54.html
     }
 
     async function handleDeleteKalendarAktiviti(id, role) {
-      const targetId = String(id || '').trim();
-      if (!targetId) return;
+      const targetId = String(id || document.getElementById('editKalId')?.value || '').trim();
+      if (!targetId) {
+        showToast('Ralat: ID aktiviti tidak ditemui untuk dipadam.', 'error');
+        return;
+      }
 
       const a = (state.kalendar || []).find(item => String(getVal(item, 'ID', 'id') || '').trim() === targetId);
       const tajuk = a ? (getVal(a, 'Tajuk Aktiviti', 'tajuk', 'Tajuk Program', 'Nama Aktiviti') || 'aktiviti ini') : 'aktiviti ini';
@@ -5670,20 +5673,26 @@ index_full-v54.html
       if (modalEl) modalEl.classList.add('hidden');
 
       // 2. Masukkan ID ke senarai blacklist tempatan supaya tidak muncul semula
-      const deleted = getDeletedKalendarIds();
-      if (!deleted.includes(targetId)) {
-        deleted.push(targetId);
-        localStorage.setItem('jpis_kalendar_deleted', JSON.stringify(deleted));
+      try {
+        const deleted = getDeletedKalendarIds();
+        if (Array.isArray(deleted) && !deleted.includes(targetId)) {
+          deleted.push(targetId);
+          localStorage.setItem('jpis_kalendar_deleted', JSON.stringify(deleted));
+        }
+      } catch (err) {
+        console.warn('Ralat simpan senarai deleted:', err);
       }
 
       // 3. Buang aktiviti dari state & localStorage
+      const beforeCount = (state.kalendar || []).length;
       state.kalendar = (state.kalendar || []).filter(item => String(getVal(item, 'ID', 'id') || '').trim() !== targetId);
       localStorage.setItem('jpis_kalendar', JSON.stringify(state.kalendar));
 
       // 4. Kemaskini paparan Kalendar pada semua panel yang aktif
+      const activeRole = role || document.getElementById('editKalRole')?.value || 'admin';
       try {
-        if (role && typeof renderKalendarModule === 'function') {
-          renderKalendarModule(role);
+        if (activeRole && typeof renderKalendarModule === 'function') {
+          renderKalendarModule(activeRole);
         }
         ['admin', 'kj', 'lec', 'pelajar'].forEach(r => {
           const pane = document.getElementById(r + '-tabpane-kalendar');
@@ -5695,15 +5704,24 @@ index_full-v54.html
         console.warn('Ralat renderKalendarModule selepas padam:', e);
       }
 
-      showToast('Aktiviti telah dipadam.');
+      if (state.kalendar.length < beforeCount) {
+        showToast('Aktiviti berjaya dipadam!');
+      } else {
+        showToast('Aktiviti telah dipadam.');
+      }
 
       // 5. Hantar arahan padam terus ke Google Sheet di latar belakang
       try {
-        await postSheetAction({
+        const res = await postSheetAction({
           action: 'delete',
           sheet: 'Kalendar',
           id: targetId
         });
+        if (res && res.status === 'success') {
+          console.log('Berjaya dipadam dari Google Sheet:', res);
+        } else {
+          console.warn('Google Sheet delete respons:', res);
+        }
       } catch (err) {
         console.warn('Gagal padam dari Google Sheet (kekal disembunyikan melalui cache tempatan):', err);
       }
@@ -6972,4 +6990,4 @@ index_full-v54.html
   </script>
 </body>
 </html>
-Displaying index_full-v54.html.
+Displaying index_full-v55.html.
