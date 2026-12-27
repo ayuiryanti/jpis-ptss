@@ -1962,6 +1962,42 @@ index_full-v58.html
       return `<button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition shrink-0 ${extraClass}" title="Muat turun data terkini dari Google Sheet"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button>`;
     }
 
+    function parseJSONSafe(val, fallback = []) {
+  if (Array.isArray(val)) return val;
+  if (typeof val === 'string' && val.trim()) {
+    try { return JSON.parse(val); } catch (_) { return fallback; }
+  }
+  return fallback;
+}
+
+function normalizeKPIProgram(p) {
+  if (!p || typeof p !== 'object') return p;
+  return {
+    ...p,
+    id: getVal(p, 'id', 'ID') || ('KPI-' + Date.now()),
+    namaProgram: getVal(p, 'namaProgram', 'Nama Program', 'Nama', 'Tajuk Program', 'Tajuk') || 'Tanpa Nama Program',
+    teras: getVal(p, 'teras', 'Teras') || '',
+    kpiPTSS: getVal(p, 'kpiPTSS', 'KPI PTSS', 'KPI_PTSS') || '',
+    kpiPOLYCC: getVal(p, 'kpiPOLYCC', 'KPI POLYCC', 'KPI_POLYCC') || '',
+    iltizam: getVal(p, 'iltizam', 'Iltizam') || '',
+    catalyst: getVal(p, 'catalyst', 'Catalyst') || '',
+    pic: getVal(p, 'pic', 'PIC', 'PIC Unit') || '',
+    pegawai: getVal(p, 'pegawai', 'Pegawai', 'Penyelaras') || '',
+    cadanganTarikh: getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || '',
+    tarikhSebenar: getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || '',
+    sdg: parseJSONSafe(getVal(p, 'sdg', 'SDG'), []),
+    os29000: parseFloat(getVal(p, 'os29000', 'OS29000') || 0) || 0,
+    os42000: parseFloat(getVal(p, 'os42000', 'OS42000') || 0) || 0,
+    jumlah: parseFloat(getVal(p, 'jumlah', 'Jumlah') || 0) || 0,
+    kertasKerjaUrl: getVal(p, 'kertasKerjaUrl', 'Kertas Kerja URL', 'URL Kertas Kerja', 'Kertas Kerja') || '',
+    laporanUrl: getVal(p, 'laporanUrl', 'Laporan URL', 'URL Laporan', 'Laporan') || '',
+    gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
+    kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
+    tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
+    tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
+  };
+}
+    
     async function syncAllData(silent = false) {
       if (!silent) setApiStatus(false, 'Menyegerakkan...');
       try {
@@ -2022,8 +2058,11 @@ index_full-v58.html
           localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(tempahanBilik));
         }
         if (Array.isArray(kpiPrograms) && kpiPrograms.length > 0) {
-          state.kpiPrograms = kpiPrograms;
-          localStorage.setItem('jpis_kpi_programs', JSON.stringify(kpiPrograms));
+          const normalized = kpiPrograms
+            .map(normalizeKPIProgram)
+            .filter(p => p && (p.namaProgram || p.id));
+          state.kpiPrograms = normalized;
+          localStorage.setItem('jpis_kpi_programs', JSON.stringify(normalized));
         }
         if (Array.isArray(borang)) {
           state.borang = borang.map(b => ({
