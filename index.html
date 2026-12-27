@@ -5284,16 +5284,17 @@ index_full-v59.html
         cadanganTarikh: String(getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || ''),
         tarikhSebenar: String(getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || ''),
         sdg: parseJSONSafe(getVal(p, 'sdg', 'SDG'), []),
-        os29000: parseFloat(getVal(p, 'os29000', 'OS29000') || 0) || 0,
-        os42000: parseFloat(getVal(p, 'os42000', 'OS42000') || 0) || 0,
-        jumlah: parseFloat(getVal(p, 'jumlah', 'Jumlah') || 0) || 0,
-        kertasKerjaUrl: String(getVal(p, 'kertasKerjaUrl', 'Kertas Kerja URL', 'URL Kertas Kerja', 'Kertas Kerja') || ''),
-        laporanUrl: String(getVal(p, 'laporanUrl', 'Laporan URL', 'URL Laporan', 'Laporan') || ''),
-        gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
-        kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
-        tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
-        tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
-      };
+        os29000: parseFloat(p[12] || 0) || 0,
+        os29000EKK: parseFloat(p[13] || 0) || 0,
+        os42000: parseFloat(p[14] || 0) || 0,
+        jumlah: parseFloat(p[15] || 0) || 0,
+        kertasKerjaUrl: String(p[16] || ''),
+        laporanUrl: String(p[17] || ''),
+        gambarUrls: parseJSONSafe(p[18], []),
+        kpi411Programs: parseJSONSafe(p[19], []),
+        tempohJam: parseInt(p[20] || 0, 10) || 0,
+        tempohMinit: parseInt(p[21] || 0, 10) || 0
+        };
     }
 
     function getDeletedKPIIds() {
