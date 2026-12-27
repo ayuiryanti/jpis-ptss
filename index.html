@@ -1,4 +1,4 @@
-index_full-v57.html
+index_full-v58.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2021,7 +2021,7 @@ index_full-v57.html
           state.tempahanBilik = tempahanBilik;
           localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(tempahanBilik));
         }
-        if (Array.isArray(kpiPrograms)) {
+        if (Array.isArray(kpiPrograms) && kpiPrograms.length > 0) {
           state.kpiPrograms = kpiPrograms;
           localStorage.setItem('jpis_kpi_programs', JSON.stringify(kpiPrograms));
         }
@@ -5230,6 +5230,24 @@ index_full-v57.html
       }
 
       localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
+      if (navigator.onLine) {
+        try {
+          await postSheetAction({
+            action: existingIdx !== -1 ? 'update_row' : 'add',
+            sheet: 'KPI_Programs',
+            id: item.id,
+            rowData: [
+              item.id, item.namaProgram, item.teras, item.kpiPTSS, item.kpiPOLYCC,
+              item.iltizam, item.catalyst, item.pic, item.pegawai, item.cadanganTarikh,
+              item.tarikhSebenar, JSON.stringify(item.sdg || []), item.os29000, item.os42000,
+              item.jumlah, item.kertasKerjaUrl, item.laporanUrl, JSON.stringify(item.gambarUrls || []),
+              JSON.stringify(item.kpi411Programs || []), item.tempohJam, item.tempohMinit
+            ]
+          });
+        } catch (err) {
+          console.warn('Gagal segerak KPI_Programs ke Google Sheet:', err);
+        }
+      }
       updatePICProgramTabs();
       renderAdminKPIStatusSummary();
       renderKPITab(role);
@@ -7011,4 +7029,4 @@ index_full-v57.html
   </script>
 </body>
 </html>
-Displaying index_full-v57.html.
+Displaying index_full-v58.html.
