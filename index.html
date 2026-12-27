@@ -1,4 +1,4 @@
-index_full-v60.html
+index_full-v61.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1597,6 +1597,48 @@ index_full-v60.html
   </div>
 
   
+  <!-- Modal: Edit Hebahan -->
+  <div id="editHebahanModal" class="fixed inset-0 z-[96] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full overflow-hidden border border-rose-500/50 shadow-2xl">
+      <div class="px-5 py-4 bg-navy-900 border-b border-slate-700 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-rose-400"></i> Kemaskini Hebahan / Memo
+        </h3>
+        <button type="button" onclick="closeEditHebahanModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSaveEditHebahan(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="editHebId" />
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tajuk Hebahan / Memo *</label>
+          <input id="editHebTajuk" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Keterangan *</label>
+          <textarea id="editHebKeterangan" rows="4" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Paparan Kepada Siapa?</label>
+          <select id="editHebSasaran" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+            <option value="Semua">Pensyarah &amp; Pelajar (Kedua-duanya)</option>
+            <option value="Pensyarah">Pensyarah Sahaja</option>
+            <option value="Pelajar">Pelajar Sahaja</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
+          <label class="block text-xs font-semibold text-sky-300">Ganti Fail Poster / Memo (Pilihan — Kosongkan jika kekalkan fail lama)</label>
+          <input id="editHebFile" type="file" accept="image/*,.pdf" onchange="previewFile(this, 'editHebPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+          <div id="editHebPreview" class="text-xs text-slate-400"></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditHebahanModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg btn-maroon text-white font-semibold"><i class="fa-solid fa-save mr-1"></i> Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Edit Aktiviti Kalendar -->
   <div id="editKalendarModal" class="fixed inset-0 z-[96] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scroll border border-teal-500/50 shadow-2xl">
@@ -3409,13 +3451,35 @@ index_full-v60.html
       }
     }
 
+    function canManageHebahan(h) {
+      // 1. Admin Sistem & Ketua Program sentiasa ada akses penuh
+      if (state.currentAdmin || state.currentKJ) return true;
+
+      // 2. Pensyarah yang mempunyai akses Ketua Program
+      if (state.currentLecturer && isStaffKP(getVal(state.currentLecturer, 'Email', 'email'))) return true;
+
+      // 3. PIC / Penyelaras yang membuat hebahan berkenaan sahaja
+      if (state.currentLecturer) {
+        const lecName = String(getVal(state.currentLecturer, 'Nama', 'nama') || '').trim().toLowerCase();
+        const oleh = String(getVal(h, 'Oleh', 'oleh') || '').trim().toLowerCase();
+        const penyelaras = String(getVal(h, 'Penyelaras', 'penyelaras') || '').trim().toLowerCase();
+        if (lecName && (penyelaras === lecName || oleh.includes(lecName))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function hebahanCard(h) {
+      const id = String(getVal(h, 'ID', 'id') || '').trim();
+      const safeId = id.replace(/'/g, "\\'");
       const sasaran = getVal(h,'Sasaran','sasaran') || 'Semua';
       const badgeCls = sasaran === 'Pensyarah' ? 'bg-emerald-700' : sasaran === 'Pelajar' ? 'bg-sky-700' : 'bg-maroon-800';
       const fileUrl = getVal(h,'URL Fail','urlFail');
       const fileName = getVal(h,'Nama Fail','namaFail') || 'Lampiran';
       const isImg = fileUrl && fileUrl.startsWith('data:image');
       const isPdf = fileUrl && (fileUrl.startsWith('data:application/pdf') || fileName.toLowerCase().endsWith('.pdf'));
+      const showActions = id && canManageHebahan(h);
 
       return `<div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2">
         <div class="flex items-start justify-between gap-2">
@@ -3426,11 +3490,112 @@ index_full-v60.html
         ${isImg ? `<img src="${fileUrl}" class="rounded-lg max-h-48 border border-slate-700 mt-2" />` : ''}
         ${isPdf ? `<a href="${fileUrl}" download="${fileName}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/60 text-xs text-rose-100"><i class="fa-solid fa-file-pdf"></i> Muat Turun Memo: ${fileName}</a>` : ''}
         ${fileUrl && fileUrl.startsWith('http') ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-sky-900/60 hover:bg-sky-800 border border-sky-700/60 text-xs text-sky-100"><i class="fa-brands fa-google-drive"></i> Buka / Muat Turun Lampiran (Google Drive)</a>` : ''}
-        <div class="text-[10px] text-slate-500 pt-1 flex justify-between">
-          <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
-          <span>${getVal(h,'Tarikh','tarikh')}</span>
+        <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
+            <span class="ml-2 text-slate-400">• ${getVal(h,'Tarikh','tarikh')}</span>
+          </div>
+          ${showActions ? `
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openEditHebahanModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-semibold flex items-center gap-1" title="Edit Hebahan">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button type="button" onclick="deleteHebahan('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-[10px] font-semibold flex items-center gap-1" title="Padam Hebahan">
+              <i class="fa-solid fa-trash"></i> Padam
+            </button>
+          </div>` : ''}
         </div>
       </div>`;
+    }
+
+    function openEditHebahanModal(id) {
+      const h = (state.hebahan || []).find(item => String(getVal(item, 'ID', 'id') || '').trim() === String(id).trim());
+      if (!h) return showToast('Rekod hebahan tidak ditemui.', 'error');
+
+      document.getElementById('editHebId').value = id;
+      document.getElementById('editHebTajuk').value = getVal(h, 'Tajuk', 'tajuk') || '';
+      document.getElementById('editHebKeterangan').value = getVal(h, 'Keterangan', 'keterangan') || '';
+      document.getElementById('editHebSasaran').value = getVal(h, 'Sasaran', 'sasaran') || 'Semua';
+      document.getElementById('editHebFile').value = '';
+      document.getElementById('editHebPreview').innerHTML = '';
+      delete uploadedPreviews['editHebPreview'];
+
+      document.getElementById('editHebahanModal').classList.remove('hidden');
+    }
+
+    function closeEditHebahanModal() {
+      document.getElementById('editHebahanModal').classList.add('hidden');
+    }
+
+    async function handleSaveEditHebahan(e) {
+      e.preventDefault();
+      const id = document.getElementById('editHebId').value.trim();
+      const idx = (state.hebahan || []).findIndex(item => String(getVal(item, 'ID', 'id') || '').trim() === id);
+      if (idx === -1) return;
+
+      const h = state.hebahan[idx];
+      const tajuk = document.getElementById('editHebTajuk').value.trim();
+      const keterangan = document.getElementById('editHebKeterangan').value.trim();
+      const sasaran = document.getElementById('editHebSasaran').value;
+      const newFileObj = uploadedPreviews['editHebPreview'] || null;
+
+      let fileUrl = getVal(h, 'URL Fail', 'urlFail') || '';
+      let fileName = getVal(h, 'Nama Fail', 'namaFail') || '';
+      let fileType = getVal(h, 'Jenis Fail', 'jenisFail') || '';
+
+      if (newFileObj) {
+        fileUrl = await uploadFileToDrive(newFileObj);
+        fileName = newFileObj.name;
+        fileType = newFileObj.type;
+      }
+
+      state.hebahan[idx] = {
+        ...h,
+        Tajuk: tajuk,
+        Keterangan: keterangan,
+        Sasaran: sasaran,
+        'URL Fail': fileUrl,
+        'Nama Fail': fileName,
+        'Jenis Fail': fileType
+      };
+      localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
+
+      closeEditHebahanModal();
+      renderAllHebahan();
+      showToast('Hebahan berjaya dikemaskini!');
+
+      try {
+        await postSheetAction({
+          action: 'update',
+          sheet: 'Hebahan',
+          id: id,
+          rowData: [
+            id,
+            tajuk,
+            keterangan,
+            sasaran,
+            getVal(h, 'Oleh', 'oleh'),
+            getVal(h, 'Tarikh', 'tarikh'),
+            fileUrl.startsWith('data:') ? '(Lampiran Tempatan)' : fileUrl
+          ]
+        });
+      } catch (_) {}
+    }
+
+    async function deleteHebahan(id) {
+      if (!confirm('Adakah anda pasti mahu memadam hebahan ini?')) return;
+      state.hebahan = (state.hebahan || []).filter(item => String(getVal(item, 'ID', 'id') || '').trim() !== String(id).trim());
+      localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
+      renderAllHebahan();
+      showToast('Hebahan telah dipadam.');
+
+      try {
+        await postSheetAction({
+          action: 'delete',
+          sheet: 'Hebahan',
+          id: id
+        });
+      } catch (_) {}
     }
 
     function renderGroupedHebahan(list) {
@@ -7153,4 +7318,4 @@ index_full-v60.html
   </script>
 </body>
 </html>
-Displaying index_full-v60.html.
+Displaying index_full-v61.html.
