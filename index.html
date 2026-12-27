@@ -5648,12 +5648,12 @@ index_full-v55.html
     }
 
     function getDeletedKalendarIds() {
-      try {
-        return JSON.parse(localStorage.getItem('jpis_kalendar_deleted') || '[]');
-      } catch (_) {
-        return [];
-      }
-    }
+  try {
+    return JSON.parse(localStorage.getItem('jpis_kalendar_deleted') || '[]');
+  } catch (_) {
+    return [];
+  }
+}
 
     async function handleDeleteKalendarAktiviti(id, role) {
   const targetId = String(id || document.getElementById('editKalId')?.value || '').trim();
