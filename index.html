@@ -1,4 +1,4 @@
-index_full-v59.html
+index_full-v60.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5105,47 +5105,81 @@ index_full-v59.html
     }
 
     function editKPIProgram(id, role) {
-      const p = state.kpiPrograms.find(item => item.id === id);
-      if (!p) return;
-      state.editingKPIId = id;
+      const pRaw = (state.kpiPrograms || []).find(item => String(item.id || '') === String(id || ''));
+      if (!pRaw) return;
+      const p = typeof normalizeKPIProgram === 'function' ? normalizeKPIProgram(pRaw) : pRaw;
+      state.editingKPIId = p.id;
       if (role === 'admin') {
         switchRoleTab('admin', 'pengurusan');
         switchAdminTab('kpitambah');
       }
 
-      document.getElementById(`kpiNama-${role}`).value = p.namaProgram || '';
-      document.getElementById(`kpiTeras-${role}`).value = p.teras || '';
-      document.getElementById(`kpiPTSS-${role}`).value = p.kpiPTSS || '';
-      document.getElementById(`kpiPOLYCC-${role}`).value = p.kpiPOLYCC || '';
-      document.getElementById(`kpiIltizam-${role}`).value = p.iltizam || '';
-      document.getElementById(`kpiCatalyst-${role}`).value = p.catalyst || '';
-      document.getElementById(`kpiPIC-${role}`).value = p.pic || '';
-      document.getElementById(`kpiPegawai-${role}`).value = p.pegawai || '';
-      document.getElementById(`kpiTarikhCad-${role}`).value = p.cadanganTarikh || '';
-      document.getElementById(`kpiTarikhSeb-${role}`).value = p.tarikhSebenar || '';
-      updateDateDisplay(document.getElementById(`kpiTarikhCad-${role}`), `kpiTarikhCadDisp-${role}`);
-      updateDateDisplay(document.getElementById(`kpiTarikhSeb-${role}`), `kpiTarikhSebDisp-${role}`);
-      document.getElementById(`kpiOS29-${role}`).value = p.os29000 || 0;
-      if (document.getElementById(`kpiOS29EKK-${role}`)) document.getElementById(`kpiOS29EKK-${role}`).value = p.os29000EKK || 0;
-      document.getElementById(`kpiOS42-${role}`).value = p.os42000 || 0;
-      updateKPIAutoSum(role);
+      const splitVals = (val) => {
+        if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean);
+        return String(val || '').split(',').map(v => v.trim()).filter(Boolean);
+      };
 
-      const sdgSet = new Set(Array.isArray(p.sdg) ? p.sdg : []);
-      document.querySelectorAll(`.kpi-sdg-${role}`).forEach(cb => {
-        cb.checked = sdgSet.has(cb.value);
-      });
+      const checkBoxes = (selector, values) => {
+        const valSet = new Set(values.map(v => v.toLowerCase()));
+        document.querySelectorAll(selector).forEach(cb => {
+          cb.checked = valSet.has(String(cb.value || '').trim().toLowerCase());
+        });
+      };
+
+      const namaEl = document.getElementById(`kpiNama-${role}`);
+      if (namaEl) namaEl.value = p.namaProgram || '';
+      const catEl = document.getElementById(`kpiCatalyst-${role}`);
+      if (catEl) catEl.value = p.catalyst || '';
+      const pegEl = document.getElementById(`kpiPegawai-${role}`);
+      if (pegEl) pegEl.value = p.pegawai || '';
+
+      const cadEl = document.getElementById(`kpiTarikhCad-${role}`);
+      if (cadEl) {
+        cadEl.value = p.cadanganTarikh || '';
+        if (typeof updateDateDisplay === 'function') updateDateDisplay(cadEl, `kpiTarikhCadDisp-${role}`);
+      }
+      const sebEl = document.getElementById(`kpiTarikhSeb-${role}`);
+      if (sebEl) {
+        sebEl.value = p.tarikhSebenar || '';
+        if (typeof updateDateDisplay === 'function') updateDateDisplay(sebEl, `kpiTarikhSebDisp-${role}`);
+      }
+
+      const os29El = document.getElementById(`kpiOS29-${role}`);
+      if (os29El) os29El.value = p.os29000 || 0;
+      const os29EkkEl = document.getElementById(`kpiOS29EKK-${role}`);
+      if (os29EkkEl) os29EkkEl.value = p.os29000EKK || 0;
+      const os42El = document.getElementById(`kpiOS42-${role}`);
+      if (os42El) os42El.value = p.os42000 || 0;
+      if (typeof updateKPIAutoSum === 'function') updateKPIAutoSum(role);
+
+      // Tandakan semula semua checkbox sedia ada (Teras, KPI PTSS, KPI POLYCC, Iltizam, PIC, SDG, Program KPI 4.1.1)
+      checkBoxes(`.kpi-teras-${role}`, splitVals(p.teras));
+      checkBoxes(`.kpi-ptss-${role}`, splitVals(p.kpiPTSS));
+      checkBoxes(`.kpi-polycc-${role}`, splitVals(p.kpiPOLYCC));
+      checkBoxes(`.kpi-iltizam-${role}`, splitVals(p.iltizam));
+      checkBoxes(`.kpi-pic-${role}`, splitVals(p.pic));
+      checkBoxes(`.kpi-sdg-${role}`, splitVals(p.sdg));
+
+      // Kemaskini paparan & nilai bahagian KPI 4.1.1 jika berkaitan
+      const is411 = splitVals(p.kpiPTSS).some(v => typeof isKPI411 === 'function' && isKPI411(v));
+      const wrap411 = document.getElementById(`kpi411Wrap-${role}`);
+      if (wrap411) wrap411.classList.toggle('hidden', !is411);
+      checkBoxes(`.kpi411-prog-${role}`, splitVals(p.kpi411Programs));
+      const jamEl = document.getElementById(`kpi411Jam-${role}`);
+      if (jamEl) jamEl.value = p.tempohJam || 0;
+      const minEl = document.getElementById(`kpi411Minit-${role}`);
+      if (minEl) minEl.value = p.tempohMinit || 0;
 
       const subBtn = document.getElementById(`kpiSubmitBtn-${role}`);
       const cancelBtn = document.getElementById(`kpiCancelEditBtn-${role}`);
       if (subBtn) subBtn.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> Kemaskini Program KPI';
       if (cancelBtn) cancelBtn.classList.remove('hidden');
 
-      const formEl = document.getElementById(`kpiNama-${role}`);
-      if (formEl) {
-        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        formEl.focus();
+      if (namaEl) {
+        namaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        namaEl.focus();
       }
-      showToast('Mod edit diaktifkan. Ubah maklumat dan tekan Kemaskini Program KPI.', 'warn');
+      showToast('Mod edit diaktifkan. Semua pilihan sedia ada dikekalkan — ubah atau tambah info baharu dan tekan Kemaskini Program KPI.', 'warn');
     }
 
     function cancelEditKPI(role) {
@@ -5284,17 +5318,16 @@ index_full-v59.html
         cadanganTarikh: String(getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || ''),
         tarikhSebenar: String(getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || ''),
         sdg: parseJSONSafe(getVal(p, 'sdg', 'SDG'), []),
-        os29000: parseFloat(p[12] || 0) || 0,
-        os29000EKK: parseFloat(p[13] || 0) || 0,
-        os42000: parseFloat(p[14] || 0) || 0,
-        jumlah: parseFloat(p[15] || 0) || 0,
-        kertasKerjaUrl: String(p[16] || ''),
-        laporanUrl: String(p[17] || ''),
-        gambarUrls: parseJSONSafe(p[18], []),
-        kpi411Programs: parseJSONSafe(p[19], []),
-        tempohJam: parseInt(p[20] || 0, 10) || 0,
-        tempohMinit: parseInt(p[21] || 0, 10) || 0
-        };
+        os29000: parseFloat(getVal(p, 'os29000', 'OS29000') || 0) || 0,
+        os42000: parseFloat(getVal(p, 'os42000', 'OS42000') || 0) || 0,
+        jumlah: parseFloat(getVal(p, 'jumlah', 'Jumlah') || 0) || 0,
+        kertasKerjaUrl: String(getVal(p, 'kertasKerjaUrl', 'Kertas Kerja URL', 'URL Kertas Kerja', 'Kertas Kerja') || ''),
+        laporanUrl: String(getVal(p, 'laporanUrl', 'Laporan URL', 'URL Laporan', 'Laporan') || ''),
+        gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
+        kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
+        tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
+        tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
+      };
     }
 
     function getDeletedKPIIds() {
@@ -7120,5 +7153,4 @@ index_full-v59.html
   </script>
 </body>
 </html>
-Download
-Displaying index_full-v59.html.
+Displaying index_full-v60.html.
