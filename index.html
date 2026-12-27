@@ -1,4 +1,4 @@
-index_full-v58.html
+index_full-v59.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1962,42 +1962,6 @@ index_full-v58.html
       return `<button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition shrink-0 ${extraClass}" title="Muat turun data terkini dari Google Sheet"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button>`;
     }
 
-    function parseJSONSafe(val, fallback = []) {
-  if (Array.isArray(val)) return val;
-  if (typeof val === 'string' && val.trim()) {
-    try { return JSON.parse(val); } catch (_) { return fallback; }
-  }
-  return fallback;
-}
-
-function normalizeKPIProgram(p) {
-  if (!p || typeof p !== 'object') return p;
-  return {
-    ...p,
-    id: getVal(p, 'id', 'ID') || ('KPI-' + Date.now()),
-    namaProgram: getVal(p, 'namaProgram', 'Nama Program', 'Nama', 'Tajuk Program', 'Tajuk') || 'Tanpa Nama Program',
-    teras: getVal(p, 'teras', 'Teras') || '',
-    kpiPTSS: getVal(p, 'kpiPTSS', 'KPI PTSS', 'KPI_PTSS') || '',
-    kpiPOLYCC: getVal(p, 'kpiPOLYCC', 'KPI POLYCC', 'KPI_POLYCC') || '',
-    iltizam: getVal(p, 'iltizam', 'Iltizam') || '',
-    catalyst: getVal(p, 'catalyst', 'Catalyst') || '',
-    pic: getVal(p, 'pic', 'PIC', 'PIC Unit') || '',
-    pegawai: getVal(p, 'pegawai', 'Pegawai', 'Penyelaras') || '',
-    cadanganTarikh: getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || '',
-    tarikhSebenar: getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || '',
-    sdg: parseJSONSafe(getVal(p, 'sdg', 'SDG'), []),
-    os29000: parseFloat(getVal(p, 'os29000', 'OS29000') || 0) || 0,
-    os42000: parseFloat(getVal(p, 'os42000', 'OS42000') || 0) || 0,
-    jumlah: parseFloat(getVal(p, 'jumlah', 'Jumlah') || 0) || 0,
-    kertasKerjaUrl: getVal(p, 'kertasKerjaUrl', 'Kertas Kerja URL', 'URL Kertas Kerja', 'Kertas Kerja') || '',
-    laporanUrl: getVal(p, 'laporanUrl', 'Laporan URL', 'URL Laporan', 'Laporan') || '',
-    gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
-    kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
-    tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
-    tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
-  };
-}
-    
     async function syncAllData(silent = false) {
       if (!silent) setApiStatus(false, 'Menyegerakkan...');
       try {
@@ -2057,10 +2021,11 @@ function normalizeKPIProgram(p) {
           state.tempahanBilik = tempahanBilik;
           localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(tempahanBilik));
         }
-        if (Array.isArray(kpiPrograms) && kpiPrograms.length > 0) {
+        if (Array.isArray(kpiPrograms)) {
+          const deletedIds = getDeletedKPIIds();
           const normalized = kpiPrograms
             .map(normalizeKPIProgram)
-            .filter(p => p && (p.namaProgram || p.id));
+            .filter(p => p && !deletedIds.includes(String(p.id).trim()));
           state.kpiPrograms = normalized;
           localStorage.setItem('jpis_kpi_programs', JSON.stringify(normalized));
         }
@@ -5292,27 +5257,99 @@ function normalizeKPIProgram(p) {
       renderKPITab(role);
     }
 
-    function deleteKPIProgram(id, role) {
-      if (!confirm('Padam rekod program KPI ini?')) return;
-      state.kpiPrograms = state.kpiPrograms.filter(p => p.id !== id);
-      localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
-      showToast('Rekod program KPI dipadam.');
-      renderKPITab(role);
+    // ==================== NORMALISASI & HELPER KPI ====================
+    function parseJSONSafe(val, fallback = []) {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string' && val.trim()) {
+        try { return JSON.parse(val); } catch (_) { return fallback; }
+      }
+      return fallback;
     }
 
+    function normalizeKPIProgram(p) {
+      if (!p || typeof p !== 'object') return null;
+      const id = String(getVal(p, 'id', 'ID') || '').trim();
+      const nama = String(getVal(p, 'namaProgram', 'Nama Program', 'Nama', 'Tajuk Program', 'Tajuk') || '').trim();
+      return {
+        ...p,
+        id: id || ('KPI-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        namaProgram: nama || 'Tanpa Nama Program',
+        teras: String(getVal(p, 'teras', 'Teras') || ''),
+        kpiPTSS: String(getVal(p, 'kpiPTSS', 'KPI PTSS', 'KPI_PTSS') || ''),
+        kpiPOLYCC: String(getVal(p, 'kpiPOLYCC', 'KPI POLYCC', 'KPI_POLYCC') || ''),
+        iltizam: String(getVal(p, 'iltizam', 'Iltizam') || ''),
+        catalyst: String(getVal(p, 'catalyst', 'Catalyst') || ''),
+        pic: String(getVal(p, 'pic', 'PIC', 'PIC Unit') || ''),
+        pegawai: String(getVal(p, 'pegawai', 'Pegawai', 'Penyelaras') || ''),
+        cadanganTarikh: String(getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || ''),
+        tarikhSebenar: String(getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || ''),
+        sdg: parseJSONSafe(getVal(p, 'sdg', 'SDG'), []),
+        os29000: parseFloat(getVal(p, 'os29000', 'OS29000') || 0) || 0,
+        os42000: parseFloat(getVal(p, 'os42000', 'OS42000') || 0) || 0,
+        jumlah: parseFloat(getVal(p, 'jumlah', 'Jumlah') || 0) || 0,
+        kertasKerjaUrl: String(getVal(p, 'kertasKerjaUrl', 'Kertas Kerja URL', 'URL Kertas Kerja', 'Kertas Kerja') || ''),
+        laporanUrl: String(getVal(p, 'laporanUrl', 'Laporan URL', 'URL Laporan', 'Laporan') || ''),
+        gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
+        kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
+        tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
+        tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
+      };
+    }
 
+    function getDeletedKPIIds() {
+      try { return JSON.parse(localStorage.getItem('jpis_deleted_kpi_ids') || '[]'); } catch (_) { return []; }
+    }
 
+    function markKPIAsDeleted(id) {
+      if (!id) return;
+      const ids = getDeletedKPIIds();
+      const sId = String(id).trim();
+      if (!ids.includes(sId)) {
+        ids.push(sId);
+        localStorage.setItem('jpis_deleted_kpi_ids', JSON.stringify(ids));
+      }
+    }
+
+    function getValidKPIPrograms() {
+      const deletedIds = getDeletedKPIIds();
+      const raw = Array.isArray(state.kpiPrograms) ? state.kpiPrograms : [];
+      return raw
+        .map(normalizeKPIProgram)
+        .filter(p => p && !deletedIds.includes(String(p.id).trim()));
+    }
+
+    async function deleteKPIProgram(id, role = 'admin') {
+      const targetId = String(id || '').trim();
+      if (!targetId) return;
+      if (!confirm('Adakah anda pasti mahu memadam rekod program KPI ini secara kekal?')) return;
+      markKPIAsDeleted(targetId);
+      state.kpiPrograms = getValidKPIPrograms().filter(p => String(p.id).trim() !== targetId);
+      localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
+      if (navigator.onLine) {
+        try {
+          await postSheetAction({ action: 'delete_row', sheet: 'KPI_Programs', id: targetId });
+        } catch (err) {
+          console.warn('Gagal padam di Google Sheet (disimpan dalam senarai padam tempatan):', err);
+        }
+      }
+      if (typeof updatePICProgramTabs === 'function') updatePICProgramTabs();
+      renderAdminKPIStatusSummary();
+      if (typeof renderKPITab === 'function') renderKPITab(role || 'admin');
+      showToast('Rekod program KPI telah berjaya dipadam.');
+    }
 
     // ==================== STATUS PELAN TINDAKAN (MUKA DEPAN KJ) ====================
     function renderAdminKPIStatusSummary() {
       const mount = document.getElementById('adminKPIStatusMount');
       if (!mount) return;
-      const items = state.kpiPrograms || [];
+      const items = getValidKPIPrograms();
+      state.kpiPrograms = items;
+
       if (!items.length) {
         mount.innerHTML = `
           <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-list-check text-pink-400"></i> Status Pelan Tindakan & Program KPI</h3>
+              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-list-check text-pink-400"></i> Status Pelan Tindakan &amp; Program KPI</h3>
               <p class="text-xs text-slate-400">Belum ada program KPI direkodkan buat masa ini.</p>
             </div>
             <button onclick="switchRoleTab('admin', 'kpi')" class="px-3 py-1.5 rounded-lg bg-pink-700 hover:bg-pink-600 text-white text-xs font-semibold">Urus Program KPI</button>
@@ -5328,10 +5365,10 @@ function normalizeKPIProgram(p) {
         <div class="glass-card rounded-xl p-5 border-l-4 border-l-pink-500 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/80">
             <div>
-              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-list-check text-pink-400"></i> Status Pelan Tindakan & Program KPI</h3>
+              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-list-check text-pink-400"></i> Status Pelan Tindakan &amp; Program KPI</h3>
               <p class="text-xs text-slate-400">Ringkasan kemajuan semasa (${items.length} program • Purata lengkap: <b class="text-amber-300">${avgPct}%</b>)</p>
             </div>
-            <div class="flex items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="px-2.5 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-emerald-200 font-semibold">${completeCount} Selesai</span>
               <span class="px-2.5 py-1 rounded-full bg-amber-900/60 border border-amber-600/40 text-amber-200 font-semibold">${inProgCount} Dalam Tindakan</span>
               <button onclick="switchRoleTab('admin', 'kpi')" class="px-3 py-1 rounded-lg bg-pink-700 hover:bg-pink-600 text-white font-semibold">Lihat Semua</button>
@@ -5341,16 +5378,30 @@ function normalizeKPIProgram(p) {
             ${items.slice(0, 6).map(p => {
               const pct = calcKPIProgress(p);
               const barCls = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-amber-500';
+              const safeId = String(p.id || '').replace(/'/g, "\'");
+              const namaP = p.namaProgram || 'Tanpa Nama Program';
+              const picP = p.pic || '-';
+              const tarikhP = p.tarikhSebenar || p.cadanganTarikh || '-';
               return `
-                <div class="bg-navy-900/90 rounded-xl p-3.5 border border-slate-700/80 space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="font-bold text-white text-xs line-clamp-1">${p.namaProgram}</div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${pct===100?'bg-emerald-700':'bg-slate-700'} text-white shrink-0">${pct}%</span>
+                <div class="bg-navy-900/90 rounded-xl p-3.5 border border-slate-700/80 space-y-2 flex flex-col justify-between">
+                  <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-bold text-white text-xs line-clamp-2" title="${namaP}">${namaP}</div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${pct===100?'bg-emerald-700':'bg-slate-700'} text-white">${pct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div>
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                      <div><i class="fa-solid fa-user text-sky-400 mr-1"></i> PIC: <span class="text-slate-200">${picP}</span></div>
+                      <div><i class="fa-solid fa-calendar text-amber-400 mr-1"></i> Tarikh: <span class="text-slate-200">${tarikhP}</span></div>
+                    </div>
                   </div>
-                  <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden border border-slate-800">
-                    <div class="h-full ${barCls}" style="width: ${pct}%"></div>
+                  <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="deleteKPIProgram('${safeId}', 'admin')" class="px-2.5 py-1 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-[10px] font-semibold flex items-center gap-1" title="Padam program KPI ini">
+                      <i class="fa-solid fa-trash"></i> Padam
+                    </button>
                   </div>
-                  <div class="text-[10px] text-slate-400 truncate">PIC: <b>${p.pegawai || p.pic || '-'}</b> • Tarikh: ${p.tarikhSebenar ? formatDateDDMMMYYYY(p.tarikhSebenar) : (p.cadanganTarikh ? formatDateDDMMMYYYY(p.cadanganTarikh) : '-')}</div>
                 </div>`;
             }).join('')}
           </div>
@@ -7068,4 +7119,5 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v58.html.
+Download
+Displaying index_full-v59.html.
