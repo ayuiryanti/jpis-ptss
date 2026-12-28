@@ -1,4 +1,4 @@
-index_full-v70.html
+index_full-v71.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5676,8 +5676,42 @@ function normalizeKPIProgram(p) {
     function renderAdminKPIStatusSummary() {
       const mount = document.getElementById('adminKPIStatusMount');
       if (!mount) return;
-      const items = getValidKPIPrograms();
-      state.kpiPrograms = items;
+      const rawItems = getValidKPIPrograms();
+      state.kpiPrograms = rawItems;
+
+      // Helper untuk tukar tarikh (DD/MM/YYYY atau YYYY-MM-DD) kepada timestamp
+      const parseKPIDate = (val) => {
+        if (!val) return Infinity;
+        const s = String(val).trim();
+        if (!s || s === '-' || s === '—') return Infinity;
+        // Format DD/MM/YYYY atau D/M/YYYY
+        const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmy) {
+          const dt = new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+          return isNaN(dt.getTime()) ? Infinity : dt.getTime();
+        }
+        // Format YYYY-MM-DD
+        const ymd = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (ymd) {
+          const dt = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+          return isNaN(dt.getTime()) ? Infinity : dt.getTime();
+        }
+        const parsed = Date.parse(s);
+        return isNaN(parsed) ? Infinity : parsed;
+      };
+
+      // Susun mengikut Tarikh Sebenar; jika belum disetkan, ikut Tarikh Dirancang (paling awal di kiri atas)
+      const items = [...rawItems].sort((a, b) => {
+        const tsSebenarA = parseKPIDate(getVal(a, 'tarikhSebenar', 'Tarikh Sebenar') || a.tarikhSebenar);
+        const tsDirancangA = parseKPIDate(getVal(a, 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || a.tarikhDirancang);
+        const tsA = tsSebenarA !== Infinity ? tsSebenarA : tsDirancangA;
+
+        const tsSebenarB = parseKPIDate(getVal(b, 'tarikhSebenar', 'Tarikh Sebenar') || b.tarikhSebenar);
+        const tsDirancangB = parseKPIDate(getVal(b, 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || b.tarikhDirancang);
+        const tsB = tsSebenarB !== Infinity ? tsSebenarB : tsDirancangB;
+
+        return tsA - tsB;
+      });
 
       if (!items.length) {
         mount.innerHTML = `
@@ -7459,4 +7493,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v70.html.
+Displaying index_full-v71.html.
