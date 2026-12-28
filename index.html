@@ -1,4 +1,4 @@
-index_full-v61.html
+index_full-v62.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -4744,7 +4744,7 @@ index_full-v61.html
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeBg}">${code}</span>
               <span class="text-xs font-bold ${over ? 'text-red-700' : 'text-emerald-700'}">${over ? 'Melebihi Bajet!' : pct + '% digunakan'}</span>
             </div>
-            <div class="text-xs text-slate-600 font-semibold">${title}</div>
+            ${title ? `<div class="text-xs text-slate-600 font-semibold">${title}</div>` : ''}
             <div class="text-sm space-y-1 pt-1 border-t border-slate-200">
               <div class="flex justify-between"><span class="text-slate-600">Peruntukan:</span><b class="text-slate-900">${fmtRM(alloc)}</b></div>
               <div class="flex justify-between"><span class="text-slate-600">Digunakan (KPI):</span><b class="text-amber-700">${fmtRM(used)}</b></div>
@@ -4785,9 +4785,9 @@ index_full-v61.html
           </form>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            ${makeCard('Perkhidmatan Ikhtisas & Hospitaliti', 'OS29000', s.alloc29, s.used29, s.bal29, 'border-l-sky-600', 'bg-sky-700 text-white')}
-            ${makeCard('Ekonomi, Kualiti & Kebolehpasaran', 'OS29000 (EKK)', s.alloc29EKK, s.used29EKK, s.bal29EKK, 'border-l-purple-600', 'bg-purple-700 text-white')}
-            ${makeCard('Pemberian Dalam Negeri / Bantuan', 'OS42000', s.alloc42, s.used42, s.bal42, 'border-l-amber-600', 'bg-amber-600 text-white')}
+            ${makeCard('', 'OS29000', s.alloc29, s.used29, s.bal29, 'border-l-sky-600', 'bg-sky-700 text-white')}
+            ${makeCard('', 'OS29000 (EKK)', s.alloc29EKK, s.used29EKK, s.bal29EKK, 'border-l-purple-600', 'bg-purple-700 text-white')}
+            ${makeCard('', 'OS42000', s.alloc42, s.used42, s.bal42, 'border-l-amber-600', 'bg-amber-600 text-white')}
           </div>
         </div>`;
     }
@@ -7318,4 +7318,4 @@ index_full-v61.html
   </script>
 </body>
 </html>
-Displaying index_full-v61.html.
+Displaying index_full-v62.html.
