@@ -3780,7 +3780,7 @@ index_full-v76.html
         <div class="rounded-xl border ${t.box} p-3.5 space-y-2.5 shadow-sm">
           <div class="flex items-center justify-between gap-2 pb-2 border-b ${t.border}">
             <div class="text-xs font-extrabold ${t.title} flex items-center gap-2">
-              <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner}
+              <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner.replace(/\s*[—–-]\s*Admin Sistem$/i, '').trim()}
             </div>
             <span class="px-2.5 py-0.5 rounded-full ${t.badge} text-[10px] font-bold">${items.length} info</span>
           </div>
