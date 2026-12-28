@@ -1,4 +1,4 @@
-index_full-v74.html
+index_full-v75.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3637,7 +3637,7 @@ index_full-v74.html
         <p class="text-xs text-slate-300 leading-relaxed">${getVal(h,'Keterangan','keterangan')}</p>
         ${isImg ? `<img src="${fileUrl}" class="rounded-lg max-h-48 border border-slate-700 mt-2" />` : ''}
         ${isPdf ? `<a href="${fileUrl}" download="${fileName}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/60 text-xs text-rose-100"><i class="fa-solid fa-file-pdf"></i> Muat Turun Memo: ${fileName}</a>` : ''}
-        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-sky-900/60 hover:bg-sky-800 border-sky-700/60 text-sky-100' : 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
+        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-blue-900 hover:bg-blue-800 border-blue-950 text-white' : 'bg-blue-900 hover:bg-blue-800 border-blue-950 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
         <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
@@ -3817,7 +3817,7 @@ index_full-v74.html
     }
 
     function renderAllHebahan() {
-      const allHtml = state.hebahan.length ? state.hebahan.map(hebahanCard).join('') : `<div class="text-xs text-slate-500 py-4 text-center">Belum ada hebahan.</div>`;
+      const allHtml = renderGroupedHebahan(state.hebahan);
       ['admin', 'kj'].forEach(p => {
         const el = document.getElementById('hebahanList-' + p);
         if (el) el.innerHTML = allHtml;
@@ -7623,4 +7623,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v74.html.
+Displaying index_full-v75.html.
