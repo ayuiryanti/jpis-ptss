@@ -1,4 +1,4 @@
-index_full-v71.html
+index_full-v72.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2065,35 +2065,38 @@ index_full-v71.html
         }
         if (Array.isArray(kpiPrograms)) {
           const deletedIds = getDeletedKPIIds();
-          const lastEditTs = parseInt(localStorage.getItem('jpis_kpi_last_edit_ts') || '0', 10);
           const remoteNormalized = kpiPrograms
             .map(normalizeKPIProgram)
             .filter(p => p && !deletedIds.includes(String(p.id).trim()));
-          // Jika ada kemaskini tempatan dalam tempoh 10 minit terakhir, gabungkan tanpa memadam data tempatan yang lebih lengkap
-          if (Date.now() - lastEditTs < 10 * 60 * 1000 && Array.isArray(state.kpiPrograms) && state.kpiPrograms.length) {
-            const localMap = new Map(state.kpiPrograms.map(x => [String(x.id).trim(), normalizeKPIProgram(x)]));
-            remoteNormalized.forEach(rp => {
-              const rid = String(rp.id).trim();
-              if (!localMap.has(rid)) {
-                localMap.set(rid, rp);
-              } else {
-                const lp = localMap.get(rid);
-                // Kekalkan nilai tempatan jika remote kosong
-                const merged = { ...rp };
-                Object.keys(lp).forEach(k => {
-                  const lv = lp[k];
-                  const rv = rp[k];
-                  const rEmpty = rv === '' || rv === null || rv === undefined || (Array.isArray(rv) && rv.length === 0);
-                  const lHas = lv !== '' && lv !== null && lv !== undefined && !(Array.isArray(lv) && lv.length === 0);
-                  if (rEmpty && lHas) merged[k] = lv;
-                });
-                localMap.set(rid, merged);
-              }
-            });
-            state.kpiPrograms = Array.from(localMap.values());
-          } else {
-            state.kpiPrograms = remoteNormalized;
-          }
+
+          const localList = (Array.isArray(state.kpiPrograms) ? state.kpiPrograms : [])
+            .map(normalizeKPIProgram)
+            .filter(p => p && !deletedIds.includes(String(p.id).trim()));
+
+          const mergedMap = new Map();
+          // 1. Masukkan semua data tempatan sedia ada dahulu
+          localList.forEach(lp => mergedMap.set(String(lp.id).trim(), lp));
+
+          // 2. Gabungkan dengan data Google Sheet tanpa memadam medan tempatan yang sudah berisi
+          remoteNormalized.forEach(rp => {
+            const rid = String(rp.id).trim();
+            if (!mergedMap.has(rid)) {
+              mergedMap.set(rid, rp);
+            } else {
+              const lp = mergedMap.get(rid);
+              const merged = { ...rp };
+              Object.keys(lp).forEach(k => {
+                const lv = lp[k];
+                const rv = rp[k];
+                const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
+                const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
+                if (rEmpty && lHas) merged[k] = lv;
+              });
+              mergedMap.set(rid, merged);
+            }
+          });
+
+          state.kpiPrograms = Array.from(mergedMap.values());
           localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
         }
         if (Array.isArray(borang)) {
@@ -5700,14 +5703,14 @@ function normalizeKPIProgram(p) {
         return isNaN(parsed) ? Infinity : parsed;
       };
 
-      // Susun mengikut Tarikh Sebenar; jika belum disetkan, ikut Tarikh Dirancang (paling awal di kiri atas)
+      // Susun mengikut Tarikh Sebenar; jika belum disetkan, ikut Tarikh Dirancang (cadanganTarikh)
       const items = [...rawItems].sort((a, b) => {
         const tsSebenarA = parseKPIDate(getVal(a, 'tarikhSebenar', 'Tarikh Sebenar') || a.tarikhSebenar);
-        const tsDirancangA = parseKPIDate(getVal(a, 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || a.tarikhDirancang);
+        const tsDirancangA = parseKPIDate(getVal(a, 'cadanganTarikh', 'Cadangan Tarikh', 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || a.cadanganTarikh || a.tarikhDirancang);
         const tsA = tsSebenarA !== Infinity ? tsSebenarA : tsDirancangA;
 
         const tsSebenarB = parseKPIDate(getVal(b, 'tarikhSebenar', 'Tarikh Sebenar') || b.tarikhSebenar);
-        const tsDirancangB = parseKPIDate(getVal(b, 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || b.tarikhDirancang);
+        const tsDirancangB = parseKPIDate(getVal(b, 'cadanganTarikh', 'Cadangan Tarikh', 'tarikhDirancang', 'Tarikh Dirancang', 'tarikh', 'Tarikh') || b.cadanganTarikh || b.tarikhDirancang);
         const tsB = tsSebenarB !== Infinity ? tsSebenarB : tsDirancangB;
 
         return tsA - tsB;
@@ -7493,4 +7496,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v71.html.
+Displaying index_full-v72.html.
