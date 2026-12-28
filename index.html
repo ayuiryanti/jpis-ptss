@@ -1,4 +1,4 @@
-index_full-v73.html
+index_full-v74.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -669,42 +669,64 @@ index_full-v73.html
 
         <!-- TAB: UPLOAD HEBAHAN / MEMO / BORANG (KJ) -->
         <div id="admin-tabpane-upload" class="role-tabpane-admin hidden space-y-6">
-          <div class="glass-card rounded-xl p-5 border-l-4 border-l-maroon-600">
-  <h3 class="font-bold text-white text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-rose-400"></i> Upload Hebahan / Memo / Borang</h3>
-  <form onsubmit="handleAddHebahan(event, 'Admin Sistem', 'admin')" class="space-y-3 text-sm">
-            <input id="hebTajuk-admin" placeholder="Tajuk Hebahan / Memo (Tidak wajib jika borang sahaja)" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
-            <textarea id="hebKeterangan-admin" rows="4" placeholder="Keterangan penuh hebahan (Tidak wajib jika borang sahaja)..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
-            <div>
-              <label class="block text-xs text-purple-300 font-semibold mb-1"><i class="fa-solid fa-diagram-project mr-1"></i> Pilih PORTFOLIO (Akses Penuh Semua Unit)</label>
-              <select id="hebUnit-admin" class="w-full rounded-lg bg-navy-900 border border-purple-700/60 px-3 py-2 text-white font-medium"></select>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- KAD 1: HEBAHAN / MEMO SAHAJA -->
+            <div class="glass-card rounded-xl p-5 border-l-4 border-l-sky-500 space-y-3">
+              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-bullhorn text-sky-400"></i> Upload Hebahan / Memo</h3>
+              <p class="text-[11px] text-slate-400">Khusus untuk hebahan, memo rasmi, poster atau pautan makluman.</p>
+              <form onsubmit="handleAddHebahan(event, 'Admin Sistem', 'admin')" class="space-y-3 text-sm">
+                <input id="hebTajuk-admin" required placeholder="Tajuk Hebahan / Memo *" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+                <textarea id="hebKeterangan-admin" rows="4" placeholder="Keterangan penuh hebahan..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+                <div>
+                  <label class="block text-xs text-purple-300 font-semibold mb-1"><i class="fa-solid fa-diagram-project mr-1"></i> Pilih PORTFOLIO</label>
+                  <select id="hebUnit-admin" class="w-full rounded-lg bg-navy-900 border border-purple-700/60 px-3 py-2 text-white font-medium"></select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Paparan Kepada Siapa?</label>
+                  <select id="hebSasaran-admin" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="Semua">Pensyarah & Pelajar (Kedua-duanya)</option>
+                    <option value="Pensyarah">Pensyarah Sahaja</option>
+                    <option value="Pelajar">Pelajar Sahaja</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
+                  <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan</label>
+                  <input id="hebFile-admin" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                  <input id="hebLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+                  <div id="hebPreview-admin" class="mt-1"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-lg btn-maroon font-semibold"><i class="fa-solid fa-paper-plane mr-1"></i> Siarkan Hebahan / Memo</button>
+              </form>
             </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Paparan Kepada Siapa?</label>
-              <select id="hebSasaran-admin" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
-                <option value="Semua">Pensyarah & Pelajar (Kedua-duanya)</option>
-                <option value="Pensyarah">Pensyarah Sahaja</option>
-                <option value="Pelajar">Pelajar Sahaja</option>
-              </select>
+
+            <!-- KAD 2: BORANG SAHAJA -->
+            <div class="glass-card rounded-xl p-5 border-l-4 border-l-amber-500 space-y-3">
+              <h3 class="font-bold text-white text-base flex items-center gap-2"><i class="fa-solid fa-file-arrow-up text-amber-400"></i> Upload Borang Jabatan</h3>
+              <p class="text-[11px] text-slate-400">Khusus untuk borang PDF/DOC atau pautan Google Form (terus ke tab <b>Borang</b>).</p>
+              <form onsubmit="handleAddBorangOnly(event, 'Admin Sistem', 'admin')" class="space-y-3 text-sm">
+                <input id="borangTajuk-admin" required placeholder="Nama / Tajuk Borang * (cth: Borang Permohonan Fasiliti)" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+                <div>
+                  <label class="block text-xs text-purple-300 font-semibold mb-1"><i class="fa-solid fa-diagram-project mr-1"></i> Pilih PORTFOLIO</label>
+                  <select id="borangUnit-admin" class="w-full rounded-lg bg-navy-900 border border-purple-700/60 px-3 py-2 text-white font-medium"></select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Paparan Kepada Siapa?</label>
+                  <select id="borangSasaran-admin" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="Semua">Pensyarah & Pelajar (Kedua-duanya)</option>
+                    <option value="Pensyarah">Pensyarah Sahaja</option>
+                    <option value="Pelajar">Pelajar Sahaja</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-navy-900/70 border border-amber-600/40 space-y-2">
+                  <label class="block text-xs font-semibold text-amber-300"><i class="fa-solid fa-file-arrow-up mr-1"></i> Muat Naik Fail Borang atau Tampal Pautan</label>
+                  <input id="borangFile-admin" type="file" accept=".pdf,.doc,.docx,image/*" onchange="previewFile(this, 'borangPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white" />
+                  <input id="borangLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link (cth: https://forms.gle/...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+                  <div id="borangPreview-admin"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Muat Naik Borang</button>
+              </form>
             </div>
-            <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
-              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan Hebahan — Pilihan</label>
-              <input id="hebFile-admin" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
-              <input id="hebLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
-              <div id="hebPreview-admin" class="mt-1"></div>
-              <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
-            </div>
-            <div class="p-3 rounded-xl bg-navy-900/70 border border-amber-600/40 space-y-2">
-              <label class="block text-xs font-semibold text-amber-300"><i class="fa-solid fa-file-arrow-up mr-1"></i> Muat Naik Borang Jabatan — Pilihan (Terus ke muka "Borang")</label>
-              <input id="borangTajuk-admin" placeholder="Nama / Tajuk Borang (cth: Borang Permohonan Fasiliti Jabatan)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
-              <input id="borangFile-admin" type="file" accept=".pdf,.doc,.docx,image/*" onchange="previewFile(this, 'borangPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white" />
-              <input id="borangLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link (cth: https://forms.gle/...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
-              <div id="borangPreview-admin"></div>
-              <p class="text-[10px] text-slate-400">Tidak wajib isi Tajuk/Keterangan Hebahan jika muat naik borang sahaja. Sasaran borang akan mengikut pilihan di atas secara automatik.</p>
-            </div>
-            <button type="submit" class="w-full py-2 rounded-lg btn-maroon font-semibold"><i class="fa-solid fa-paper-plane mr-1"></i> Siarkan Hebahan / Muat Naik Borang</button>
-          </form>
-        
-</div>
+          </div>
         </div>
 
         <!-- TAB: KEHADIRAN KJ -->
@@ -1884,18 +1906,27 @@ index_full-v73.html
       if (target) target.classList.add('active');
       if (viewId === 'admin') {
         updateRoleAuthUI('admin');
-        if (state.currentAdmin) { switchRoleTab('admin', 'home'); }
+        if (state.currentAdmin) {
+          const lastTab = localStorage.getItem('jpis_last_tab_admin') || 'home';
+          switchRoleTab('admin', lastTab);
+        }
       }
       if (viewId === 'kj') {
         updateRoleAuthUI('kj');
-        if (state.currentKJ) { updateProgramTabLabels('kj'); switchRoleTab('kj', 'home'); }
+        if (state.currentKJ) {
+          updateProgramTabLabels('kj');
+          const lastTab = localStorage.getItem('jpis_last_tab_kj') || 'home';
+          switchRoleTab('kj', lastTab);
+        }
       }
       if (viewId === 'pensyarah') {
         updateLecturerAuthUI();
         if (state.currentLecturer) {
           updateProgramTabLabels('lec');
           const hasPortfolio = hasValidPortfolio(state.currentLecturer);
-          switchRoleTab('lec', hasPortfolio ? 'home' : 'hebahan');
+          const savedTab = localStorage.getItem('jpis_last_tab_lec');
+          const targetTab = (savedTab && !(savedTab === 'home' && !hasPortfolio)) ? savedTab : (hasPortfolio ? 'home' : 'hebahan');
+          switchRoleTab('lec', targetTab);
           renderPenyelarasDropdowns();
           renderAllHebahan();
         }
@@ -1903,7 +1934,8 @@ index_full-v73.html
       if (viewId === 'pelajar') {
         updateStudentAuthUI();
         if (state.currentStudent) {
-          switchRoleTab('pelajar', 'hebahan');
+          const lastTab = localStorage.getItem('jpis_last_tab_pelajar') || 'hebahan';
+          switchRoleTab('pelajar', lastTab);
           renderAllHebahan();
         }
       }
@@ -2720,7 +2752,7 @@ index_full-v73.html
         dash.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
         if (role === 'kj') updateProgramTabLabels('kj');
-        switchRoleTab(role, 'home');
+        switchRoleTab(role, localStorage.getItem('jpis_last_tab_' + role) || 'home');
       } else {
         gate.classList.remove('hidden');
         dash.classList.add('hidden');
@@ -2978,12 +3010,14 @@ index_full-v73.html
       const units = Array.from(unitSet).sort();
 
       ['admin', 'kj'].forEach(prefix => {
-        const sel = document.getElementById('hebUnit-' + prefix);
+        ['hebUnit-', 'borangUnit-'].forEach(idPref => {
+        const sel = document.getElementById(idPref + prefix);
         if (!sel) return;
         const defaultOpt = prefix === 'admin'
           ? '<option value="PENGURUSAN JABATAN (ADMIN SISTEM)">PENGURUSAN JABATAN (ADMIN SISTEM)</option>'
           : '<option value="PENGURUSAN PROGRAM (KETUA PROGRAM)">PENGURUSAN PROGRAM (KETUA PROGRAM)</option>';
         sel.innerHTML = defaultOpt + units.map(u => `<option value="${u}">${u}</option>`).join('');
+        });
       });
     }
 
@@ -3391,6 +3425,67 @@ index_full-v73.html
       reader.readAsDataURL(file);
     }
 
+    
+    async function handleAddBorangOnly(e, oleh, prefix) {
+      e.preventDefault();
+      const borangTajukEl = document.getElementById('borangTajuk-' + prefix);
+      const borangTajuk = borangTajukEl ? borangTajukEl.value.trim() : '';
+      const borangLinkEl = document.getElementById('borangLink-' + prefix);
+      const borangLink = borangLinkEl ? borangLinkEl.value.trim() : '';
+      const borangObj = uploadedPreviews['borangPreview-' + prefix] || null;
+      const unitEl = document.getElementById('borangUnit-' + prefix) || document.getElementById('hebUnit-' + prefix);
+      const selectedUnit = (unitEl && unitEl.value) ? unitEl.value : oleh;
+      const sasaranEl = document.getElementById('borangSasaran-' + prefix) || document.getElementById('hebSasaran-' + prefix);
+      const sasaran = sasaranEl ? sasaranEl.value : 'Semua';
+      const tarikh = new Date().toLocaleDateString('ms-MY');
+
+      if (!borangTajuk && !borangObj && !borangLink) {
+        showToast('Sila isi Tajuk Borang dan muat naik fail atau tampal pautan.', 'warn');
+        return;
+      }
+
+      const borangId = 'BRG-' + Date.now();
+      const unitLabel = selectedUnit || (prefix === 'admin' ? 'Pengurusan Jabatan (Admin Sistem)' : 'Pengurusan Program (Ketua Program)');
+      const penyelarasLabel = prefix === 'admin'
+        ? (state.currentAdmin ? state.currentAdmin.nama : oleh)
+        : (state.currentKJ ? state.currentKJ.nama : oleh);
+      const borangTajukFinal = borangTajuk || (borangObj ? borangObj.name : (borangLink ? 'Pautan Borang ' + oleh : 'Borang ' + oleh));
+      const borangNamaFail = borangObj ? borangObj.name : (borangLink ? 'Pautan Google Form / Web' : '');
+
+      let borangDriveUrl = '';
+      if (borangObj) {
+        borangDriveUrl = await uploadFileToDrive(borangObj);
+      } else if (borangLink) {
+        borangDriveUrl = borangLink;
+      }
+
+      state.borang.unshift({
+        ID: borangId,
+        Tajuk: borangTajukFinal,
+        Unit: unitLabel,
+        Penyelaras: penyelarasLabel,
+        Sasaran: sasaran,
+        Tarikh: tarikh,
+        DataUrl: borangDriveUrl,
+        NamaFail: borangNamaFail,
+        JenisFail: borangObj ? borangObj.type : ''
+      });
+      localStorage.setItem('jpis_borang', JSON.stringify(state.borang));
+      e.target.reset();
+      const brgPrev = document.getElementById('borangPreview-' + prefix);
+      if (brgPrev) brgPrev.innerHTML = '';
+      delete uploadedPreviews['borangPreview-' + prefix];
+      renderAll();
+      showToast('Borang berjaya dimuat naik ke tab Borang!');
+
+      try {
+        await postSheetAction({
+          action: 'add', sheet: 'Borang',
+          rowData: [borangId, borangTajukFinal, unitLabel, penyelarasLabel, sasaran, tarikh, borangDriveUrl.startsWith('data:') ? '(Lampiran Tempatan)' : borangDriveUrl, borangNamaFail]
+        });
+      } catch (_) {}
+    }
+
     async function handleAddHebahan(e, oleh, prefix) {
       e.preventDefault();
       const tajuk = document.getElementById('hebTajuk-' + prefix).value.trim();
@@ -3534,7 +3629,7 @@ index_full-v73.html
       return `<div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2">
         <div class="flex items-start justify-between gap-2">
           ${isHttp
-            ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="font-bold text-white hover:text-sky-300 hover:underline text-sm inline-flex items-center gap-1.5">${tajukText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i></a>`
+            ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-sky-300 hover:underline text-sm inline-flex items-center gap-1.5">${tajukText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i></a>`
             : `<h4 class="font-bold text-white text-sm">${tajukText}</h4>`
           }
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${badgeCls}">${sasaran}</span>
@@ -3542,7 +3637,7 @@ index_full-v73.html
         <p class="text-xs text-slate-300 leading-relaxed">${getVal(h,'Keterangan','keterangan')}</p>
         ${isImg ? `<img src="${fileUrl}" class="rounded-lg max-h-48 border border-slate-700 mt-2" />` : ''}
         ${isPdf ? `<a href="${fileUrl}" download="${fileName}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/60 text-xs text-rose-100"><i class="fa-solid fa-file-pdf"></i> Muat Turun Memo: ${fileName}</a>` : ''}
-        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-sky-900/60 hover:bg-sky-800 border-sky-700/60 text-sky-100' : 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
+        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-sky-900/60 hover:bg-sky-800 border-sky-700/60 text-sky-100' : 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
         <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
@@ -3906,7 +4001,7 @@ index_full-v73.html
                   <div class="text-[10px] text-slate-500">Tarikh muat naik: ${b.Tarikh}</div>
                 </div>
                 ${b.DataUrl
-                  ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
+                  ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
                   : `<span class="text-[11px] text-slate-500 italic">Tiada fail lampiran</span>`}
                 ${canEditBorang(b) ? `
                   <div class="flex gap-2 pt-2 border-t border-slate-700/60">
@@ -3942,6 +4037,7 @@ index_full-v73.html
     }
 
     function switchRoleTab(role, tabId) {
+      if (tabId) localStorage.setItem('jpis_last_tab_' + role, tabId);
       document.querySelectorAll('.role-tabpane-' + role).forEach(p => p.classList.add('hidden'));
       document.querySelectorAll('.role-tab-btn-' + role).forEach(b => {
         const isHidden = b.classList.contains('hidden');
@@ -4048,7 +4144,7 @@ index_full-v73.html
                   <div class="text-[10px] text-slate-500">Tarikh: ${b.Tarikh}</div>
                 </div>
                 ${b.DataUrl
-                  ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
+                  ? `<a href="${b.DataUrl}" ${b.DataUrl.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : `download="${b.NamaFail || b.Tajuk}"`} class="w-full py-2 rounded-lg ${b.DataUrl.includes('drive.google.com') ? 'bg-amber-600 hover:bg-amber-500' : (b.DataUrl.startsWith('http') ? 'bg-sky-700 hover:bg-sky-600' : 'bg-amber-600 hover:bg-amber-500')} text-white text-xs font-semibold text-center transition"><i class="fa-solid ${b.DataUrl.includes('drive.google.com') ? 'fa-brands fa-google-drive' : (b.DataUrl.startsWith('http') ? 'fa-up-right-from-square' : 'fa-download')} mr-1"></i> ${b.DataUrl.includes('drive.google.com') ? 'Buka / Muat Turun (Drive)' : (b.DataUrl.startsWith('http') ? 'Buka Pautan / Google Form' : `Muat Turun (${b.NamaFail || 'Fail'})`)}</a>`
                   : `<span class="text-[11px] text-slate-500 italic">Tiada fail lampiran</span>`}
                 ${canEditBorang(b) ? `
                   <div class="flex gap-2 pt-2 border-t border-slate-700/60">
@@ -7527,4 +7623,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v73.html.
+Displaying index_full-v74.html.
