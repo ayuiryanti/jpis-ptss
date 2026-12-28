@@ -1,4 +1,4 @@
-index_full-v75.html
+index_full-v76.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3760,19 +3760,35 @@ index_full-v75.html
         if (!groups[key]) groups[key] = [];
         groups[key].push(h);
       });
-      return Object.entries(groups).map(([owner, items]) => `
-        <div class="rounded-xl border border-purple-700/40 bg-navy-950/50 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
-            <div class="text-xs font-bold text-purple-300 flex items-center gap-2">
-              <i class="fa-solid fa-folder-open"></i> ${owner}
+
+      const pastelThemes = [
+        { box: 'bg-sky-50 border-sky-300', border: 'border-sky-200', title: 'text-sky-900', icon: 'text-sky-600', badge: 'bg-sky-200 text-sky-900' },
+        { box: 'bg-emerald-50 border-emerald-300', border: 'border-emerald-200', title: 'text-emerald-900', icon: 'text-emerald-600', badge: 'bg-emerald-200 text-emerald-900' },
+        { box: 'bg-amber-50 border-amber-300', border: 'border-amber-200', title: 'text-amber-900', icon: 'text-amber-600', badge: 'bg-amber-200 text-amber-900' },
+        { box: 'bg-rose-50 border-rose-300', border: 'border-rose-200', title: 'text-rose-900', icon: 'text-rose-600', badge: 'bg-rose-200 text-rose-900' },
+        { box: 'bg-violet-50 border-violet-300', border: 'border-violet-200', title: 'text-violet-900', icon: 'text-violet-600', badge: 'bg-violet-200 text-violet-900' },
+        { box: 'bg-teal-50 border-teal-300', border: 'border-teal-200', title: 'text-teal-900', icon: 'text-teal-600', badge: 'bg-teal-200 text-teal-900' },
+        { box: 'bg-indigo-50 border-indigo-300', border: 'border-indigo-200', title: 'text-indigo-900', icon: 'text-indigo-600', badge: 'bg-indigo-200 text-indigo-900' },
+        { box: 'bg-orange-50 border-orange-300', border: 'border-orange-200', title: 'text-orange-900', icon: 'text-orange-600', badge: 'bg-orange-200 text-orange-900' },
+        { box: 'bg-pink-50 border-pink-300', border: 'border-pink-200', title: 'text-pink-900', icon: 'text-pink-600', badge: 'bg-pink-200 text-pink-900' },
+        { box: 'bg-cyan-50 border-cyan-300', border: 'border-cyan-200', title: 'text-cyan-900', icon: 'text-cyan-600', badge: 'bg-cyan-200 text-cyan-900' }
+      ];
+
+      return Object.entries(groups).map(([owner, items], idx) => {
+        const t = pastelThemes[idx % pastelThemes.length];
+        return `
+        <div class="rounded-xl border ${t.box} p-3.5 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b ${t.border}">
+            <div class="text-xs font-extrabold ${t.title} flex items-center gap-2">
+              <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner}
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-purple-900/60 text-[10px] text-purple-200 font-semibold">${items.length} info</span>
+            <span class="px-2.5 py-0.5 rounded-full ${t.badge} text-[10px] font-bold">${items.length} info</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${items.map(hebahanCard).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function renderTopHebahanAlert(containerId, list, role) {
@@ -7623,4 +7639,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v75.html.
+Displaying index_full-v76.html.
