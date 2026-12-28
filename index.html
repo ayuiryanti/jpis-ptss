@@ -1,4 +1,4 @@
-index_full-v80.html
+index_full-v81.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -691,7 +691,10 @@ index_full-v80.html
                 </div>
                 <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
                   <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan</label>
-                  <input id="hebFile-admin" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                  <div class="flex items-center gap-2">
+                    <input id="hebFile-admin" type="file" multiple accept="image/*,.pdf,.doc,.docx" onchange="previewHebahanFiles(this, 'hebPreview-admin')" class="flex-1 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                    <button type="button" onclick="document.getElementById('hebFile-admin').click()" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold shrink-0">+ Fail</button>
+                  </div>
                   <input id="hebLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
                   <div id="hebPreview-admin" class="mt-1"></div>
                 </div>
@@ -1052,7 +1055,10 @@ index_full-v80.html
             </div>
             <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
               <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan Hebahan — Pilihan</label>
-              <input id="hebFile-kj" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-kj')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+              <div class="flex items-center gap-2">
+                <input id="hebFile-kj" type="file" multiple accept="image/*,.pdf,.doc,.docx" onchange="previewHebahanFiles(this, 'hebPreview-kj')" class="flex-1 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                <button type="button" onclick="document.getElementById('hebFile-kj').click()" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold shrink-0">+ Fail</button>
+              </div>
               <input id="hebLink-kj" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
               <div id="hebPreview-kj" class="mt-1"></div>
               <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
@@ -1253,7 +1259,10 @@ index_full-v80.html
             </div>
             <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
               <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Memo (PDF/DOC) / Poster (Imej) atau Pautan Hebahan — Pilihan</label>
-              <input id="picMemoFile" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'picMemoPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white" />
+              <div class="flex items-center gap-2">
+                <input id="picMemoFile" type="file" multiple accept="image/*,.pdf,.doc,.docx" onchange="previewHebahanFiles(this, 'picMemoPreview')" class="flex-1 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white" />
+                <button type="button" onclick="document.getElementById('picMemoFile').click()" class="px-2.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold shrink-0">+ Fail</button>
+              </div>
               <input id="picMemoLink" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
               <div id="picMemoPreview"></div>
               <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
@@ -3079,24 +3088,36 @@ index_full-v80.html
         return;
       }
 
+      const picMultiList = uploadedMultiFiles['picMemoPreview'] || (memoFile ? [memoFile] : []);
+      const hasPicHeb = Boolean(tajuk || keterangan || picMultiList.length || memoLink);
       let id = null;
       let memoDriveUrl = '';
-      if (hasHebahan) {
+      let memoNamaFail = '';
+      if (hasPicHeb) {
         id = 'HEB-' + Date.now();
-        const tajukFinal = tajuk || (memoFile ? memoFile.name : (memoLink ? 'Pautan Hebahan ' + unit : 'Info ' + unit));
-        if (memoFile) {
-          memoDriveUrl = await uploadFileToDrive(memoFile);
-        } else if (memoLink) {
-          memoDriveUrl = memoLink;
+        const tajukFinal = tajuk || (picMultiList[0] ? picMultiList[0].name : (memoLink ? 'Pautan Hebahan ' + unit : 'Info ' + unit));
+        const attachments = [];
+        for (const f of picMultiList) {
+          const u = await uploadFileToDrive(f);
+          if (u) attachments.push({ url: u, name: f.name || 'Lampiran', type: f.type || '' });
+        }
+        if (memoLink) attachments.push({ url: memoLink, name: 'Pautan Hebahan', type: 'url' });
+        if (attachments.length === 1) {
+          memoDriveUrl = attachments[0].url;
+          memoNamaFail = attachments[0].name;
+        } else if (attachments.length > 1) {
+          memoDriveUrl = JSON.stringify(attachments);
+          memoNamaFail = attachments.map(a => a.name).join(' || ');
         }
         state.hebahan.unshift({
           ID: id, Tajuk: tajukFinal, Keterangan: keterangan, Sasaran: sasaran,
           Oleh: olehLabel, Unit: unit, Penyelaras: penyelaras, Tarikh: tarikh,
           'URL Fail': memoDriveUrl,
-          'Nama Fail': memoFile ? memoFile.name : (memoLink ? 'Pautan Web / Luar' : ''),
-          'Jenis Fail': memoFile ? memoFile.type : (memoLink ? 'url' : '')
+          'Nama Fail': memoNamaFail,
+          'Jenis Fail': attachments.length > 1 ? 'multi' : (attachments[0]?.type || '')
         });
         localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
+        delete uploadedMultiFiles['picMemoPreview'];
       }
 
       let borangId = null;
@@ -3409,6 +3430,73 @@ index_full-v80.html
 
     // ==================== HEBAHAN / MEMO / POSTER (GROUPED BY PENYELARAS) ====================
     const uploadedPreviews = {};
+    
+    const uploadedMultiFiles = {};
+    function previewHebahanFiles(input, previewId) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      if (!uploadedMultiFiles[previewId]) uploadedMultiFiles[previewId] = [];
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedMultiFiles[previewId].push({ dataUrl: reader.result, name: file.name, type: file.type || '' });
+          uploadedPreviews[previewId] = uploadedMultiFiles[previewId][0];
+          loaded++;
+          if (loaded === files.length) renderHebahanFilePreviewList(previewId);
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function removeHebahanPendingFile(previewId, idx) {
+      if (!uploadedMultiFiles[previewId]) return;
+      uploadedMultiFiles[previewId].splice(idx, 1);
+      if (uploadedMultiFiles[previewId].length) {
+        uploadedPreviews[previewId] = uploadedMultiFiles[previewId][0];
+      } else {
+        delete uploadedPreviews[previewId];
+      }
+      renderHebahanFilePreviewList(previewId);
+    }
+
+    function renderHebahanFilePreviewList(previewId) {
+      const box = document.getElementById(previewId);
+      if (!box) return;
+      const list = uploadedMultiFiles[previewId] || [];
+      if (!list.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="flex flex-wrap gap-2 mt-2">` + list.map((f, i) => {
+        const isImg = f.type.startsWith('image/') || (f.dataUrl && f.dataUrl.startsWith('data:image'));
+        return `<div class="relative bg-navy-950 border border-slate-700 rounded-lg p-1.5 flex items-center gap-2 text-[11px] text-slate-200 max-w-full">
+          ${isImg ? `<img src="${f.dataUrl}" class="w-10 h-10 object-cover rounded border border-slate-600 shrink-0" />` : `<i class="fa-solid ${f.name.toLowerCase().endsWith('.pdf') ? 'fa-file-pdf text-rose-400' : 'fa-file-word text-sky-400'} text-base shrink-0"></i>`}
+          <span class="truncate max-w-[140px]" title="${f.name}">${f.name}</span>
+          <button type="button" onclick="removeHebahanPendingFile('${previewId}', ${i})" class="text-rose-400 hover:text-rose-300 font-bold px-1" title="Buang fail">&times;</button>
+        </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function parseHebahanAttachments(fileUrlRaw, fileNameRaw) {
+      const raw = String(fileUrlRaw || '').trim();
+      const rawName = String(fileNameRaw || '').trim();
+      if (!raw) return [];
+      // Support JSON array stored in URL Fail
+      if (raw.startsWith('[')) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr.filter(x => x && x.url);
+        } catch (_) {}
+      }
+      // Support newline/pipe separated URLs
+      const parts = raw.split(/\s*\|\|\s*/).filter(Boolean);
+      const names = rawName ? rawName.split(/\s*\|\|\s*/) : [];
+      return parts.map((u, i) => ({
+        url: u.trim(),
+        name: (names[i] || (parts.length > 1 ? `Lampiran ${i+1}` : (rawName || 'Lampiran'))).trim(),
+        type: ''
+      }));
+    }
+
     function previewFile(input, previewId) {
       const file = input.files[0];
       const box = document.getElementById(previewId);
@@ -3512,24 +3600,36 @@ index_full-v80.html
         return;
       }
 
+      const multiList = uploadedMultiFiles['hebPreview-' + prefix] || (fileObj ? [fileObj] : []);
+      const hasHebahanFinal = Boolean(tajuk || keterangan || multiList.length || hebLink);
       let id = null;
       let hebDriveUrl = '';
-      if (hasHebahan) {
+      let hebNamaFail = '';
+      if (hasHebahanFinal) {
         id = 'HEB-' + Date.now();
-        const tajukFinal = tajuk || (fileObj ? fileObj.name : (hebLink ? 'Pautan Hebahan ' + oleh : 'Info ' + oleh));
-        if (fileObj) {
-          hebDriveUrl = await uploadFileToDrive(fileObj);
-        } else if (hebLink) {
-          hebDriveUrl = hebLink;
+        const tajukFinal = tajuk || (multiList[0] ? multiList[0].name : (hebLink ? 'Pautan Hebahan ' + oleh : 'Info ' + oleh));
+        const attachments = [];
+        for (const f of multiList) {
+          const u = await uploadFileToDrive(f);
+          if (u) attachments.push({ url: u, name: f.name || 'Lampiran', type: f.type || '' });
+        }
+        if (hebLink) attachments.push({ url: hebLink, name: 'Pautan Hebahan', type: 'url' });
+        if (attachments.length === 1) {
+          hebDriveUrl = attachments[0].url;
+          hebNamaFail = attachments[0].name;
+        } else if (attachments.length > 1) {
+          hebDriveUrl = JSON.stringify(attachments);
+          hebNamaFail = attachments.map(a => a.name).join(' || ');
         }
         state.hebahan.unshift({
           ID: id, Tajuk: tajukFinal, Keterangan: keterangan, Sasaran: sasaran,
           Oleh: `${selectedUnit} — ${oleh}`, Unit: selectedUnit, Penyelaras: oleh, Tarikh: tarikh,
           'URL Fail': hebDriveUrl,
-          'Nama Fail': fileObj ? fileObj.name : (hebLink ? 'Pautan Web / Luar' : ''),
-          'Jenis Fail': fileObj ? fileObj.type : (hebLink ? 'url' : '')
+          'Nama Fail': hebNamaFail,
+          'Jenis Fail': attachments.length > 1 ? 'multi' : (attachments[0]?.type || '')
         });
         localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
+        delete uploadedMultiFiles['hebPreview-' + prefix];
       }
 
       let borangDriveUrl = '';
@@ -3619,25 +3719,50 @@ index_full-v80.html
       const badgeCls = sasaran === 'Pensyarah' ? 'bg-emerald-700' : sasaran === 'Pelajar' ? 'bg-sky-700' : 'bg-maroon-800';
       const fileUrl = getVal(h,'URL Fail','urlFail');
       const fileName = getVal(h,'Nama Fail','namaFail') || 'Lampiran';
-      const isImg = fileUrl && fileUrl.startsWith('data:image');
-      const isPdf = fileUrl && (fileUrl.startsWith('data:application/pdf') || fileName.toLowerCase().endsWith('.pdf'));
-      const isHttp = fileUrl && /^https?:\/\//i.test(fileUrl);
-      const isDrive = isHttp && /drive\.google\.com|docs\.google\.com/i.test(fileUrl);
+      const attachments = parseHebahanAttachments(fileUrl, fileName);
+      const imgAttachments = attachments.filter(a => {
+        const u = String(a.url || '');
+        const n = String(a.name || '').toLowerCase();
+        const t = String(a.type || '').toLowerCase();
+        return u.startsWith('data:image') || t.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(n) || /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(u);
+      });
+      const docAttachments = attachments.filter(a => !imgAttachments.includes(a));
+      const firstDocUrl = docAttachments[0]?.url || '';
+      const firstIsHttp = firstDocUrl && /^https?:\/\//i.test(firstDocUrl);
       const showActions = id && canManageHebahan(h);
       const tajukText = getVal(h,'Tajuk','tajuk');
 
+      const docLinksHtml = docAttachments.length ? `<div class="flex flex-wrap gap-2 mt-2">${docAttachments.map(a => {
+        const u = String(a.url || '');
+        const n = String(a.name || 'Lampiran');
+        const isHttp = /^https?:\/\//i.test(u);
+        const isPdf = u.startsWith('data:application/pdf') || n.toLowerCase().endsWith('.pdf');
+        const isDoc = u.startsWith('data:application/vnd.openxmlformats') || u.startsWith('data:application/msword') || /\.docx?$/i.test(n);
+        const isDrive = isHttp && /drive\.google\.com|docs\.google\.com/i.test(u);
+        const iconCls = isPdf ? 'fa-solid fa-file-pdf' : isDoc ? 'fa-solid fa-file-word' : isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square';
+        const btnCls = isPdf ? 'bg-rose-700 hover:bg-rose-600 text-white' : isDoc ? 'bg-sky-700 hover:bg-sky-600 text-white' : 'bg-blue-900 hover:bg-blue-800 text-white';
+        return `<a href="${u}" ${isHttp ? 'target="_blank" rel="noopener noreferrer"' : `download="${n}"`} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${btnCls} text-xs font-semibold transition"><i class="${iconCls}"></i> ${n}</a>`;
+      }).join('')}</div>` : '';
+
+      const imgHtml = imgAttachments.length ? `<div class="flex flex-wrap gap-2 shrink-0">${imgAttachments.map(a => {
+        return `<a href="${a.url}" target="_blank" rel="noopener noreferrer" title="Klik untuk besarkan: ${a.name}"><img src="${a.url}" alt="${a.name}" class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-lg border border-slate-300 shadow-sm hover:opacity-90 transition" /></a>`;
+      }).join('')}</div>` : '';
+
       return `<div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2">
-        <div class="flex items-start justify-between gap-2">
-          ${isHttp
-            ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-sky-300 hover:underline text-sm inline-flex items-center gap-1.5">${tajukText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i></a>`
-            : `<h4 class="font-bold text-white text-sm">${tajukText}</h4>`
-          }
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${badgeCls}">${sasaran}</span>
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              ${firstIsHttp
+                ? `<a href="${firstDocUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-sky-300 hover:underline text-sm inline-flex items-center gap-1.5">${tajukText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i></a>`
+                : `<h4 class="font-bold text-white text-sm">${tajukText}</h4>`
+              }
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${badgeCls}">${sasaran}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${getVal(h,'Keterangan','keterangan')}</p>
+            ${docLinksHtml}
+          </div>
+          ${imgHtml}
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">${getVal(h,'Keterangan','keterangan')}</p>
-        ${isImg ? `<img src="${fileUrl}" class="rounded-lg max-h-48 border border-slate-700 mt-2" />` : ''}
-        ${isPdf ? `<a href="${fileUrl}" download="${fileName}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/60 text-xs text-rose-100"><i class="fa-solid fa-file-pdf"></i> Muat Turun Memo: ${fileName}</a>` : ''}
-        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-blue-900 hover:bg-blue-800 border-blue-950 text-white' : 'bg-blue-900 hover:bg-blue-800 border-blue-950 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
         <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
@@ -7666,4 +7791,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v80.html.
+Displaying index_full-v81.html.
