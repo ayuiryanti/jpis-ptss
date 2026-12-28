@@ -1,4 +1,4 @@
-index_full-v66.html
+index_full-v67.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5039,9 +5039,19 @@ index_full-v66.html
       const iltizamList = (state.kpiMaster && Array.isArray(state.kpiMaster.iltizam)) ? state.kpiMaster.iltizam : [];
 
       const escAttr = (s) => String(s || '').replace(/"/g, '&quot;');
-      const opts = (list, sel) => '<option value="">-- Pilih --</option>' + list.map(v =>
-        `<option value="${escAttr(v)}" ${v === sel ? 'selected' : ''}>${v}</option>`
-      ).join('');
+      const opts = (list, sel) => {
+        const selNorm = String(sel || '').trim().toLowerCase();
+        let matched = false;
+        let out = '<option value="">-- Pilih --</option>' + list.map(v => {
+          const isSel = selNorm && String(v || '').trim().toLowerCase() === selNorm;
+          if (isSel) matched = true;
+          return `<option value="${escAttr(v)}" ${isSel ? 'selected' : ''}>${v}</option>`;
+        }).join('');
+        if (sel && !matched) {
+          out += `<option value="${escAttr(sel)}" selected>${sel}</option>`;
+        }
+        return out;
+      };
 
       const canRemove = idx > 0;
       return `
@@ -5359,14 +5369,18 @@ function renderKPITambahForm(role) {
       const pegEl = document.getElementById(`kpiPegawai-${role}`);
       if (pegEl) pegEl.value = p.pegawai || '';
 
+      const toInputDate = (d) => {
+        const m = String(d || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        return m ? m[1] : '';
+      };
       const cadEl = document.getElementById(`kpiTarikhCad-${role}`);
       if (cadEl) {
-        cadEl.value = p.cadanganTarikh || '';
+        cadEl.value = toInputDate(p.cadanganTarikh);
         if (typeof updateDateDisplay === 'function') updateDateDisplay(cadEl, `kpiTarikhCadDisp-${role}`);
       }
       const sebEl = document.getElementById(`kpiTarikhSeb-${role}`);
       if (sebEl) {
-        sebEl.value = p.tarikhSebenar || '';
+        sebEl.value = toInputDate(p.tarikhSebenar);
         if (typeof updateDateDisplay === 'function') updateDateDisplay(sebEl, `kpiTarikhSebDisp-${role}`);
       }
 
@@ -5541,7 +5555,20 @@ function renderKPITambahForm(role) {
       return fallback;
     }
 
-    function normalizeKPIProgram(p) {
+    
+    function formatTarikhClean(val) {
+      if (!val || val === '-') return '-';
+      const s = String(val).trim();
+      if (!s) return '-';
+      // Handle YYYY-MM-DD or ISO string (e.g., 2027-02-02T16:00:00.000Z)
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+      return s;
+    }
+
+function normalizeKPIProgram(p) {
       if (!p || typeof p !== 'object') return null;
       const id = String(getVal(p, 'id', 'ID') || '').trim();
       const nama = String(getVal(p, 'namaProgram', 'Nama Program', 'Nama', 'Tajuk Program', 'Tajuk') || '').trim();
@@ -5554,7 +5581,7 @@ function renderKPITambahForm(role) {
         kpiPOLYCC: String(getVal(p, 'kpiPOLYCC', 'KPI POLYCC', 'KPI_POLYCC') || ''),
         iltizam: String(getVal(p, 'iltizam', 'Iltizam') || ''),
         catalyst: String(getVal(p, 'catalyst', 'Catalyst') || ''),
-        pic: String(getVal(p, 'pic', 'PIC', 'PIC Unit') || ''),
+        pic: String(getVal(p, 'pic', 'PIC', 'PIC Unit', 'Unit / PIC', 'Unit/PIC', 'Unit') || ''),
         pegawai: String(getVal(p, 'pegawai', 'Pegawai', 'Penyelaras') || ''),
         cadanganTarikh: String(getVal(p, 'cadanganTarikh', 'Cadangan Tarikh', 'Tarikh Cadangan', 'Tarikh') || ''),
         tarikhSebenar: String(getVal(p, 'tarikhSebenar', 'Tarikh Sebenar') || ''),
@@ -5656,7 +5683,8 @@ function renderKPITambahForm(role) {
               const safeId = String(p.id || '').replace(/'/g, "\'");
               const namaP = p.namaProgram || 'Tanpa Nama Program';
               const picP = p.pic || '-';
-              const tarikhP = p.tarikhSebenar || p.cadanganTarikh || '-';
+              const tarikhDirancang = formatTarikhClean(p.cadanganTarikh);
+              const tarikhSebenar = formatTarikhClean(p.tarikhSebenar);
               return `
                 <div class="bg-navy-900/90 rounded-xl p-3.5 border border-slate-700/80 space-y-2 flex flex-col justify-between">
                   <div class="space-y-2">
@@ -5667,9 +5695,10 @@ function renderKPITambahForm(role) {
                     <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div>
                     </div>
-                    <div class="text-[11px] text-slate-400">
+                    <div class="text-[11px] text-slate-400 space-y-0.5">
                       <div><i class="fa-solid fa-user text-sky-400 mr-1"></i> PIC: <span class="text-slate-200">${picP}</span></div>
-                      <div><i class="fa-solid fa-calendar text-amber-400 mr-1"></i> Tarikh: <span class="text-slate-200">${tarikhP}</span></div>
+                      <div><i class="fa-solid fa-calendar-day text-amber-400 mr-1"></i> Tarikh Dirancang: <span class="text-slate-200">${tarikhDirancang}</span></div>
+                      <div><i class="fa-solid fa-calendar-check text-emerald-400 mr-1"></i> Tarikh Sebenar: <span class="text-slate-200">${tarikhSebenar}</span></div>
                     </div>
                   </div>
                   <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-800">
@@ -7397,4 +7426,4 @@ function renderKPITambahForm(role) {
   </script>
 </body>
 </html>
-Displaying index_full-v66.html.
+Displaying index_full-v67.html.
