@@ -1,4 +1,4 @@
-index_full-v72.html
+index_full-v73.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -686,10 +686,12 @@ index_full-v72.html
                 <option value="Pelajar">Pelajar Sahaja</option>
               </select>
             </div>
-            <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
-              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej — Pilihan)</label>
-              <input id="hebFile-admin" type="file" accept="image/*,.pdf" onchange="previewFile(this, 'hebPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+            <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
+              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan Hebahan — Pilihan</label>
+              <input id="hebFile-admin" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-admin')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+              <input id="hebLink-admin" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
               <div id="hebPreview-admin" class="mt-1"></div>
+              <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
             </div>
             <div class="p-3 rounded-xl bg-navy-900/70 border border-amber-600/40 space-y-2">
               <label class="block text-xs font-semibold text-amber-300"><i class="fa-solid fa-file-arrow-up mr-1"></i> Muat Naik Borang Jabatan — Pilihan (Terus ke muka "Borang")</label>
@@ -1026,10 +1028,12 @@ index_full-v72.html
                 <option value="Pelajar">Pelajar Sahaja</option>
               </select>
             </div>
-            <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
-              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej — Pilihan)</label>
-              <input id="hebFile-kj" type="file" accept="image/*,.pdf" onchange="previewFile(this, 'hebPreview-kj')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+            <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
+              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Gambar Poster / Fail Memo (PDF/Imej/DOC) atau Pautan Hebahan — Pilihan</label>
+              <input id="hebFile-kj" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'hebPreview-kj')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+              <input id="hebLink-kj" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
               <div id="hebPreview-kj" class="mt-1"></div>
+              <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
             </div>
             <div class="p-3 rounded-xl bg-navy-900/70 border border-amber-600/40 space-y-2">
               <label class="block text-xs font-semibold text-amber-300"><i class="fa-solid fa-file-arrow-up mr-1"></i> Muat Naik Borang Program / Jabatan — Pilihan (Terus ke muka "Borang")</label>
@@ -1225,10 +1229,12 @@ index_full-v72.html
                 <option value="Pelajar">Pelajar Sahaja</option>
               </select>
             </div>
-            <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
-              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Memo (PDF) atau Poster (Imej) — Pilihan</label>
-              <input id="picMemoFile" type="file" accept="image/*,.pdf" onchange="previewFile(this, 'picMemoPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white" />
+            <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
+              <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-paperclip mr-1"></i> Muat Naik Memo (PDF/DOC) / Poster (Imej) atau Pautan Hebahan — Pilihan</label>
+              <input id="picMemoFile" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'picMemoPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white" />
+              <input id="picMemoLink" type="url" placeholder="ATAU Tampal Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
               <div id="picMemoPreview"></div>
+              <p class="text-[10px] text-slate-400">Ruangan ini khusus untuk <b>Hebahan / Memo</b> sahaja (berasingan daripada Borang).</p>
             </div>
             <div class="p-3 rounded-xl bg-navy-900/70 border border-amber-600/40 space-y-2">
               <label class="block text-xs font-semibold text-amber-300"><i class="fa-solid fa-file-arrow-up mr-1"></i> Muat Naik Borang PORTFOLIO — Pilihan (Terus ke muka "Borang")</label>
@@ -1627,8 +1633,9 @@ index_full-v72.html
           </select>
         </div>
         <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
-          <label class="block text-xs font-semibold text-sky-300">Ganti Fail Poster / Memo (Pilihan — Kosongkan jika kekalkan fail lama)</label>
-          <input id="editHebFile" type="file" accept="image/*,.pdf" onchange="previewFile(this, 'editHebPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+          <label class="block text-xs font-semibold text-sky-300">Ganti Fail Poster / Memo / Pautan (Pilihan — Kosongkan jika kekalkan)</label>
+          <input id="editHebFile" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'editHebPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+          <input id="editHebLink" type="url" placeholder="ATAU Ganti dengan Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
           <div id="editHebPreview" class="text-xs text-slate-400"></div>
         </div>
         <div class="flex gap-2 pt-2">
@@ -3023,16 +3030,18 @@ index_full-v72.html
       const olehLabel = `${unit} — ${penyelaras}`;
 
       const memoFile = uploadedPreviews['picMemoPreview'] || null;
+      const memoLinkEl = document.getElementById('picMemoLink');
+      const memoLink = memoLinkEl ? memoLinkEl.value.trim() : '';
       const borangObj = uploadedPreviews['picBorangPreview'] || null;
       const borangTajuk = document.getElementById('picBorangTajuk').value.trim();
       const borangLinkEl = document.getElementById('picBorangLink');
       const borangLink = borangLinkEl ? borangLinkEl.value.trim() : '';
 
-      const hasHebahan = Boolean(tajuk || keterangan || memoFile);
+      const hasHebahan = Boolean(tajuk || keterangan || memoFile || memoLink);
       const hasBorang = Boolean(borangObj || borangTajuk || borangLink);
 
       if (!hasHebahan && !hasBorang) {
-        showToast('Sila isi Tajuk Hebahan/Keterangan ATAU Tajuk Borang/Muat Naik Borang.', 'warn');
+        showToast('Sila isi Tajuk Hebahan/Keterangan/Pautan ATAU Tajuk Borang/Muat Naik Borang.', 'warn');
         return;
       }
 
@@ -3040,14 +3049,18 @@ index_full-v72.html
       let memoDriveUrl = '';
       if (hasHebahan) {
         id = 'HEB-' + Date.now();
-        const tajukFinal = tajuk || (memoFile ? memoFile.name : 'Info ' + unit);
-        if (memoFile) memoDriveUrl = await uploadFileToDrive(memoFile);
+        const tajukFinal = tajuk || (memoFile ? memoFile.name : (memoLink ? 'Pautan Hebahan ' + unit : 'Info ' + unit));
+        if (memoFile) {
+          memoDriveUrl = await uploadFileToDrive(memoFile);
+        } else if (memoLink) {
+          memoDriveUrl = memoLink;
+        }
         state.hebahan.unshift({
           ID: id, Tajuk: tajukFinal, Keterangan: keterangan, Sasaran: sasaran,
           Oleh: olehLabel, Unit: unit, Penyelaras: penyelaras, Tarikh: tarikh,
           'URL Fail': memoDriveUrl,
-          'Nama Fail': memoFile ? memoFile.name : '',
-          'Jenis Fail': memoFile ? memoFile.type : ''
+          'Nama Fail': memoFile ? memoFile.name : (memoLink ? 'Pautan Web / Luar' : ''),
+          'Jenis Fail': memoFile ? memoFile.type : (memoLink ? 'url' : '')
         });
         localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
       }
@@ -3387,6 +3400,8 @@ index_full-v72.html
       const selectedUnit = (unitEl && unitEl.value) ? unitEl.value : oleh;
       const tarikh = new Date().toLocaleDateString('ms-MY');
       const fileObj = uploadedPreviews['hebPreview-' + prefix] || null;
+      const hebLinkEl = document.getElementById('hebLink-' + prefix);
+      const hebLink = hebLinkEl ? hebLinkEl.value.trim() : '';
 
       const borangTajukEl = document.getElementById('borangTajuk-' + prefix);
       const borangTajuk = borangTajukEl ? borangTajukEl.value.trim() : '';
@@ -3394,11 +3409,11 @@ index_full-v72.html
       const borangLink = borangLinkEl ? borangLinkEl.value.trim() : '';
       const borangObj = uploadedPreviews['borangPreview-' + prefix] || null;
 
-      const hasHebahan = Boolean(tajuk || keterangan || fileObj);
+      const hasHebahan = Boolean(tajuk || keterangan || fileObj || hebLink);
       const hasBorang = Boolean(borangObj || borangTajuk || borangLink);
 
       if (!hasHebahan && !hasBorang) {
-        showToast('Sila isi Tajuk Hebahan/Keterangan ATAU Tajuk Borang/Muat Naik Borang.', 'warn');
+        showToast('Sila isi Tajuk Hebahan/Keterangan/Pautan ATAU Tajuk Borang/Muat Naik Borang.', 'warn');
         return;
       }
 
@@ -3406,14 +3421,18 @@ index_full-v72.html
       let hebDriveUrl = '';
       if (hasHebahan) {
         id = 'HEB-' + Date.now();
-        const tajukFinal = tajuk || (fileObj ? fileObj.name : 'Info ' + oleh);
-        if (fileObj) hebDriveUrl = await uploadFileToDrive(fileObj);
+        const tajukFinal = tajuk || (fileObj ? fileObj.name : (hebLink ? 'Pautan Hebahan ' + oleh : 'Info ' + oleh));
+        if (fileObj) {
+          hebDriveUrl = await uploadFileToDrive(fileObj);
+        } else if (hebLink) {
+          hebDriveUrl = hebLink;
+        }
         state.hebahan.unshift({
           ID: id, Tajuk: tajukFinal, Keterangan: keterangan, Sasaran: sasaran,
           Oleh: `${selectedUnit} — ${oleh}`, Unit: selectedUnit, Penyelaras: oleh, Tarikh: tarikh,
           'URL Fail': hebDriveUrl,
-          'Nama Fail': fileObj ? fileObj.name : '',
-          'Jenis Fail': fileObj ? fileObj.type : ''
+          'Nama Fail': fileObj ? fileObj.name : (hebLink ? 'Pautan Web / Luar' : ''),
+          'Jenis Fail': fileObj ? fileObj.type : (hebLink ? 'url' : '')
         });
         localStorage.setItem('jpis_hebahan', JSON.stringify(state.hebahan));
       }
@@ -3507,17 +3526,23 @@ index_full-v72.html
       const fileName = getVal(h,'Nama Fail','namaFail') || 'Lampiran';
       const isImg = fileUrl && fileUrl.startsWith('data:image');
       const isPdf = fileUrl && (fileUrl.startsWith('data:application/pdf') || fileName.toLowerCase().endsWith('.pdf'));
+      const isHttp = fileUrl && /^https?:\/\//i.test(fileUrl);
+      const isDrive = isHttp && /drive\.google\.com|docs\.google\.com/i.test(fileUrl);
       const showActions = id && canManageHebahan(h);
+      const tajukText = getVal(h,'Tajuk','tajuk');
 
       return `<div class="bg-navy-900 rounded-xl p-4 border border-slate-700/80 space-y-2">
         <div class="flex items-start justify-between gap-2">
-          <h4 class="font-bold text-white text-sm">${getVal(h,'Tajuk','tajuk')}</h4>
+          ${isHttp
+            ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="font-bold text-white hover:text-sky-300 hover:underline text-sm inline-flex items-center gap-1.5">${tajukText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i></a>`
+            : `<h4 class="font-bold text-white text-sm">${tajukText}</h4>`
+          }
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${badgeCls}">${sasaran}</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">${getVal(h,'Keterangan','keterangan')}</p>
         ${isImg ? `<img src="${fileUrl}" class="rounded-lg max-h-48 border border-slate-700 mt-2" />` : ''}
         ${isPdf ? `<a href="${fileUrl}" download="${fileName}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/60 text-xs text-rose-100"><i class="fa-solid fa-file-pdf"></i> Muat Turun Memo: ${fileName}</a>` : ''}
-        ${fileUrl && fileUrl.startsWith('http') ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-sky-900/60 hover:bg-sky-800 border border-sky-700/60 text-xs text-sky-100"><i class="fa-brands fa-google-drive"></i> Buka / Muat Turun Lampiran (Google Drive)</a>` : ''}
+        ${isHttp ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg ${isDrive ? 'bg-sky-900/60 hover:bg-sky-800 border-sky-700/60 text-sky-100' : 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500 text-white'} border text-xs font-semibold"><i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-up-right-from-square'}"></i> ${isDrive ? 'Buka / Muat Turun Lampiran (Google Drive)' : 'Buka Pautan Hebahan'}</a>` : ''}
         <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span>Oleh: ${getVal(h,'Oleh','oleh')}</span>
@@ -3566,6 +3591,8 @@ index_full-v72.html
       const keterangan = document.getElementById('editHebKeterangan').value.trim();
       const sasaran = document.getElementById('editHebSasaran').value;
       const newFileObj = uploadedPreviews['editHebPreview'] || null;
+      const newLinkEl = document.getElementById('editHebLink');
+      const newLink = newLinkEl ? newLinkEl.value.trim() : '';
 
       let fileUrl = getVal(h, 'URL Fail', 'urlFail') || '';
       let fileName = getVal(h, 'Nama Fail', 'namaFail') || '';
@@ -3575,6 +3602,10 @@ index_full-v72.html
         fileUrl = await uploadFileToDrive(newFileObj);
         fileName = newFileObj.name;
         fileType = newFileObj.type;
+      } else if (newLink) {
+        fileUrl = newLink;
+        fileName = 'Pautan Web / Luar';
+        fileType = 'url';
       }
 
       state.hebahan[idx] = {
@@ -7496,4 +7527,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v72.html.
+Displaying index_full-v73.html.
