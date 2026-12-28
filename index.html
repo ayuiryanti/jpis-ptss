@@ -1,4 +1,4 @@
-index_full-v65.html
+index_full-v66.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -648,7 +648,7 @@ index_full-v65.html
           <button onclick="switchRoleTab('admin', 'home')" id="admin-tabbtn-home" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-maroon-800 text-white"><i class="fa-solid fa-house mr-1"></i> Muka Depan</button>
           <button onclick="switchRoleTab('admin', 'kehadiran')" id="admin-tabbtn-kehadiran" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-table-cells mr-1 text-amber-400"></i> Kehadiran</button>
           <button onclick="switchRoleTab('admin', 'bilik')" id="admin-tabbtn-bilik" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-door-open mr-1 text-cyan-400"></i> Tempahan Bilik</button>
-          <button onclick="switchRoleTab('admin', 'kpi')" id="admin-tabbtn-kpi" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Program KPI</button>
+          <button onclick="switchRoleTab('admin', 'kpi')" id="admin-tabbtn-kpi" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Pemantauan</button>
           <button onclick="switchRoleTab('admin', 'kalendar')" id="admin-tabbtn-kalendar" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-teal-400"></i> Kalendar</button>
           <button onclick="switchRoleTab('admin', 'rekod')" id="admin-tabbtn-rekod" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i> Rekod Kehadiran</button>
           <button onclick="switchRoleTab('admin', 'hebahan')" id="admin-tabbtn-hebahan" class="role-tab-btn-admin px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-rose-400"></i> Hebahan</button>
@@ -4888,8 +4888,8 @@ index_full-v65.html
           ${buildKPI411SummaryCardHTML()}
           ${buildSDGMonitoringCardHTML()}
 
-          <!-- Senarai Pemantauan Program KPI & Progress Bar -->
-          <div class="glass-card rounded-xl p-5 space-y-4">
+          <!-- Senarai Pemantauan Program KPI & Progress Bar (Disembunyikan untuk KJ kerana sudah ada di Muka Depan KJ) -->
+          ${isKJ ? '' : `<div class="glass-card rounded-xl p-5 space-y-4">
             <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list-check text-amber-400 mr-1"></i> Pemantauan Pelan Tindakan & Progress Bar (${state.kpiPrograms.length})</h3>
             <div class="space-y-4">
               ${state.kpiPrograms.length ? (() => {
@@ -5014,7 +5014,8 @@ index_full-v65.html
 
 
           
-          </div>
+            `}
+        </div>
       `;
     }
 
@@ -5645,11 +5646,11 @@ function renderKPITambahForm(role) {
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="px-2.5 py-1 rounded-full bg-emerald-900/60 border border-emerald-600/40 text-emerald-200 font-semibold">${completeCount} Selesai</span>
               <span class="px-2.5 py-1 rounded-full bg-amber-900/60 border border-amber-600/40 text-amber-200 font-semibold">${inProgCount} Dalam Tindakan</span>
-              <button onclick="switchRoleTab('admin', 'kpi')" class="px-3 py-1 rounded-lg bg-pink-700 hover:bg-pink-600 text-white font-semibold">Lihat Semua</button>
+              <button onclick="switchRoleTab('admin', 'kpi')" class="px-3 py-1 rounded-lg bg-pink-700 hover:bg-pink-600 text-white font-semibold">Pemantauan</button>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${items.slice(0, 6).map(p => {
+            ${items.map(p => {
               const pct = calcKPIProgress(p);
               const barCls = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-amber-500';
               const safeId = String(p.id || '').replace(/'/g, "\'");
@@ -7396,4 +7397,4 @@ function renderKPITambahForm(role) {
   </script>
 </body>
 </html>
-Displaying index_full-v65.html.
+Displaying index_full-v66.html.
