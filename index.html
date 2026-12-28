@@ -1,4 +1,4 @@
-index_full-v76.html
+index_full-v78.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -756,7 +756,7 @@ index_full-v76.html
         <div id="admin-tabpane-hebahan" class="role-tabpane-admin hidden space-y-4">
           <div class="glass-card rounded-xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn text-rose-400"></i> Semua Hebahan & Memo Jabatan</h3><button type="button" onclick="refreshAllModulesFromSheet(this)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-rotate"></i> Kemaskini Data</button></div>
-            <div id="hebahanList-admin" class="space-y-4"></div>          
+            <div id="hebahanList-admin" class="space-y-4"></div>
           </div>
         </div>
 
@@ -3014,7 +3014,7 @@ index_full-v76.html
         const sel = document.getElementById(idPref + prefix);
         if (!sel) return;
         const defaultOpt = prefix === 'admin'
-          ? '<option value="PENGURUSAN JABATAN (ADMIN SISTEM)">PENGURUSAN JABATAN (ADMIN SISTEM)</option>'
+          ? '<option value="PENGURUSAN JABATAN">PENGURUSAN JABATAN</option>'
           : '<option value="PENGURUSAN PROGRAM (KETUA PROGRAM)">PENGURUSAN PROGRAM (KETUA PROGRAM)</option>';
         sel.innerHTML = defaultOpt + units.map(u => `<option value="${u}">${u}</option>`).join('');
         });
@@ -3445,7 +3445,7 @@ index_full-v76.html
       }
 
       const borangId = 'BRG-' + Date.now();
-      const unitLabel = selectedUnit || (prefix === 'admin' ? 'Pengurusan Jabatan (Admin Sistem)' : 'Pengurusan Program (Ketua Program)');
+      const unitLabel = selectedUnit || (prefix === 'admin' ? 'Pengurusan Jabatan' : 'Pengurusan Program (Ketua Program)');
       const penyelarasLabel = prefix === 'admin'
         ? (state.currentAdmin ? state.currentAdmin.nama : oleh)
         : (state.currentKJ ? state.currentKJ.nama : oleh);
@@ -3535,7 +3535,7 @@ index_full-v76.html
       let borangDriveUrl = '';
       if (hasBorang) {
         const borangId = 'BRG-' + Date.now();
-        const unitLabel = selectedUnit || (prefix === 'admin' ? 'Pengurusan Jabatan (Admin Sistem)' : 'Pengurusan Program (Ketua Program)');
+        const unitLabel = selectedUnit || (prefix === 'admin' ? 'Pengurusan Jabatan' : 'Pengurusan Program (Ketua Program)');
         const penyelarasLabel = prefix === 'admin'
           ? (state.currentAdmin ? state.currentAdmin.nama : oleh)
           : (state.currentKJ ? state.currentKJ.nama : oleh);
@@ -3779,7 +3779,7 @@ index_full-v76.html
         return `
         <div class="rounded-xl border ${t.box} p-3.5 space-y-2.5 shadow-sm">
           <div class="flex items-center justify-between gap-2 pb-2 border-b ${t.border}">
-            <div class="text-xs font-extrabold ${t.title} flex items-center gap-2">
+            <div class="text-sm sm:text-base font-extrabold ${t.title} flex items-center gap-2 tracking-wide">
               <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner.replace(/\s*[—–-]\s*Admin Sistem$/i, '').trim()}
             </div>
             <span class="px-2.5 py-0.5 rounded-full ${t.badge} text-[10px] font-bold">${items.length} info</span>
@@ -7639,4 +7639,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v76.html.
+Displaying index_full-v78.html.
