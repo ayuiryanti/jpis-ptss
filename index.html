@@ -1,4 +1,4 @@
-index_full-v67.html
+index_full-v68.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2065,11 +2065,36 @@ index_full-v67.html
         }
         if (Array.isArray(kpiPrograms)) {
           const deletedIds = getDeletedKPIIds();
-          const normalized = kpiPrograms
+          const lastEditTs = parseInt(localStorage.getItem('jpis_kpi_last_edit_ts') || '0', 10);
+          const remoteNormalized = kpiPrograms
             .map(normalizeKPIProgram)
             .filter(p => p && !deletedIds.includes(String(p.id).trim()));
-          state.kpiPrograms = normalized;
-          localStorage.setItem('jpis_kpi_programs', JSON.stringify(normalized));
+          // Jika ada kemaskini tempatan dalam tempoh 10 minit terakhir, gabungkan tanpa memadam data tempatan yang lebih lengkap
+          if (Date.now() - lastEditTs < 10 * 60 * 1000 && Array.isArray(state.kpiPrograms) && state.kpiPrograms.length) {
+            const localMap = new Map(state.kpiPrograms.map(x => [String(x.id).trim(), normalizeKPIProgram(x)]));
+            remoteNormalized.forEach(rp => {
+              const rid = String(rp.id).trim();
+              if (!localMap.has(rid)) {
+                localMap.set(rid, rp);
+              } else {
+                const lp = localMap.get(rid);
+                // Kekalkan nilai tempatan jika remote kosong
+                const merged = { ...rp };
+                Object.keys(lp).forEach(k => {
+                  const lv = lp[k];
+                  const rv = rp[k];
+                  const rEmpty = rv === '' || rv === null || rv === undefined || (Array.isArray(rv) && rv.length === 0);
+                  const lHas = lv !== '' && lv !== null && lv !== undefined && !(Array.isArray(lv) && lv.length === 0);
+                  if (rEmpty && lHas) merged[k] = lv;
+                });
+                localMap.set(rid, merged);
+              }
+            });
+            state.kpiPrograms = Array.from(localMap.values());
+          } else {
+            state.kpiPrograms = remoteNormalized;
+          }
+          localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
         }
         if (Array.isArray(borang)) {
           state.borang = borang.map(b => ({
@@ -5525,20 +5550,27 @@ function renderKPITambahForm(role) {
       localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
       if (navigator.onLine) {
         try {
-          await postSheetAction({
+          const rowPayload = [
+            item.id, item.namaProgram, item.teras, item.kpiPTSS, item.kpiPOLYCC,
+            item.iltizam, item.catalyst, item.pic, item.pegawai, item.cadanganTarikh,
+            item.tarikhSebenar, JSON.stringify(item.sdg || []), item.os29000, item.os42000,
+            item.jumlah, item.kertasKerjaUrl, item.laporanUrl, JSON.stringify(item.gambarUrls || []),
+            JSON.stringify(item.kpi411Programs || []), item.tempohJam, item.tempohMinit
+          ];
+          const resp = await postSheetAction({
             action: existingIdx !== -1 ? 'update_row' : 'add',
             sheet: 'KPI_Programs',
             id: item.id,
-            rowData: [
-              item.id, item.namaProgram, item.teras, item.kpiPTSS, item.kpiPOLYCC,
-              item.iltizam, item.catalyst, item.pic, item.pegawai, item.cadanganTarikh,
-              item.tarikhSebenar, JSON.stringify(item.sdg || []), item.os29000, item.os42000,
-              item.jumlah, item.kertasKerjaUrl, item.laporanUrl, JSON.stringify(item.gambarUrls || []),
-              JSON.stringify(item.kpi411Programs || []), item.tempohJam, item.tempohMinit
-            ]
+            rowData: rowPayload
           });
+          // Tandakan masa kemaskini tempatan supaya syncAllData() tidak menimpa data baharu dengan data lama
+          localStorage.setItem('jpis_kpi_last_edit_ts', String(Date.now()));
+          if (!resp || resp.status !== 'success') {
+            showToast('Amaran: Google Sheet mungkin belum menyimpan kemaskini ini. Data dikekalkan secara tempatan.', 'warn');
+          }
         } catch (err) {
           console.warn('Gagal segerak KPI_Programs ke Google Sheet:', err);
+          showToast('Tiada sambungan ke Google Sheet. Data disimpan secara tempatan.', 'warn');
         }
       }
       updatePICProgramTabs();
@@ -7426,4 +7458,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v67.html.
+Displaying index_full-v68.html.
