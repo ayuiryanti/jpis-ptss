@@ -1,4 +1,4 @@
-index_full-v91.html
+index_full-v92.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1978,12 +1978,12 @@ index_full-v91.html
         }
       }
       if (viewId === 'pensyarah') {
+        const savedLecTab = localStorage.getItem('jpis_last_tab_lec');
         updateLecturerAuthUI();
         if (state.currentLecturer) {
           updateProgramTabLabels('lec');
           const hasPortfolio = hasValidPortfolio(state.currentLecturer);
-          const savedTab = localStorage.getItem('jpis_last_tab_lec');
-          const targetTab = (savedTab && !(savedTab === 'home' && !hasPortfolio)) ? savedTab : (hasPortfolio ? 'home' : 'hebahan');
+          const targetTab = (savedLecTab && !(savedLecTab === 'home' && !hasPortfolio)) ? savedLecTab : (hasPortfolio ? 'home' : 'hebahan');
           switchRoleTab('lec', targetTab);
           renderPenyelarasDropdowns();
           renderAllHebahan();
@@ -3057,8 +3057,9 @@ index_full-v91.html
       if (lecKpiTabBtn) lecKpiTabBtn.classList.toggle('hidden', !isKP);
       if (typeof updatePICProgramTabs === 'function') updatePICProgramTabs();
       if (!hasPortfolio) {
+        const savedLec = localStorage.getItem('jpis_last_tab_lec');
         const homePane = document.getElementById('lec-tabpane-home');
-        if (homePane && !homePane.classList.contains('hidden')) {
+        if ((!savedLec || savedLec === 'home') && homePane && !homePane.classList.contains('hidden')) {
           switchRoleTab('lec', 'hebahan');
         }
       }
@@ -7995,4 +7996,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v91.html.
+Displaying index_full-v92.html.
