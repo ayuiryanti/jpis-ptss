@@ -1,4 +1,4 @@
-index_full-v85.html
+index_full-v86.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -797,6 +797,7 @@ index_full-v85.html
             <button onclick="switchAdminTab('kpimaster')" id="admtab-kpimaster" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-sliders mr-1 text-purple-400"></i> Pengurusan KPI Program</button>
             <button onclick="switchAdminTab('kpitambah')" id="admtab-kpitambah" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-plus-circle mr-1 text-pink-400"></i> Tambah / Rekod Program KPI</button>
             <button onclick="switchAdminTab('peruntukan')" id="admtab-peruntukan" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-wallet mr-1 text-emerald-400"></i> Peruntukan Jabatan</button>
+            <button onclick="switchAdminTab('unit')" id="admtab-unit" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-sitemap mr-1 text-teal-400"></i> Pengurusan Unit</button>
           </div>
           <!-- Admin Tab: Staf -->
       <div id="admpane-staf" class="adm-pane grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -950,6 +951,44 @@ index_full-v85.html
       <!-- Admin Tab: Tetapan Peruntukan Jabatan (OS29000, OS29000 EKK, OS42000) -->
       <div id="admpane-peruntukan" class="adm-pane hidden space-y-4">
         <div id="peruntukanAdminMount"></div>
+      </div>
+
+      <!-- Admin Tab: Pengurusan Unit -->
+      <div id="admpane-unit" class="adm-pane hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-plus-circle text-teal-400"></i> Tambah Unit Baharu</h3>
+          <form onsubmit="handleAddUnit(event)" class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Nama Unit Baharu *</label>
+              <input id="newUnitNama" required placeholder="cth: UNIT INOVASI / UNIT PENYELIDIKAN" oninput="this.value = this.value.toUpperCase()" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">PIC (Penyelaras Unit) *</label>
+              <select id="newUnitPICSelect" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold shadow"><i class="fa-solid fa-save mr-1"></i> Simpan Unit Baharu</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 glass-card rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-sitemap text-teal-400"></i> Senarai Unit Sedia Ada &amp; Baharu</h3>
+          </div>
+          <div class="overflow-x-auto custom-scroll max-h-96">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-navy-900 text-slate-200 uppercase sticky top-0">
+                <tr>
+                  <th class="p-2.5">#</th>
+                  <th class="p-2.5">Nama Unit</th>
+                  <th class="p-2.5">PIC / Penyelaras</th>
+                  <th class="p-2.5">Sumber</th>
+                  <th class="p-2.5 text-center">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="unitManagementTableBody" class="divide-y divide-slate-700/60"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
         </div>
 
@@ -1656,8 +1695,8 @@ index_full-v85.html
           <input id="editHebTajuk" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Keterangan *</label>
-          <textarea id="editHebKeterangan" rows="4" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+          <label class="block text-xs text-slate-300 mb-1">Keterangan <span class="text-slate-400 font-normal">(Pilihan / Tidak Wajib)</span></label>
+          <textarea id="editHebKeterangan" rows="4" placeholder="Keterangan hebahan (tidak wajib diisi)..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Paparan Kepada Siapa?</label>
@@ -1668,10 +1707,11 @@ index_full-v85.html
           </select>
         </div>
         <div class="p-3 rounded-xl bg-navy-900/70 border border-slate-700/70 space-y-2">
-          <label class="block text-xs font-semibold text-sky-300">Ganti Fail Poster / Memo / Pautan (Pilihan — Kosongkan jika kekalkan)</label>
-          <input id="editHebFile" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'editHebPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+          <div id="editHebExistingAttachment" class="hidden text-xs bg-sky-50 border border-sky-200 rounded-lg p-2.5 text-sky-900 space-y-1"></div>
+          <label class="block text-xs font-semibold text-sky-700">Ganti Fail Poster / Memo / Pautan (Pilihan — Kosongkan jika mahu kekalkan lampiran asal)</label>
+          <input id="editHebFile" type="file" accept="image/*,.pdf,.doc,.docx" onchange="previewFile(this, 'editHebPreview')" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
           <input id="editHebLink" type="url" placeholder="ATAU Ganti dengan Pautan / Link Hebahan (cth: https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
-          <div id="editHebPreview" class="text-xs text-slate-400"></div>
+          <div id="editHebPreview" class="text-xs text-slate-500"></div>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeEditHebahanModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Batal</button>
@@ -1862,6 +1902,7 @@ index_full-v85.html
       pelajar: JSON.parse(localStorage.getItem('jpis_pelajar') || '[]'),
       hebahan: JSON.parse(localStorage.getItem('jpis_hebahan') || '[]'),
       borang: JSON.parse(localStorage.getItem('jpis_borang') || '[]'),
+      units: JSON.parse(localStorage.getItem('jpis_units') || '[]'),
       kpiPrograms: JSON.parse(localStorage.getItem('jpis_kpi_programs') || '[]'),
       peruntukanJabatan: JSON.parse(localStorage.getItem('jpis_peruntukan_jabatan') || '{"os29000":0,"os29000EKK":0,"os42000":0}'),
       kpiMaster: JSON.parse(localStorage.getItem('jpis_kpi_master') || JSON.stringify({
@@ -1970,6 +2011,7 @@ index_full-v85.html
       if (tabId === 'kpimaster') renderKPIMasterAdmin();
       if (tabId === 'kpitambah') renderKPITambahForm('admin');
       if (tabId === 'peruntukan') renderPeruntukanAdmin();
+      if (tabId === 'unit') renderUnitManagementAdmin();
     }
 
     function setApiStatus(ok, text) {
@@ -3019,6 +3061,9 @@ index_full-v85.html
           raw.split(',').map(u => u.trim().toUpperCase()).filter(Boolean).forEach(u => unitSet.add(u));
         }
       });
+      (state.units || []).forEach(u => {
+        if (u && u.nama) unitSet.add(String(u.nama).trim().toUpperCase());
+      });
       unitSet.add('LAIN-LAIN');
       const units = Array.from(unitSet).sort();
 
@@ -3796,6 +3841,36 @@ index_full-v85.html
       document.getElementById('editHebFile').value = '';
       document.getElementById('editHebPreview').innerHTML = '';
       delete uploadedPreviews['editHebPreview'];
+
+      const existingUrl = getVal(h, 'URL Fail', 'urlFail') || '';
+      const existingName = getVal(h, 'Nama Fail', 'namaFail') || 'Lampiran Sedia Ada';
+      const existingBox = document.getElementById('editHebExistingAttachment');
+      const linkInput = document.getElementById('editHebLink');
+      if (linkInput) {
+        linkInput.value = (existingUrl && /^https?:\/\//i.test(existingUrl) && !existingUrl.trim().startsWith('[')) ? existingUrl : '';
+      }
+      if (existingBox) {
+        if (existingUrl && existingUrl !== '(Lampiran Tempatan)') {
+          let attHtml = '<div class="font-bold text-sky-800"><i class="fa-solid fa-paperclip mr-1"></i> Lampiran Asal (Akan Dikekalkan):</div>';
+          if (existingUrl.trim().startsWith('[')) {
+            try {
+              const arr = JSON.parse(existingUrl);
+              attHtml += arr.map(a => `<div>• <a href="${a.url}" target="_blank" class="underline font-semibold text-sky-700">${a.name || 'Lampiran'}</a></div>`).join('');
+            } catch (_) {
+              attHtml += `<div>• ${existingName}</div>`;
+            }
+          } else if (/^https?:\/\//i.test(existingUrl) || existingUrl.startsWith('data:')) {
+            attHtml += `<div>• <a href="${existingUrl}" target="_blank" class="underline font-semibold text-sky-700">${existingName}</a></div>`;
+          } else {
+            attHtml += `<div>• ${existingName}</div>`;
+          }
+          existingBox.innerHTML = attHtml;
+          existingBox.classList.remove('hidden');
+        } else {
+          existingBox.innerHTML = '';
+          existingBox.classList.add('hidden');
+        }
+      }
 
       document.getElementById('editHebahanModal').classList.remove('hidden');
     }
@@ -4699,7 +4774,76 @@ index_full-v85.html
         const raw = String(getVal(s, 'PIC Unit', 'picUnit')).trim();
         if (raw) raw.split(',').map(u => u.trim().toUpperCase()).filter(Boolean).forEach(u => unitSet.add(u));
       });
+      (state.units || []).forEach(u => {
+        if (u && u.nama) unitSet.add(String(u.nama).trim().toUpperCase());
+      });
       return Array.from(unitSet).sort();
+    }
+
+    // ==================== PENGURUSAN UNIT (TAMBAH / PAPAR / PADAM) ====================
+    function renderUnitManagementAdmin() {
+      const picSel = document.getElementById('newUnitPICSelect');
+      if (picSel) {
+        const names = state.staf.map(s => String(getVal(s, 'Nama', 'nama') || '').trim()).filter(Boolean).sort();
+        picSel.innerHTML = names.length
+          ? '<option value="">-- Pilih PIC dari Senarai Staf --</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('')
+          : '<option value="">-- Tiada senarai staf --</option>';
+      }
+
+      const tbody = document.getElementById('unitManagementTableBody');
+      if (!tbody) return;
+
+      const rows = [];
+      // 1. Unit sedia ada dari tab Staf
+      state.staf.forEach(s => {
+        const raw = String(getVal(s, 'PIC Unit', 'picUnit') || '').trim();
+        const pic = String(getVal(s, 'Nama', 'nama') || '').trim();
+        if (raw) {
+          raw.split(',').map(u => u.trim().toUpperCase()).filter(Boolean).forEach(u => {
+            rows.push({ nama: u, pic: pic || '-', source: 'Staf', id: null });
+          });
+        }
+      });
+      // 2. Unit baharu dari state.units
+      (state.units || []).forEach(u => {
+        rows.push({ nama: String(u.nama || '').trim().toUpperCase(), pic: u.pic || '-', source: 'Baharu', id: u.id });
+      });
+
+      rows.sort((a, b) => a.nama.localeCompare(b.nama, 'ms', { sensitivity: 'base' }));
+
+      tbody.innerHTML = rows.length ? rows.map((r, i) => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="p-2.5 text-slate-500">${i + 1}</td>
+          <td class="p-2.5 font-semibold text-white">${r.nama}</td>
+          <td class="p-2.5">${r.pic}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.source === 'Baharu' ? 'bg-teal-700 text-white' : 'bg-slate-700 text-white'}">${r.source}</span></td>
+          <td class="p-2.5 text-center">${r.id ? `<button onclick="deleteManagedUnit('${r.id}')" class="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[10px] font-semibold"><i class="fa-solid fa-trash mr-1"></i> Padam</button>` : '<span class="text-slate-400 text-[10px]">Sedia ada</span>'}</td>
+        </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-500">Tiada rekod unit.</td></tr>`;
+    }
+
+    function handleAddUnit(e) {
+      e.preventDefault();
+      const nama = document.getElementById('newUnitNama').value.trim().toUpperCase();
+      const pic = document.getElementById('newUnitPICSelect').value.trim();
+      if (!nama || !pic) return showToast('Sila isi Nama Unit dan pilih PIC.', 'warn');
+
+      if (!Array.isArray(state.units)) state.units = [];
+      state.units.push({ id: 'UNIT-' + Date.now(), nama, pic });
+      localStorage.setItem('jpis_units', JSON.stringify(state.units));
+
+      e.target.reset();
+      renderUnitManagementAdmin();
+      renderAllUnitDropdowns();
+      showToast(`Unit "${nama}" berjaya ditambah!`);
+    }
+
+    function deleteManagedUnit(id) {
+      if (!confirm('Padam unit ini?')) return;
+      state.units = (state.units || []).filter(u => String(u.id) !== String(id));
+      localStorage.setItem('jpis_units', JSON.stringify(state.units));
+      renderUnitManagementAdmin();
+      renderAllUnitDropdowns();
+      showToast('Unit telah dipadam.');
     }
 
     function getUniqueStaffNames() {
@@ -7797,4 +7941,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v85.html.
+Displaying index_full-v86.html.
