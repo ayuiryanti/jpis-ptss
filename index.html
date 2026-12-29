@@ -1,4 +1,4 @@
-index_full-v87.html
+index_full-v88.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1653,6 +1653,10 @@ index_full-v87.html
         <div>
           <label class="block text-xs text-slate-300 mb-1">Unit / Portfolio</label>
           <select id="editBorangUnit" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-purple-300 font-semibold mb-1"><i class="fa-solid fa-diagram-project mr-1"></i> Unit / PORTFOLIO</label>
+          <select id="editHebUnit" class="w-full rounded-lg bg-navy-900 border border-purple-700/60 px-3 py-2 text-white font-medium"></select>
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Paparan Kepada Siapa?</label>
@@ -3847,6 +3851,21 @@ index_full-v87.html
       document.getElementById('editHebTajuk').value = getVal(h, 'Tajuk', 'tajuk') || '';
       document.getElementById('editHebKeterangan').value = getVal(h, 'Keterangan', 'keterangan') || '';
       document.getElementById('editHebSasaran').value = getVal(h, 'Sasaran', 'sasaran') || 'Semua';
+
+      const editUnitSel = document.getElementById('editHebUnit');
+      if (editUnitSel) {
+        const allUnits = getUniquePICUnits();
+        const currOleh = String(getVal(h, 'Oleh', 'oleh') || '').trim();
+        let currUnit = String(getVal(h, 'Unit', 'unit') || '').trim().toUpperCase();
+        if (!currUnit && currOleh.includes('—')) {
+          currUnit = currOleh.split('—')[0].trim().toUpperCase();
+        }
+        if (!currUnit) currUnit = 'PENGURUSAN JABATAN';
+        const unitSet = new Set(['PENGURUSAN JABATAN', 'PENGURUSAN PROGRAM (KETUA PROGRAM)', ...allUnits, currUnit]);
+        const sortedUnits = Array.from(unitSet).filter(Boolean).sort();
+        editUnitSel.innerHTML = sortedUnits.map(u => `<option value="${u}">${u}</option>`).join('');
+        editUnitSel.value = currUnit;
+      }
       document.getElementById('editHebFile').value = '';
       document.getElementById('editHebPreview').innerHTML = '';
       delete uploadedPreviews['editHebPreview'];
@@ -3898,6 +3917,11 @@ index_full-v87.html
       const tajuk = document.getElementById('editHebTajuk').value.trim();
       const keterangan = document.getElementById('editHebKeterangan').value.trim();
       const sasaran = document.getElementById('editHebSasaran').value;
+      const unitEl = document.getElementById('editHebUnit');
+      const newUnit = unitEl ? unitEl.value.trim().toUpperCase() : (getVal(h, 'Unit', 'unit') || 'PENGURUSAN JABATAN');
+      const origOleh = String(getVal(h, 'Oleh', 'oleh') || '').trim();
+      const origPenyelaras = String(getVal(h, 'Penyelaras', 'penyelaras') || (origOleh.includes('—') ? origOleh.split('—').slice(1).join('—').trim() : '')).trim();
+      const newOleh = origPenyelaras ? `${newUnit} — ${origPenyelaras}` : (origOleh.includes('—') ? `${newUnit} — ${origOleh.split('—').slice(1).join('—').trim()}` : newUnit);
       const newFileObj = uploadedPreviews['editHebPreview'] || null;
       const newLinkEl = document.getElementById('editHebLink');
       const newLink = newLinkEl ? newLinkEl.value.trim() : '';
@@ -3921,6 +3945,8 @@ index_full-v87.html
         Tajuk: tajuk,
         Keterangan: keterangan,
         Sasaran: sasaran,
+        Unit: newUnit,
+        Oleh: newOleh,
         'URL Fail': fileUrl,
         'Nama Fail': fileName,
         'Jenis Fail': fileType
@@ -3941,7 +3967,7 @@ index_full-v87.html
             tajuk,
             keterangan,
             sasaran,
-            getVal(h, 'Oleh', 'oleh'),
+            newOleh,
             getVal(h, 'Tarikh', 'tarikh'),
             fileUrl.startsWith('data:') ? '(Lampiran Tempatan)' : fileUrl
           ]
@@ -7967,4 +7993,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v87.html.
+Displaying index_full-v88.html.
