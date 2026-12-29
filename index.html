@@ -1,4 +1,4 @@
-index_full-v90.html
+index_full-v91.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -4425,7 +4425,7 @@ index_full-v90.html
                     <div class="font-bold text-white text-sm">${b.Tajuk}</div>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${badgeCls}">${b.Sasaran}</span>
                   </div>
-                  ${isAdmin ? `
+                  ${viewRole === 'Semua' ? `
                   <div class="text-[11px] text-slate-400">Seliaan: ${b.Penyelaras || '-'}</div>
                   <div class="text-[10px] text-slate-500">Tarikh Kemaskini: ${b.Tarikh || '-'}</div>` : ''}
                 </div>
@@ -7995,4 +7995,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v90.html.
+Displaying index_full-v91.html.
