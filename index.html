@@ -1,4 +1,4 @@
-index_full-v82.html
+index_full-v83.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -8,9 +8,6 @@ index_full-v82.html
   <title>JPiS — JP Information System | PTSS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
@@ -207,7 +204,7 @@ index_full-v82.html
             </div>
           </div>
 
-          <div id="sijilA4Sheet" style="position:relative;width:100%;max-width:794px;aspect-ratio:210/297;background-color:#ffffff;background-image:url('${bgTemplate}');background-size:100% 100%;background-position:center;background-repeat:no-repeat;box-shadow:0 20px 50px rgba(0,0,0,0.45);border-radius:6px;overflow:hidden;font-family:'Poppins',Arial,sans-serif;">
+          <div id="sijilA4Sheet" style="position:relative;width:100%;max-width:794px;aspect-ratio:210/297;background-color:#ffffff;background-image:url('${bgTemplate}');background-size:100% 100%;background-position:center;background-repeat:no-repeat;box-shadow:0 20px 50px rgba(0,0,0,0.45);border-radius:6px;overflow:hidden;font-family: Arial, Helvetica, sans-serif;">
             <!-- 1. Nama Pelajar / Pensyarah -->
             <div style="position:absolute;top:32.5%;left:50%;transform:translateX(-50%);width:82%;text-align:center;color:#0f172a;font-size:clamp(15px,2.7vw,22px);font-weight:800;text-transform:uppercase;letter-spacing:0.5px;line-height:1.2;">
               ${nama}
@@ -264,7 +261,7 @@ index_full-v82.html
     body {
       background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
       color: #1e293b;
-      font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     /* Kad Elegan (Crisp White + Soft Border & Shadow) */
@@ -472,6 +469,10 @@ index_full-v82.html
     #lec-tabpane-rekod,
     #pelajar-tabpane-rekod {
       display: none !important;
+    }
+  
+    html, body, button, input, select, textarea {
+      font-family: Arial, Helvetica, sans-serif !important;
     }
   </style>
 </head>
@@ -3908,7 +3909,7 @@ index_full-v82.html
         <div class="rounded-xl border ${t.box} p-3.5 space-y-2.5 shadow-sm">
           <div class="flex items-center justify-between gap-2 pb-2 border-b ${t.border}">
             <div class="text-sm sm:text-base font-extrabold ${t.title} flex items-center gap-2 tracking-wide">
-              <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner.replace(/\s*[—–-]\s*Admin Sistem$/i, '').trim()}
+              <i class="fa-solid fa-folder-open ${t.icon}"></i> ${owner.replace(/\s*\(\s*Admin Sistem\s*\)/ig, '').replace(/\s*[—–-]\s*Admin Sistem$/i, '').trim()}
             </div>
             <span class="px-2.5 py-0.5 rounded-full ${t.badge} text-[10px] font-bold">${items.length} info</span>
           </div>
@@ -7794,4 +7795,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v82.html.
+Displaying index_full-v83.html.
