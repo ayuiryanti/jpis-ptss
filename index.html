@@ -1,4 +1,4 @@
-index_full-v89.html
+index_full-v90.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2232,13 +2232,13 @@ index_full-v89.html
         if (Array.isArray(lecAccArr) && lecAccArr.length > 0 && lecAccArr[0].JSON) {
           try {
             state.lecturerAccounts = JSON.parse(lecAccArr[0].JSON);
-            localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts));
+            localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Lecturer_Accounts', key: 'jpis_lecturer_accounts', json: JSON.stringify(state.lecturerAccounts) }).catch(() => {});
           } catch (_) {}
         }
         if (Array.isArray(roleAccArr) && roleAccArr.length > 0 && roleAccArr[0].JSON) {
           try {
             state.roleAccounts = JSON.parse(roleAccArr[0].JSON);
-            localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
+            localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Role_Accounts', key: 'jpis_role_accounts', json: JSON.stringify(state.roleAccounts) }).catch(() => {});
           } catch (_) {}
         }
         if (Array.isArray(unitsArr)) {
@@ -2707,7 +2707,7 @@ index_full-v89.html
       const tempPass = prefix + Math.random().toString(36).slice(-6).toUpperCase();
       if (!state.roleAccounts[role]) state.roleAccounts[role] = {};
       state.roleAccounts[role][email] = { password: tempPass, mustChange: true, nama: found ? getVal(found,'Nama','nama') : email };
-      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
+      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Role_Accounts', key: 'jpis_role_accounts', json: JSON.stringify(state.roleAccounts) }).catch(() => {});
 
       document.getElementById(role + 'LoginEmail').value = email;
       box.className = 'rounded-xl p-3 text-xs bg-emerald-900/60 border border-emerald-500 text-emerald-100';
@@ -2773,7 +2773,7 @@ index_full-v89.html
       const newTemp = prefix + Math.random().toString(36).slice(-6).toUpperCase();
       if (!state.roleAccounts[role]) state.roleAccounts[role] = {};
       state.roleAccounts[role][email] = { password: newTemp, mustChange: true, nama: found ? getVal(found,'Nama','nama') : email };
-      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
+      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Role_Accounts', key: 'jpis_role_accounts', json: JSON.stringify(state.roleAccounts) }).catch(() => {});
       errBox.className = 'rounded-xl p-3 text-xs bg-amber-900/60 border border-amber-500 text-amber-100';
       errBox.innerHTML = `Kata laluan sementara baharu telah dijana untuk <b>${email}</b>: <code class="px-2 py-0.5 bg-navy-950 rounded text-white font-bold">${newTemp}</code>`;
       errBox.classList.remove('hidden');
@@ -2787,7 +2787,7 @@ index_full-v89.html
 
       state.roleAccounts[role][email].password = newPw;
       state.roleAccounts[role][email].mustChange = false;
-      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
+      localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Role_Accounts', key: 'jpis_role_accounts', json: JSON.stringify(state.roleAccounts) }).catch(() => {});
 
       const acc = state.roleAccounts[role][email];
       state.pendingRoleEmail[role] = null;
@@ -2845,7 +2845,7 @@ index_full-v89.html
 
       const tempPass = 'STF' + Math.random().toString(36).slice(-6).toUpperCase();
       state.lecturerAccounts[email] = { password: tempPass, mustChange: true, nama: getVal(found,'Nama','nama') };
-      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts));
+      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Lecturer_Accounts', key: 'jpis_lecturer_accounts', json: JSON.stringify(state.lecturerAccounts) }).catch(() => {});
 
       document.getElementById('lecLoginEmail').value = email;
       box.className = 'rounded-xl p-3 text-xs bg-emerald-900/60 border border-emerald-500 text-emerald-100';
@@ -2924,7 +2924,7 @@ index_full-v89.html
       }
       const newTemp = 'STF' + Math.random().toString(36).slice(-6).toUpperCase();
       state.lecturerAccounts[email] = { password: newTemp, mustChange: true, nama: getVal(found,'Nama','nama') };
-      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts));
+      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Lecturer_Accounts', key: 'jpis_lecturer_accounts', json: JSON.stringify(state.lecturerAccounts) }).catch(() => {});
       errBox.className = 'rounded-xl p-3 text-xs bg-amber-900/60 border border-amber-500 text-amber-100';
       errBox.innerHTML = `<i class="fa-solid fa-envelope-open-text mr-1"></i> Kata laluan sementara baharu telah dijana untuk <b>${email}</b>: <code class="px-2 py-0.5 bg-navy-950 rounded text-white font-bold">${newTemp}</code>`;
       errBox.classList.remove('hidden');
@@ -2939,7 +2939,7 @@ index_full-v89.html
 
       state.lecturerAccounts[email].password = newPw;
       state.lecturerAccounts[email].mustChange = false;
-      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts));
+      localStorage.setItem('jpis_lecturer_accounts', JSON.stringify(state.lecturerAccounts)); postSheetAction({ action: 'upsert_kv', sheet: 'Lecturer_Accounts', key: 'jpis_lecturer_accounts', json: JSON.stringify(state.lecturerAccounts) }).catch(() => {});
 
       const found = state.staf.find(s => String(getVal(s,'Email','email')).trim().toLowerCase() === email);
       state.pendingLecEmail = null;
@@ -3825,7 +3825,7 @@ index_full-v89.html
           </div>
           ${imgHtml}
         </div>
-        ${showActions ? `
+        ${(showActions && (localStorage.getItem('jpis_last_view') === 'admin' || localStorage.getItem('jpis_last_view') === 'kj')) ? `
         <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="space-y-0.5">
             <div><span class="font-semibold text-slate-400">Seliaan:</span> ${getVal(h,'Oleh','oleh') || getVal(h,'Penyelaras','penyelaras') || '-'}</div>
@@ -7995,4 +7995,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v89.html.
+Displaying index_full-v90.html.
