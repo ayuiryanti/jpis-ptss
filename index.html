@@ -1,4 +1,4 @@
-index_full-v97.html
+index_full-v98.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -7521,6 +7521,89 @@ function normalizeKPIProgram(p) {
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
+    function isTempahanBilikPast(booking) {
+      if (!booking) return false;
+      const isoDate = String(booking.tarikh || parseTarikhDisplayToIso(booking.tarikhDisplay) || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+      let endHour = null;
+      let endMin = 0;
+      const masaTamatStr = String(booking.masaTamat || '').trim();
+      if (/^\d{1,2}:\d{2}$/.test(masaTamatStr)) {
+        const [hh, mm] = masaTamatStr.split(':').map(Number);
+        endHour = hh;
+        endMin = mm || 0;
+      } else {
+        const m = String(booking.masa || '').replace(/\s+/g, '').match(/[–-](\d{1,2}):(\d{2})/);
+        if (m) {
+          endHour = parseInt(m[1], 10);
+          endMin = parseInt(m[2], 10) || 0;
+        }
+      }
+      if (endHour === null || isNaN(endHour)) return false;
+      const [y, mo, d] = isoDate.split('-').map(Number);
+      const endDt = new Date(y, mo - 1, d, endHour, endMin, 0);
+      return endDt.getTime() <= Date.now();
+    }
+
+    function canModifyTempahanBilik(booking, role) {
+      if (isTempahanBilikPast(booking)) return false; // Jika tarikh & masa sudah lepas, kekalkan rekod (tidak boleh edit/padam)
+      return canCancelTempahanBilik(booking, role);
+    }
+
+    function handleClickBookedCell(id, role) {
+      const b = (state.tempahanBilik || []).find(x => String(x.id || '').trim() === String(id || '').trim());
+      if (!b) return;
+      if (!canCancelTempahanBilik(b, role)) {
+        showToast('Hanya pensyarah yang membuat tempahan (atau KJ) boleh menguruskan tempahan ini.', 'warn');
+        return;
+      }
+      if (isTempahanBilikPast(b)) {
+        showToast('Tarikh dan masa tempahan ini telah lepas. Rekod dikekalkan dan tidak boleh diubah atau dipadam.', 'warn');
+        return;
+      }
+      state.bilikFilterView = 'tempahan';
+      state.bilikHighlightId = String(b.id || '').trim();
+      renderBilikModule(role);
+      setTimeout(() => {
+        const row = document.getElementById('tbRow-' + state.bilikHighlightId);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    function startEditTempahanBilik(id, role) {
+      const b = (state.tempahanBilik || []).find(x => String(x.id || '').trim() === String(id || '').trim());
+      if (!b) return;
+      if (!canModifyTempahanBilik(b, role)) {
+        return showToast('Tempahan yang telah lepas tidak boleh diubah.', 'warn');
+      }
+      state.bilikEditingId = String(b.id || '').trim();
+      renderBilikModule(role);
+      setTimeout(() => {
+        const isoDate = b.tarikh || parseTarikhDisplayToIso(b.tarikhDisplay) || '';
+        const tarikhEl = document.getElementById(`tbTarikh-${role}`);
+        const mulaEl = document.getElementById(`tbMasaMula-${role}`);
+        const tamatEl = document.getElementById(`tbMasaTamat-${role}`);
+        const bilikEl = document.getElementById(`tbBilik-${role}`);
+        const tujuanEl = document.getElementById(`tbTujuan-${role}`);
+        if (tarikhEl) tarikhEl.value = isoDate;
+        const mRange = String(b.masa || '').replace(/\s+/g, '').match(/(\d{1,2}):\d{2}[–-](\d{1,2}):\d{2}/);
+        const h1 = mRange ? parseInt(mRange[1], 10) : NaN;
+        const h2 = mRange ? parseInt(mRange[2], 10) : NaN;
+        if (mulaEl && !isNaN(h1)) mulaEl.value = String(h1);
+        if (tamatEl && !isNaN(h2)) tamatEl.value = String(h2);
+        updateAvailableRooms(role);
+        if (bilikEl && b.bilik) bilikEl.value = b.bilik;
+        if (tujuanEl && b.tujuan) tujuanEl.value = b.tujuan;
+        const form = tarikhEl ? tarikhEl.closest('form') : null;
+        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+
+    function cancelEditTempahanBilik(role) {
+      state.bilikEditingId = null;
+      renderBilikModule(role);
+    }
+
     function canCancelTempahanBilik(booking, role) {
       if (role === 'admin') return true; // KJ boleh batalkan semua
       const user = getCurrentUserForAttendance();
@@ -7618,7 +7701,11 @@ function normalizeKPIProgram(p) {
                       const b = booked[0];
                       const namaPemohon = String(b.pemohon || '-').trim();
                       const tujuanTxt = String(b.tujuan || '-').trim();
-                      return `<td class="p-1 border-r border-slate-800 bg-yellow-300 text-black" title="Ditempah oleh ${namaPemohon} | Tujuan: ${tujuanTxt} (${b.tarikhDisplay || b.tarikh || ''})">
+                      const canEdit = canModifyTempahanBilik(b, role);
+                      const clickAttr = canEdit ? `onclick="handleClickBookedCell('${b.id}', '${role}')"` : '';
+                      const cursorCls = canEdit ? 'cursor-pointer hover:bg-yellow-200 transition' : '';
+                      const tipExtra = canEdit ? ' • Klik untuk edit/padam' : (isTempahanBilikPast(b) ? ' • Tempahan telah lepas (rekod dikekalkan)' : '');
+                      return `<td ${clickAttr} class="p-1 border-r border-slate-800 bg-yellow-300 text-black ${cursorCls}" title="Ditempah oleh ${namaPemohon} | Tujuan: ${tujuanTxt} (${b.tarikhDisplay || b.tarikh || ''})${tipExtra}">
                         <div class="rounded bg-yellow-400 text-black px-1 py-0.5 leading-tight border border-yellow-600">
                           <div class="font-bold text-black truncate">${namaPemohon}</div>
                           <div class="text-[9px] text-black font-semibold truncate">${tujuanTxt}</div>
@@ -7654,6 +7741,7 @@ function normalizeKPIProgram(p) {
         e.bilik === bilik && e.hari === hari && e.masa === masa
       ) : [];
       const booked = (state.tempahanBilik || []).filter(b => {
+        if (state.bilikEditingId && String(b.id || '').trim() === String(state.bilikEditingId).trim()) return false;
         if (b.status === 'Dibatalkan' || b.bilik !== bilik || b.hari !== hari) return false;
         if (isoDate && b.tarikh && b.tarikh !== isoDate) return false;
         if (Array.isArray(b.slots) && b.slots.length) return b.slots.includes(masa);
@@ -7773,8 +7861,10 @@ function normalizeKPIProgram(p) {
         }
       }
 
+      const isEdit = Boolean(state.bilikEditingId);
+      const editId = state.bilikEditingId;
       const rec = {
-        id: 'TMP-' + Date.now(),
+        id: isEdit ? editId : ('TMP-' + Date.now()),
         bilik,
         hari,
         masa: masaText,
@@ -7790,12 +7880,24 @@ function normalizeKPIProgram(p) {
         status: 'Disahkan',
         masaTempah: new Date().toLocaleString('ms-MY')
       };
-      state.tempahanBilik.unshift(rec);
+      if (isEdit) {
+        const idx = state.tempahanBilik.findIndex(x => String(x.id || '').trim() === String(editId).trim());
+        if (idx >= 0) state.tempahanBilik[idx] = rec;
+        else state.tempahanBilik.unshift(rec);
+        state.bilikEditingId = null;
+      } else {
+        state.tempahanBilik.unshift(rec);
+      }
       localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(state.tempahanBilik));
       e.target.reset();
       renderBilikModule(role);
-      showToast(`Tempahan bilik ${bilik} (${tarikhDisplay}, ${masaText}) berjaya direkodkan!`);
+      showToast(isEdit
+        ? `Tempahan bilik ${bilik} (${tarikhDisplay}, ${masaText}) berjaya dikemaskini!`
+        : `Tempahan bilik ${bilik} (${tarikhDisplay}, ${masaText}) berjaya direkodkan!`);
       try {
+        if (isEdit) {
+          await postSheetAction({ action: 'delete', sheet: 'Tempahan_Bilik', id: editId });
+        }
         await postSheetAction({
           action: 'add', sheet: 'Tempahan_Bilik',
           rowData: [rec.id, rec.bilik, rec.hari, rec.masa, rec.tarikhDisplay, rec.jumlahJam, rec.tujuan, rec.pemohon, rec.email, rec.status, rec.masaTempah]
@@ -7857,6 +7959,10 @@ function normalizeKPIProgram(p) {
     }
 
     async function cancelTempahanBilik(id, role) {
+      const targetBooking = (state.tempahanBilik || []).find(b => String(b.id || '').trim() === String(id || '').trim());
+      if (targetBooking && isTempahanBilikPast(targetBooking)) {
+        return showToast('Tarikh dan masa tempahan ini telah lepas. Rekod dikekalkan.', 'warn');
+      }
       if (!confirm('Batalkan tempahan bilik ini?')) return;
       const delId = String(id || '').trim();
       const delList = getDeletedTempahanBilikIds();
@@ -7946,16 +8052,27 @@ function normalizeKPIProgram(p) {
                     <tr><th class="p-2.5">Bilik</th><th class="p-2.5">Tarikh (Hari)</th><th class="p-2.5">Masa</th><th class="p-2.5">Jam</th><th class="p-2.5">Pemohon</th><th class="p-2.5">Tujuan</th><th class="p-2.5 text-center">Tindakan</th></tr>
                   </thead>
                   <tbody class="divide-y divide-slate-800">
-                    ${myBookings.map(b => `
-                      <tr class="hover:bg-slate-800/40">
+                    ${myBookings.map(b => {
+                      const isPast = isTempahanBilikPast(b);
+                      const canMod = canModifyTempahanBilik(b, role);
+                      const isHl = state.bilikHighlightId && String(state.bilikHighlightId) === String(b.id);
+                      return `
+                      <tr id="tbRow-${b.id}" class="hover:bg-slate-800/40 ${isHl ? 'bg-yellow-400/20 ring-1 ring-amber-400' : ''}">
                         <td class="p-2.5 font-bold text-cyan-300">${b.bilik}</td>
                         <td class="p-2.5 whitespace-nowrap">${b.tarikhDisplay || formatDateDDMMMYYYY(b.tarikh) || '-'} <span class="text-[10px] text-slate-400">(${b.hari})</span></td>
                         <td class="p-2.5 whitespace-nowrap">${b.masa}</td>
                         <td class="p-2.5 text-emerald-300 font-semibold">${b.jumlahJam || 1} jam</td>
                         <td class="p-2.5">${b.pemohon}</td>
                         <td class="p-2.5">${b.tujuan}</td>
-                        <td class="p-2.5 text-center">${canCancelTempahanBilik(b, role) ? `<button onclick="cancelTempahanBilik('${b.id}', '${role}')" class="px-2 py-1 rounded bg-rose-800 hover:bg-rose-700 text-white text-[10px]">Batal</button>` : '<span class="text-slate-600">-</span>'}</td>
-                      </tr>`).join('')}
+                        <td class="p-2.5 text-center whitespace-nowrap">
+                          ${canMod ? `
+                            <div class="inline-flex gap-1">
+                              <button onclick="startEditTempahanBilik('${b.id}', '${role}')" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-semibold">Edit</button>
+                              <button onclick="cancelTempahanBilik('${b.id}', '${role}')" class="px-2 py-1 rounded bg-rose-800 hover:bg-rose-700 text-white text-[10px] font-semibold">Batal</button>
+                            </div>` : (isPast ? '<span class="text-[10px] text-slate-400 italic">Selesai</span>' : '<span class="text-slate-600">-</span>')}
+                        </td>
+                      </tr>`;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>` : `<div class="text-xs text-slate-500 py-6 text-center">Belum ada tempahan bilik baharu direkodkan.</div>`}
@@ -8068,7 +8185,10 @@ function normalizeKPIProgram(p) {
                 </div>
               </div>
 
-              <button type="submit" class="w-full py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-semibold shadow transition"><i class="fa-solid fa-check-circle mr-1"></i> Tempah Bilik Kosong</button>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-lg ${state.bilikEditingId ? 'bg-amber-600 hover:bg-amber-500' : 'bg-cyan-700 hover:bg-cyan-600'} text-white font-semibold shadow transition"><i class="fa-solid ${state.bilikEditingId ? 'fa-save' : 'fa-check-circle'} mr-1"></i> ${state.bilikEditingId ? 'Simpan Kemaskini Tempahan' : 'Tempah Bilik Kosong'}</button>
+                ${state.bilikEditingId ? `<button type="button" onclick="cancelEditTempahanBilik('${role}')" class="px-4 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Batal</button>` : ''}
+              </div>
             </form>
           </div>
 
@@ -8099,4 +8219,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v97.html.
+Displaying index_full-v98.html.
