@@ -1,4 +1,4 @@
-index_full-v86.html
+index_full-v87.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2104,7 +2104,7 @@ index_full-v86.html
         const [
           staf, whitelist, pelajar, hebahan, borang,
           kalendar, kehadiranAkt, tempahanBilik, kpiPrograms,
-          peruntukanArr, kpiMasterArr, kpEmailsArr, lecAccArr, roleAccArr
+          peruntukanArr, kpiMasterArr, kpEmailsArr, lecAccArr, roleAccArr, unitsArr
         ] = await Promise.all([
           loadSheetData('Staf').catch(() => state.staf),
           loadSheetData('Whitelist').catch(() => state.whitelist),
@@ -2119,7 +2119,8 @@ index_full-v86.html
           loadSheetData('KPI_Master').catch(() => null),
           loadSheetData('KP_Emails').catch(() => null),
           loadSheetData('Lecturer_Accounts').catch(() => null),
-          loadSheetData('Role_Accounts').catch(() => null)
+          loadSheetData('Role_Accounts').catch(() => null),
+          loadSheetData('Units').catch(() => state.units)
         ]);
 
         if (Array.isArray(staf)) {
@@ -2235,6 +2236,14 @@ index_full-v86.html
             state.roleAccounts = JSON.parse(roleAccArr[0].JSON);
             localStorage.setItem('jpis_role_accounts', JSON.stringify(state.roleAccounts));
           } catch (_) {}
+        }
+        if (Array.isArray(unitsArr)) {
+          state.units = unitsArr.map(u => ({
+            id: String(getVal(u, 'ID', 'id') || '').trim(),
+            nama: String(getVal(u, 'Nama', 'nama', 'Nama Unit') || '').trim().toUpperCase(),
+            pic: String(getVal(u, 'PIC', 'pic') || '').trim()
+          })).filter(u => u.nama);
+          localStorage.setItem('jpis_units', JSON.stringify(state.units));
         }
 
         setApiStatus(true, 'Google Sheet Aktif');
@@ -4821,29 +4830,46 @@ index_full-v86.html
         </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-500">Tiada rekod unit.</td></tr>`;
     }
 
-    function handleAddUnit(e) {
+    async function handleAddUnit(e) {
       e.preventDefault();
       const nama = document.getElementById('newUnitNama').value.trim().toUpperCase();
       const pic = document.getElementById('newUnitPICSelect').value.trim();
       if (!nama || !pic) return showToast('Sila isi Nama Unit dan pilih PIC.', 'warn');
 
+      const id = 'UNIT-' + Date.now();
       if (!Array.isArray(state.units)) state.units = [];
-      state.units.push({ id: 'UNIT-' + Date.now(), nama, pic });
+      state.units.push({ id, nama, pic });
       localStorage.setItem('jpis_units', JSON.stringify(state.units));
 
       e.target.reset();
       renderUnitManagementAdmin();
       renderAllUnitDropdowns();
       showToast(`Unit "${nama}" berjaya ditambah!`);
+
+      try {
+        await postSheetAction({
+          action: 'add',
+          sheet: 'Units',
+          rowData: [id, nama, pic]
+        });
+      } catch (_) {}
     }
 
-    function deleteManagedUnit(id) {
+    async function deleteManagedUnit(id) {
       if (!confirm('Padam unit ini?')) return;
       state.units = (state.units || []).filter(u => String(u.id) !== String(id));
       localStorage.setItem('jpis_units', JSON.stringify(state.units));
       renderUnitManagementAdmin();
       renderAllUnitDropdowns();
       showToast('Unit telah dipadam.');
+
+      try {
+        await postSheetAction({
+          action: 'delete',
+          sheet: 'Units',
+          id: id
+        });
+      } catch (_) {}
     }
 
     function getUniqueStaffNames() {
@@ -7941,4 +7967,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v86.html.
+Displaying index_full-v87.html.
