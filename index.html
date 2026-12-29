@@ -1,4 +1,4 @@
-index_full-v95.html
+index_full-v96.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2159,8 +2159,32 @@ index_full-v95.html
           localStorage.setItem('jpis_kehadiran_aktiviti', JSON.stringify(kehadiranAkt));
         }
         if (Array.isArray(tempahanBilik)) {
-          state.tempahanBilik = tempahanBilik;
-          localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(tempahanBilik));
+          const deletedBilikIds = getDeletedTempahanBilikIds();
+          const normalizedRemote = tempahanBilik
+            .map(normalizeTempahanBilikRow)
+            .filter(b => b && b.id && !deletedBilikIds.includes(String(b.id).trim()));
+          const localList = (Array.isArray(state.tempahanBilik) ? state.tempahanBilik : [])
+            .map(normalizeTempahanBilikRow)
+            .filter(b => b && b.id && !deletedBilikIds.includes(String(b.id).trim()));
+          const mapB = new Map();
+          localList.forEach(b => mapB.set(String(b.id).trim(), b));
+          normalizedRemote.forEach(rb => {
+            const rid = String(rb.id).trim();
+            if (!mapB.has(rid)) {
+              mapB.set(rid, rb);
+            } else {
+              const lb = mapB.get(rid);
+              mapB.set(rid, {
+                ...rb,
+                tarikh: rb.tarikh || lb.tarikh,
+                slots: (Array.isArray(rb.slots) && rb.slots.length) ? rb.slots : (lb.slots || []),
+                masaMula: rb.masaMula || lb.masaMula,
+                masaTamat: rb.masaTamat || lb.masaTamat
+              });
+            }
+          });
+          state.tempahanBilik = Array.from(mapB.values());
+          localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(state.tempahanBilik));
         }
         if (Array.isArray(kpiPrograms)) {
           const deletedIds = getDeletedKPIIds();
@@ -7777,12 +7801,74 @@ function normalizeKPIProgram(p) {
       } catch (_) {}
     }
 
-    function cancelTempahanBilik(id, role) {
+    function getDeletedTempahanBilikIds() {
+      try { return JSON.parse(localStorage.getItem('jpis_deleted_bilik_ids') || '[]'); } catch (_) { return []; }
+    }
+
+    function parseTarikhDisplayToIso(str) {
+      const s = String(str || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const mMap = { JAN:'01', FEB:'02', MAC:'03', MAR:'03', APR:'04', MEI:'05', MAY:'05', JUN:'06', JUL:'07', OGO:'08', AUG:'08', SEP:'09', OKT:'10', OCT:'10', NOV:'11', DIS:'12', DEC:'12' };
+      const m = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+      if (m) {
+        const dd = String(m[1]).padStart(2, '0');
+        const mm = mMap[m[2].toUpperCase().slice(0, 3)] || '01';
+        return `${m[3]}-${mm}-${dd}`;
+      }
+      return '';
+    }
+
+    function parseMasaRangeToSlots(masaStr) {
+      const s = String(masaStr || '').replace(/\s+/g, '');
+      const m = s.match(/(\d{1,2}):\d{2}[–-](\d{1,2}):\d{2}/);
+      if (!m) return [];
+      const h1 = parseInt(m[1], 10);
+      const h2 = parseInt(m[2], 10);
+      if (isNaN(h1) || isNaN(h2) || h2 <= h1) return [];
+      return getSlotsBetweenHours(h1, h2);
+    }
+
+    function normalizeTempahanBilikRow(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = String(getVal(raw, 'ID', 'id') || '').trim();
+      const bilik = String(getVal(raw, 'Bilik', 'bilik') || '').trim();
+      const hari = String(getVal(raw, 'Hari', 'hari') || '').trim().toUpperCase();
+      const masa = String(getVal(raw, 'Masa', 'masa') || '').trim();
+      const tarikhDisp = String(getVal(raw, 'Tarikh Display', 'tarikhDisplay', 'Tarikh', 'tarikh') || '').trim();
+      const tarikhIso = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.tarikh || '')) ? raw.tarikh : parseTarikhDisplayToIso(tarikhDisp);
+      const slots = (Array.isArray(raw.slots) && raw.slots.length) ? raw.slots : parseMasaRangeToSlots(masa);
+      const jumlahJam = Number(getVal(raw, 'Jumlah Jam', 'jumlahJam') || slots.length || 1) || 1;
+      const tujuan = String(getVal(raw, 'Tujuan', 'tujuan') || '').trim();
+      const pemohon = String(getVal(raw, 'Pemohon', 'pemohon') || '').trim();
+      const email = String(getVal(raw, 'Email', 'email', 'Emel') || '').trim();
+      const status = String(getVal(raw, 'Status', 'status') || 'Disahkan').trim();
+      const masaTempah = String(getVal(raw, 'Masa Tempah', 'masaTempah') || '').trim();
+      if (!id && !bilik) return null;
+      return {
+        id, bilik, hari, masa,
+        slots, jumlahJam,
+        tarikh: tarikhIso,
+        tarikhDisplay: tarikhDisp || (tarikhIso ? formatDateDDMMMYYYY(tarikhIso) : ''),
+        tujuan, pemohon, email, status, masaTempah
+      };
+    }
+
+    async function cancelTempahanBilik(id, role) {
       if (!confirm('Batalkan tempahan bilik ini?')) return;
-      state.tempahanBilik = state.tempahanBilik.filter(b => b.id !== id);
+      const delId = String(id || '').trim();
+      const delList = getDeletedTempahanBilikIds();
+      if (delId && !delList.includes(delId)) {
+        delList.push(delId);
+        localStorage.setItem('jpis_deleted_bilik_ids', JSON.stringify(delList));
+      }
+      state.tempahanBilik = (state.tempahanBilik || []).filter(b => String(b.id || '').trim() !== delId);
       localStorage.setItem('jpis_tempahan_bilik', JSON.stringify(state.tempahanBilik));
       renderBilikModule(role);
       showToast('Tempahan bilik telah dibatalkan.');
+      try {
+        await postSheetAction({ action: 'delete', sheet: 'Tempahan_Bilik', id: delId });
+      } catch (_) {}
     }
 
     function exportLaporanBilikCSV() {
@@ -8004,4 +8090,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v95.html.
+Displaying index_full-v96.html.
