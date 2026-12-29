@@ -1,4 +1,4 @@
-index_full-v92.html
+index_full-v93.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2258,6 +2258,12 @@ index_full-v92.html
       }
       renderAll();
       // Pastikan paparan aktif (Kalendar / Rekod Kehadiran / Bilik) turut dikemaskini serta-merta
+      ['admin', 'kj', 'lec'].forEach(r => {
+        const kehPane = document.getElementById(r + '-tabpane-kehadiran');
+        if (kehPane && !kehPane.classList.contains('hidden') && typeof fetchKehadiran === 'function') {
+          fetchKehadiran('pensyarah', true);
+        }
+      });
       ['admin', 'kj', 'lec', 'pelajar'].forEach(r => {
         const kalPane = document.getElementById(r + '-tabpane-kalendar');
         if (kalPane && !kalPane.classList.contains('hidden') && typeof renderKalendarModule === 'function') {
@@ -2408,7 +2414,7 @@ index_full-v92.html
       });
     }
 
-    async function fetchKehadiran(source) {
+    async function fetchKehadiran(source, silent = false) {
       populateKehadiranMonthDropdown();
       const pSel = document.getElementById('pensyarahMonthSelect');
       const aSel = document.getElementById('adminMonthSelect');
@@ -2453,7 +2459,7 @@ index_full-v92.html
           state.kehadiranRaw = json.data;
           state.kehadiranParsed = parseKehadiranMatrix(json.data, bulan);
           if (metaEl) metaEl.textContent = `Berjaya disegerakkan dari tab ${bulan}: ${state.kehadiranParsed.staff.length} staf, ${state.kehadiranParsed.days.length} hari.`;
-          showToast(`Jadual kehadiran tab ${bulan} berjaya dimuat turun.`);
+          if (!silent) showToast(`Jadual kehadiran tab ${bulan} berjaya dimuat turun.`);
         } else {
           throw new Error((json && json.message) ? json.message : `Tab "${bulan}" kosong atau tidak ditemui dalam Google Sheet.`);
         }
@@ -2462,7 +2468,7 @@ index_full-v92.html
         state.kehadiranParsed = getSampleKehadiran(bulan);
         const errMsg = err && err.message ? err.message : 'Ralat sambungan API';
         if (metaEl) metaEl.textContent = `Memaparkan data contoh (${bulan}) — ${errMsg}`;
-        showToast(`Gagal akses tab ${bulan}: ${errMsg}`, 'warn');
+        if (!silent) showToast(`Gagal akses tab ${bulan}: ${errMsg}`, 'warn');
       }
       renderAdminMatrix();
       renderCalendarDashboard();
@@ -7985,6 +7991,7 @@ function normalizeKPIProgram(p) {
 
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
+      populateKehadiranMonthDropdown();
       renderAll();
       renderCalendarDashboard();
       const lastView = localStorage.getItem('jpis_last_view');
@@ -7992,8 +7999,9 @@ function normalizeKPIProgram(p) {
         navigate(lastView);
       }
       syncAllData();
+      fetchKehadiran('pensyarah', true);
     });
   </script>
 </body>
 </html>
-Displaying index_full-v92.html.
+Displaying index_full-v93.html.
