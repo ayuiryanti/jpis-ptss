@@ -1,4 +1,4 @@
-index_full-v84.html
+index_full-v85.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3906,6 +3906,7 @@ index_full-v84.html
 
       return Object.entries(groups).map(([owner, items], idx) => {
         const t = pastelThemes[idx % pastelThemes.length];
+        items.sort((a, b) => String(getVal(a, 'Tajuk', 'tajuk') || '').localeCompare(String(getVal(b, 'Tajuk', 'tajuk') || ''), 'ms', { sensitivity: 'base' }));
         return `
         <div class="rounded-xl border ${t.box} p-3.5 space-y-2.5 shadow-sm">
           <div class="flex items-center justify-between gap-2 pb-2 border-b ${t.border}">
@@ -7796,4 +7797,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v84.html.
+Displaying index_full-v85.html.
