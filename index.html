@@ -1,4 +1,4 @@
-index_full-v83.html
+index_full-v84.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3885,7 +3885,8 @@ index_full-v83.html
       if (!list.length) return `<div class="text-xs text-slate-500 py-4 text-center">Tiada hebahan buat masa ini.</div>`;
       const groups = {};
       list.forEach(h => {
-        const key = getVal(h,'Oleh','oleh') || 'Umum Jabatan';
+        const rawKey = String(getVal(h,'Oleh','oleh') || 'Umum Jabatan').trim();
+        const key = rawKey.replace(/\s*\(\s*Admin Sistem\s*\)/ig, '').replace(/\s*[—–-]\s*Admin Sistem$/i, '').trim().toUpperCase() || 'UMUM JABATAN';
         if (!groups[key]) groups[key] = [];
         groups[key].push(h);
       });
@@ -7795,4 +7796,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v83.html.
+Displaying index_full-v84.html.
