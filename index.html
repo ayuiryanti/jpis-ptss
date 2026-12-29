@@ -1,4 +1,4 @@
-index_full-v96.html
+index_full-v97.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -7616,10 +7616,12 @@ function normalizeKPIProgram(p) {
                       </td>`;
                     } else if (booked.length > 0) {
                       const b = booked[0];
-                      return `<td class="p-1 border-r border-slate-800 bg-yellow-300 text-black" title="Ditempah oleh ${b.pemohon}: ${b.tujuan} (${b.tarikhDisplay || b.tarikh || ''})">
+                      const namaPemohon = String(b.pemohon || '-').trim();
+                      const tujuanTxt = String(b.tujuan || '-').trim();
+                      return `<td class="p-1 border-r border-slate-800 bg-yellow-300 text-black" title="Ditempah oleh ${namaPemohon} | Tujuan: ${tujuanTxt} (${b.tarikhDisplay || b.tarikh || ''})">
                         <div class="rounded bg-yellow-400 text-black px-1 py-0.5 leading-tight border border-yellow-600">
-                          <div class="font-bold text-black truncate">DITEMPAH</div>
-                          <div class="text-[9px] text-black font-semibold truncate">${(b.pemohon || '').split(' ')[0]}</div>
+                          <div class="font-bold text-black truncate">${namaPemohon}</div>
+                          <div class="text-[9px] text-black font-semibold truncate">${tujuanTxt}</div>
                         </div>
                       </td>`;
                     }
@@ -8054,8 +8056,15 @@ function normalizeKPIProgram(p) {
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[10px] text-slate-300 font-semibold mb-1">5. Tujuan / Kelas *</label>
-                  <input id="tbTujuan-${role}" required placeholder="cth: Kelas Gantian DAC1A" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+                  <label class="block text-[10px] text-slate-300 font-semibold mb-1">5. Tujuan *</label>
+                  <select id="tbTujuan-${role}" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white">
+                    <option value="">-- Pilih Tujuan --</option>
+                    <option value="KELAS">KELAS</option>
+                    <option value="KELAS GANTI">KELAS GANTI</option>
+                    <option value="MESYUARAT">MESYUARAT</option>
+                    <option value="AKTIVITI">AKTIVITI</option>
+                    <option value="LAIN-LAIN">LAIN-LAIN</option>
+                  </select>
                 </div>
               </div>
 
@@ -8090,4 +8099,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v96.html.
+Displaying index_full-v97.html.
