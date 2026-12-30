@@ -1,4 +1,4 @@
-index_full-v102.html
+index_full-v103.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -578,6 +578,42 @@ index_full-v102.html
         </div>
       </div>
 
+      <!-- GALERI (SLIDESHOW) -->
+      <div class="glass-card rounded-2xl p-6 border-t-4 border-t-sky-600 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-images"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-white tracking-wide">GALERI</h2>
+              <p class="text-xs text-slate-400">Sorotan aktiviti dan program Jabatan Perdagangan PTSS</p>
+            </div>
+          </div>
+          <div id="galeriCounterBadge" class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">0 / 0</div>
+        </div>
+
+        <div id="galeriSlideshowMount" class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-lg">
+          <!-- Slideshow rendered by JS -->
+        </div>
+      </div>
+
+      <!-- HUBUNGI KAMI -->
+      <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-600 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-address-book"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white tracking-wide">HUBUNGI KAMI</h2>
+            <p class="text-xs text-slate-400">Maklumat rasmi perhubungan dan lokasi jabatan</p>
+          </div>
+        </div>
+        <div id="hubungiKamiMount" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          <!-- Contact info & Map rendered by JS -->
+        </div>
+      </div>
+
       <!-- Quick Stats (Kekal tersembunyi ID supaya JS tidak ralat) -->
       <div class="hidden">
         <span id="statStaf">0</span>
@@ -801,6 +837,7 @@ index_full-v102.html
             <button onclick="switchAdminTab('kpitambah')" id="admtab-kpitambah" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-plus-circle mr-1 text-pink-400"></i> Tambah / Rekod Program KPI</button>
             <button onclick="switchAdminTab('peruntukan')" id="admtab-peruntukan" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-wallet mr-1 text-emerald-400"></i> Peruntukan Jabatan</button>
             <button onclick="switchAdminTab('unit')" id="admtab-unit" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-sitemap mr-1 text-teal-400"></i> Pengurusan Unit</button>
+            <button onclick="switchAdminTab('galeri')" id="admtab-galeri" class="adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-images mr-1 text-sky-400"></i> Galeri &amp; Hubungi</button>
           </div>
           <!-- Admin Tab: Staf -->
       <div id="admpane-staf" class="adm-pane grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -994,6 +1031,72 @@ index_full-v102.html
         </div>
       </div>
         </div>
+
+      <!-- Admin Tab: Galeri & Hubungi Kami -->
+      <div id="admpane-galeri" class="adm-pane hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tambah Slide Galeri -->
+          <div class="glass-card rounded-xl p-5 space-y-4 border-l-4 border-l-sky-600">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-plus-circle text-sky-500"></i> Tambah Gambar Galeri</h3>
+            <form onsubmit="handleAddGaleri(event)" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Tajuk *</label>
+                <input id="galTajuk" required placeholder="cth: Hari Terbuka Jabatan Perdagangan" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Keterangan *</label>
+                <textarea id="galKeterangan" rows="3" required placeholder="Ringkasan aktiviti atau program..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+              </div>
+              <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
+                <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-image mr-1"></i> Muat Naik Gambar atau Tampal URL</label>
+                <input id="galFile" type="file" accept="image/*" onchange="previewFile(this, 'galPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                <input id="galUrl" type="url" placeholder="ATAU Tampal URL gambar (https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+                <div id="galPreview"></div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-semibold shadow"><i class="fa-solid fa-save mr-1"></i> Simpan ke Galeri</button>
+            </form>
+          </div>
+
+          <!-- Senarai Slide Galeri -->
+          <div class="lg:col-span-2 glass-card rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-images text-sky-500"></i> Senarai Slide Galeri Sedia Ada</h3>
+              <span id="galeriAdminCount" class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">0 item</span>
+            </div>
+            <div id="galeriAdminList" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Tetapan Hubungi Kami -->
+        <div class="glass-card rounded-xl p-5 border-l-4 border-l-emerald-600 space-y-4">
+          <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-address-book text-emerald-500"></i> Kemaskini Maklumat Hubungi Kami</h3>
+          <form onsubmit="handleSaveHubungi(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Nama Jabatan *</label>
+              <input id="hubNama" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Emel Rasmi *</label>
+              <input id="hubEmail" type="email" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">Alamat Penuh *</label>
+              <textarea id="hubAlamat" rows="2" required class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">No. Telefon (Pilihan)</label>
+              <input id="hubTelefon" placeholder="cth: 04-988 6200" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Pautan Google Maps Embed (src iframe)</label>
+              <input id="hubMapUrl" type="url" placeholder="https://www.google.com/maps?q=Politeknik+Tuanku+Syed+Sirajuddin&output=embed" class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white" />
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold shadow"><i class="fa-solid fa-save mr-1"></i> Simpan Maklumat Hubungi Kami</button>
+            </div>
+          </form>
+        </div>
+      </div>
 
         <!-- Hidden original admin panes holder to preserve IDs -->
         <div id="adminOriginalStaf" class="hidden"></div>
@@ -1856,8 +1959,17 @@ index_full-v102.html
   </div>
 
   <!-- Footer -->
-  <footer class="mt-auto border-t border-slate-800 bg-navy-900/80 py-4 text-center text-xs text-slate-500">
-    &copy; 2026–2027 JPiS — Jabatan Perdagangan, Politeknik Tuanku Syed Sirajuddin (PTSS).
+  <footer class="mt-auto border-t border-slate-800 bg-navy-900/80 py-4 px-4 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="text-center sm:text-left">
+        &copy; 2026–2027 JPiS — Jabatan Perdagangan, Politeknik Tuanku Syed Sirajuddin (PTSS).
+      </div>
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-slate-700 font-semibold shadow-sm" title="Jumlah bilangan sistem ini diakses">
+        <i class="fa-solid fa-eye text-rose-700"></i>
+        <span>Jumlah Akses:</span>
+        <span id="siteVisitCounter" class="font-mono font-bold text-slate-900">1</span>
+      </div>
+    </div>
   </footer>
 
   <script>
@@ -2019,6 +2131,7 @@ index_full-v102.html
       if (tabId === 'kpitambah') renderKPITambahForm('admin');
       if (tabId === 'peruntukan') renderPeruntukanAdmin();
       if (tabId === 'unit') renderUnitManagementAdmin();
+      if (tabId === 'galeri') renderGaleriAdmin();
     }
 
     function setApiStatus(ok, text) {
@@ -2499,6 +2612,9 @@ index_full-v102.html
       }
       renderAdminMatrix();
       renderCalendarDashboard();
+      renderGaleriSlideshow();
+      renderHubungiKami();
+      initSiteVisitCounter();
     }
 
     function renderLegend(containerId, compact = false) {
@@ -8208,6 +8324,234 @@ function normalizeKPIProgram(p) {
 
 
     // ==================== INIT ====================
+    // ==================== MODUL GALERI (SLIDESHOW), HUBUNGI KAMI & COUNTER AKSES ====================
+    const DEFAULT_GALERI = [
+      {
+        id: 'GAL-DEF-1',
+        tajuk: 'Selamat Datang ke Jabatan Perdagangan PTSS',
+        keterangan: 'Pusat kecemerlangan pendidikan bidang perdagangan, perakaunan, pengurusan perniagaan dan kesetiausahaan.',
+        imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        id: 'GAL-DEF-2',
+        tajuk: 'Pembelajaran Kolaboratif & Inovasi Pelajar',
+        keterangan: 'Memperkasa kemahiran insaniah dan teknikal pelajar selari dengan keperluan industri semasa.',
+        imageUrl: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80'
+      }
+    ];
+
+    const DEFAULT_HUBUNGI = {
+      nama: 'Jabatan Perdagangan, Politeknik Tuanku Syed Sirajuddin',
+      alamat: 'Pauh Putra, 02600 Arau, Perlis, Malaysia',
+      email: 'jp@ptss.edu.my',
+      telefon: '04-988 6200',
+      mapUrl: 'https://www.google.com/maps?q=Politeknik+Tuanku+Syed+Sirajuddin,+Arau,+Perlis&output=embed'
+    };
+
+    let galeriSlideIndex = 0;
+
+    function getGaleriList() {
+      try {
+        const raw = localStorage.getItem('jpis_galeri');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return DEFAULT_GALERI;
+    }
+
+    function getHubungiData() {
+      try {
+        const raw = localStorage.getItem('jpis_hubungi');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.nama) return { ...DEFAULT_HUBUNGI, ...parsed };
+        }
+      } catch (_) {}
+      return DEFAULT_HUBUNGI;
+    }
+
+    function moveGaleriSlide(delta) {
+      const list = getGaleriList();
+      if (!list.length) return;
+      galeriSlideIndex = (galeriSlideIndex + delta + list.length) % list.length;
+      renderGaleriSlideshow();
+    }
+
+    function renderGaleriSlideshow() {
+      const mount = document.getElementById('galeriSlideshowMount');
+      const badge = document.getElementById('galeriCounterBadge');
+      if (!mount) return;
+      const list = getGaleriList();
+      if (galeriSlideIndex >= list.length) galeriSlideIndex = 0;
+      if (!list.length) {
+        if (badge) badge.textContent = '0 / 0';
+        mount.innerHTML = `<div class="p-10 text-center text-slate-300 text-sm">Belum ada gambar dalam galeri.</div>`;
+        return;
+      }
+      const item = list[galeriSlideIndex];
+      if (badge) badge.textContent = `${galeriSlideIndex + 1} / ${list.length}`;
+
+      mount.innerHTML = `
+        <div class="relative w-full h-[260px] sm:h-[360px] md:h-[420px] bg-slate-900 overflow-hidden">
+          <img src="${item.imageUrl}" alt="${item.tajuk}" class="w-full h-full object-cover transition-all duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+
+          <!-- Arrow Kiri -->
+          <button type="button" onclick="moveGaleriSlide(-1)" aria-label="Gambar sebelum" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-maroon-800 text-white flex items-center justify-center shadow-lg border border-white/20 transition">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <!-- Arrow Kanan -->
+          <button type="button" onclick="moveGaleriSlide(1)" aria-label="Gambar seterusnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-maroon-800 text-white flex items-center justify-center shadow-lg border border-white/20 transition">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+          <!-- Tajuk & Keterangan -->
+          <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-6 space-y-1">
+            <h3 class="text-lg sm:text-2xl font-extrabold drop-shadow" style="color:#ffffff !important;">${item.tajuk}</h3>
+            <p class="text-xs sm:text-sm max-w-3xl leading-relaxed" style="color:#e2e8f0 !important;">${item.keterangan}</p>
+            <div class="flex items-center gap-1.5 pt-2">
+              ${list.map((_, i) => `<button type="button" onclick="galeriSlideIndex=${i};renderGaleriSlideshow();" class="h-2 rounded-full transition-all ${i === galeriSlideIndex ? 'w-6 bg-amber-400' : 'w-2 bg-white/50 hover:bg-white/80'}"></button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHubungiKami() {
+      const mount = document.getElementById('hubungiKamiMount');
+      if (!mount) return;
+      const d = getHubungiData();
+      mount.innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4 flex flex-col justify-center">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-maroon-800/10 text-maroon-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-building-columns"></i></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nama Jabatan</div>
+              <div class="text-sm sm:text-base font-bold text-slate-900">${d.nama}</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Alamat</div>
+              <div class="text-sm text-slate-700 whitespace-pre-line">${d.alamat}</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Emel Rasmi</div>
+              <a href="mailto:${d.email}" class="text-sm font-semibold text-emerald-700 hover:underline">${d.email}</a>
+            </div>
+          </div>
+          ${d.telefon ? `
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Telefon</div>
+              <div class="text-sm font-semibold text-slate-800">${d.telefon}</div>
+            </div>
+          </div>` : ''}
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 min-h-[260px] shadow-inner">
+          <iframe src="${d.mapUrl}" width="100%" height="100%" style="border:0;min-height:260px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      `;
+    }
+
+    function renderGaleriAdmin() {
+      const list = getGaleriList();
+      const countEl = document.getElementById('galeriAdminCount');
+      const listEl = document.getElementById('galeriAdminList');
+      if (countEl) countEl.textContent = `${list.length} item`;
+      if (listEl) {
+        listEl.innerHTML = list.length ? list.map((g, i) => `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-navy-900 border border-slate-700/70">
+            <img src="${g.imageUrl}" alt="${g.tajuk}" class="w-20 h-14 rounded-lg object-cover shrink-0 border border-slate-300" />
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-white text-xs sm:text-sm truncate">${g.tajuk}</div>
+              <div class="text-[11px] text-slate-400 line-clamp-2">${g.keterangan}</div>
+            </div>
+            <button type="button" onclick="deleteGaleriItem('${g.id}')" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-semibold shrink-0"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('') : `<div class="text-center text-slate-400 text-sm py-8">Tiada gambar dalam galeri.</div>`;
+      }
+
+      const d = getHubungiData();
+      if (document.getElementById('hubNama')) document.getElementById('hubNama').value = d.nama || '';
+      if (document.getElementById('hubEmail')) document.getElementById('hubEmail').value = d.email || '';
+      if (document.getElementById('hubAlamat')) document.getElementById('hubAlamat').value = d.alamat || '';
+      if (document.getElementById('hubTelefon')) document.getElementById('hubTelefon').value = d.telefon || '';
+      if (document.getElementById('hubMapUrl')) document.getElementById('hubMapUrl').value = d.mapUrl || '';
+    }
+
+    async function handleAddGaleri(e) {
+      e.preventDefault();
+      const tajuk = document.getElementById('galTajuk').value.trim();
+      const keterangan = document.getElementById('galKeterangan').value.trim();
+      const urlInput = document.getElementById('galUrl').value.trim();
+      const fileObj = (typeof uploadedPreviews !== 'undefined') ? uploadedPreviews['galPreview'] : null;
+
+      let imageUrl = urlInput;
+      if (fileObj) {
+        imageUrl = await uploadFileToDrive(fileObj);
+      }
+      if (!imageUrl) {
+        return showToast('Sila muat naik gambar atau tampal URL gambar.', 'warn');
+      }
+
+      const current = getGaleriList();
+      const updated = [...current, { id: 'GAL-' + Date.now(), tajuk, keterangan, imageUrl }];
+      localStorage.setItem('jpis_galeri', JSON.stringify(updated));
+      e.target.reset();
+      if (document.getElementById('galPreview')) document.getElementById('galPreview').innerHTML = '';
+      if (typeof uploadedPreviews !== 'undefined') delete uploadedPreviews['galPreview'];
+      galeriSlideIndex = updated.length - 1;
+      renderGaleriSlideshow();
+      renderGaleriAdmin();
+      showToast('Gambar galeri berjaya ditambah.');
+    }
+
+    function deleteGaleriItem(id) {
+      if (!confirm('Padam gambar ini daripada galeri?')) return;
+      const updated = getGaleriList().filter(g => g.id !== id);
+      localStorage.setItem('jpis_galeri', JSON.stringify(updated));
+      galeriSlideIndex = 0;
+      renderGaleriSlideshow();
+      renderGaleriAdmin();
+      showToast('Gambar galeri telah dipadam.');
+    }
+
+    function handleSaveHubungi(e) {
+      e.preventDefault();
+      const data = {
+        nama: document.getElementById('hubNama').value.trim(),
+        email: document.getElementById('hubEmail').value.trim(),
+        alamat: document.getElementById('hubAlamat').value.trim(),
+        telefon: document.getElementById('hubTelefon').value.trim(),
+        mapUrl: document.getElementById('hubMapUrl').value.trim() || DEFAULT_HUBUNGI.mapUrl
+      };
+      localStorage.setItem('jpis_hubungi', JSON.stringify(data));
+      renderHubungiKami();
+      showToast('Maklumat Hubungi Kami berjaya disimpan.');
+    }
+
+    function initSiteVisitCounter() {
+      const key = 'jpis_visit_count';
+      let count = parseInt(localStorage.getItem(key) || '0', 10);
+      if (isNaN(count) || count < 0) count = 0;
+      if (!sessionStorage.getItem('jpis_visit_counted')) {
+        count += 1;
+        localStorage.setItem(key, String(count));
+        sessionStorage.setItem('jpis_visit_counted', '1');
+      }
+      const el = document.getElementById('siteVisitCounter');
+      if (el) el.textContent = count.toLocaleString('ms-MY');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       populateKehadiranMonthDropdown();
       renderAll();
@@ -8222,4 +8566,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v102.html.
+Displaying index_full-v103.html.
