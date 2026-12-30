@@ -1,4 +1,4 @@
-index_full-v107.html
+index.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2155,6 +2155,7 @@ index_full-v107.html
     }
 
     function switchAdminTab(tabId) {
+      if (tabId) localStorage.setItem('jpis_last_admin_subtab', tabId);
       document.querySelectorAll('.adm-pane').forEach(p => p.classList.add('hidden'));
       document.querySelectorAll('.adm-tab-btn').forEach(b => {
         b.className = 'adm-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
@@ -4557,6 +4558,10 @@ index_full-v107.html
         btn.className = (isHidden ? 'hidden ' : '') + 'role-tab-btn-' + role + ' px-4 py-2 rounded-lg text-sm font-semibold ' + activeColor + ' text-white';
       }
 
+      if (role === 'admin' && tabId === 'pengurusan') {
+        const lastAdmTab = localStorage.getItem('jpis_last_admin_subtab') || 'staf';
+        if (document.getElementById('admpane-' + lastAdmTab)) switchAdminTab(lastAdmTab);
+      }
       if (tabId === 'home') {
         renderAllHebahan();
         updatePICProgramTabs();
@@ -8546,6 +8551,58 @@ function normalizeKPIProgram(p) {
       `;
     }
 
+    
+    function openEditGaleriModal(id) {
+      const list = getGaleriList();
+      const item = list.find(g => String(g.id) === String(id));
+      if (!item) return;
+      document.getElementById('editGalId').value = item.id;
+      document.getElementById('editGalTajuk').value = item.tajuk || '';
+      document.getElementById('editGalKeterangan').value = item.keterangan || '';
+      document.getElementById('editGalUrl').value = '';
+      document.getElementById('editGalFile').value = '';
+      if (typeof uploadedPreviews !== 'undefined') delete uploadedPreviews['editGalPreview'];
+      document.getElementById('editGalPreview').innerHTML = item.imageUrl
+        ? `<img src="${item.imageUrl}" class="h-24 rounded-lg border border-slate-700 object-cover mt-1" />`
+        : '';
+      document.getElementById('editGaleriModal').classList.remove('hidden');
+    }
+
+    function closeEditGaleriModal() {
+      const m = document.getElementById('editGaleriModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function handleSaveEditGaleri(e) {
+      e.preventDefault();
+      const id = document.getElementById('editGalId').value;
+      const tajuk = document.getElementById('editGalTajuk').value.trim();
+      const keterangan = document.getElementById('editGalKeterangan').value.trim();
+      const urlInput = document.getElementById('editGalUrl').value.trim();
+      const list = getGaleriList();
+      const idx = list.findIndex(g => String(g.id) === String(id));
+      if (idx === -1) return;
+
+      let imageUrl = list[idx].imageUrl || '';
+      if (typeof uploadedPreviews !== 'undefined' && uploadedPreviews['editGalPreview'] && uploadedPreviews['editGalPreview'].dataUrl) {
+        imageUrl = await uploadFileToDrive(uploadedPreviews['editGalPreview']);
+        delete uploadedPreviews['editGalPreview'];
+      } else if (urlInput) {
+        imageUrl = urlInput;
+      }
+
+      list[idx] = { ...list[idx], tajuk, keterangan, imageUrl };
+      if (typeof saveGaleriList === 'function') {
+        saveGaleriList(list);
+      } else {
+        localStorage.setItem('jpis_galeri', JSON.stringify(list));
+      }
+      closeEditGaleriModal();
+      renderGaleriAdmin();
+      if (typeof renderGaleriSlideshow === 'function') renderGaleriSlideshow();
+      showToast('Slide galeri berjaya dikemaskini.');
+    }
+
     function renderGaleriAdmin() {
       const list = getGaleriList();
       const countEl = document.getElementById('galeriAdminCount');
@@ -8559,7 +8616,10 @@ function normalizeKPIProgram(p) {
               <div class="font-bold text-white text-xs sm:text-sm truncate">${g.tajuk}</div>
               <div class="text-[11px] text-slate-400 line-clamp-2">${g.keterangan}</div>
             </div>
-            <button type="button" onclick="deleteGaleriItem('${g.id}')" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-semibold shrink-0"><i class="fa-solid fa-trash"></i></button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openEditGaleriModal('${g.id}')" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold transition" title="Edit Slide"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" onclick="deleteGaleriItem('${g.id}')" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-semibold transition" title="Padam Slide"><i class="fa-solid fa-trash"></i></button>
+            </div>
           </div>
         `).join('') : `<div class="text-center text-slate-400 text-sm py-8">Tiada gambar dalam galeri.</div>`;
       }
@@ -8650,4 +8710,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v107.html.
+Displaying index.html.
