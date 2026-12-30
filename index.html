@@ -1,4 +1,4 @@
-index_full-v109.html
+index_full-v110.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2519,7 +2519,9 @@ index_full-v109.html
       'jpis_kpi_master': { sheet: 'KPI_Master', mode: 'json' },
       'jpis_kp_emails': { sheet: 'KP_Emails', mode: 'json' },
       'jpis_lecturer_accounts': { sheet: 'Lecturer_Accounts', mode: 'json' },
-      'jpis_role_accounts': { sheet: 'Role_Accounts', mode: 'json' }
+      'jpis_role_accounts': { sheet: 'Role_Accounts', mode: 'json' },
+      'jpis_galeri': { sheet: 'Galeri', mode: 'json' },
+      'jpis_hubungi': { sheet: 'Hubungi', mode: 'json' }
     };
     const _syncDebounceTimers = {};
     localStorage.setItem = function(key, value) {
@@ -8479,9 +8481,9 @@ function normalizeKPIProgram(p) {
     function getGaleriList() {
       try {
         const raw = localStorage.getItem('jpis_galeri');
-        if (raw) {
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
       return DEFAULT_GALERI;
@@ -8698,12 +8700,18 @@ function normalizeKPIProgram(p) {
 
     function deleteGaleriItem(id) {
       if (!confirm('Padam gambar ini daripada galeri?')) return;
-      const updated = getGaleriList().filter(g => g.id !== id);
+      const updated = getGaleriList().filter(g => String(g.id) !== String(id));
       localStorage.setItem('jpis_galeri', JSON.stringify(updated));
       galeriSlideIndex = 0;
       renderGaleriSlideshow();
       renderGaleriAdmin();
       showToast('Gambar galeri telah dipadam.');
+      postSheetAction({
+        action: 'upsert_kv',
+        sheet: 'Galeri',
+        key: 'jpis_galeri',
+        json: JSON.stringify(updated)
+      }).catch(() => {});
     }
 
     function handleSaveHubungi(e) {
@@ -8747,4 +8755,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v109.html.
+Displaying index_full-v110.html.
