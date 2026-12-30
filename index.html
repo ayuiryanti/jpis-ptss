@@ -1,4 +1,4 @@
-index_full-v111.html
+index_full-v112.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1048,8 +1048,8 @@ index_full-v111.html
                 <textarea id="galKeterangan" rows="3" required placeholder="Ringkasan aktiviti atau program..." class="w-full rounded-lg bg-navy-900 border border-slate-700 px-3 py-2 text-white"></textarea>
               </div>
               <div class="p-3 rounded-xl bg-navy-900/70 border border-sky-500/40 space-y-2">
-                <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-image mr-1"></i> Muat Naik Gambar atau Tampal URL</label>
-                <input id="galFile" type="file" accept="image/*" onchange="previewFile(this, 'galPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
+                <label class="block text-xs font-semibold text-sky-300"><i class="fa-solid fa-images mr-1"></i> Muat Naik Gambar (Maksimum 5 gambar) atau Tampal URL</label>
+                <input id="galFile" type="file" multiple accept="image/*" onchange="previewGaleriFiles(this, 'galPreview')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white" />
                 <input id="galUrl" type="url" placeholder="ATAU Tampal URL gambar (https://...)" class="w-full rounded-lg bg-navy-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
                 <div id="galPreview"></div>
               </div>
@@ -8674,31 +8674,90 @@ function normalizeKPIProgram(p) {
       if (document.getElementById('hubMapUrl')) document.getElementById('hubMapUrl').value = d.mapUrl || '';
     }
 
+    let galeriPendingFiles = [];
+
+    function previewGaleriFiles(input, previewId) {
+      const box = document.getElementById(previewId);
+      const files = Array.from(input.files || []);
+      if (files.length > 5) {
+        showToast('Had maksimum ialah 5 gambar sahaja sekali muat naik. Hanya 5 gambar pertama dipilih.', 'warn');
+      }
+      const selected = files.slice(0, 5);
+      galeriPendingFiles = [];
+      if (!box) return;
+      if (!selected.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `<div class="text-[11px] text-sky-300 font-semibold mb-1.5">${selected.length} / 5 gambar dipilih:</div><div id="${previewId}-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5"></div>`;
+      const grid = document.getElementById(previewId + '-grid');
+      selected.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          galeriPendingFiles.push({ name: file.name, type: file.type, dataUrl });
+          if (grid) {
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            img.alt = file.name;
+            img.className = 'w-full h-14 object-cover rounded-lg border border-sky-400/50';
+            grid.appendChild(img);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handleAddGaleri(e) {
       e.preventDefault();
       const tajuk = document.getElementById('galTajuk').value.trim();
       const keterangan = document.getElementById('galKeterangan').value.trim();
       const urlInput = document.getElementById('galUrl').value.trim();
-      const fileObj = (typeof uploadedPreviews !== 'undefined') ? uploadedPreviews['galPreview'] : null;
 
-      let imageUrl = urlInput;
-      if (fileObj) {
-        imageUrl = await uploadFileToDrive(fileObj);
+      const newItems = [];
+      if (galeriPendingFiles.length > 0) {
+        const toUpload = galeriPendingFiles.slice(0, 5);
+        for (let i = 0; i < toUpload.length; i++) {
+          const imageUrl = await uploadFileToDrive(toUpload[i]);
+          if (imageUrl) {
+            newItems.push({
+              id: 'GAL-' + Date.now() + '-' + i,
+              tajuk,
+              keterangan,
+              imageUrl
+            });
+          }
+        }
+      } else if (urlInput) {
+        newItems.push({
+          id: 'GAL-' + Date.now(),
+          tajuk,
+          keterangan,
+          imageUrl: urlInput
+        });
       }
-      if (!imageUrl) {
-        return showToast('Sila muat naik gambar atau tampal URL gambar.', 'warn');
+
+      if (!newItems.length) {
+        return showToast('Sila muat naik sekurang-kurangnya 1 gambar (maksimum 5) atau tampal URL gambar.', 'warn');
       }
 
       const current = getGaleriList();
-      const updated = [...current, { id: 'GAL-' + Date.now(), tajuk, keterangan, imageUrl }];
+      const updated = [...current, ...newItems];
       localStorage.setItem('jpis_galeri', JSON.stringify(updated));
       e.target.reset();
+      galeriPendingFiles = [];
       if (document.getElementById('galPreview')) document.getElementById('galPreview').innerHTML = '';
       if (typeof uploadedPreviews !== 'undefined') delete uploadedPreviews['galPreview'];
       galeriSlideIndex = updated.length - 1;
       renderGaleriSlideshow();
       renderGaleriAdmin();
-      showToast('Gambar galeri berjaya ditambah.');
+      showToast(`${newItems.length} gambar galeri berjaya ditambah.`);
+      postSheetAction({
+        action: 'upsert_kv',
+        sheet: 'Galeri',
+        key: 'jpis_galeri',
+        json: JSON.stringify(updated)
+      }).catch(() => {});
     }
 
     function deleteGaleriItem(id) {
@@ -8758,4 +8817,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v111.html.
+Displaying index_full-v112.html.
