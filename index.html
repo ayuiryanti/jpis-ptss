@@ -1,4 +1,4 @@
-index.html
+index_full-v109.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -1359,6 +1359,7 @@ index.html
           <button onclick="switchRoleTab('lec', 'hebahan')" id="lec-tabbtn-hebahan" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullhorn mr-1 text-emerald-400"></i> Hebahan</button>
           <button onclick="switchRoleTab('lec', 'borang')" id="lec-tabbtn-borang" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-file-lines mr-1 text-amber-400"></i> Borang</button>
           <button onclick="switchRoleTab('lec', 'program')" id="lec-tabbtn-program" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-graduation-cap mr-1 text-sky-400"></i> <span id="lecProgTabLabel">Program</span></button>
+          <button onclick="switchRoleTab('lec', 'galeri')" id="lec-tabbtn-galeri" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-images mr-1 text-sky-400"></i> Galeri</button>
           <button onclick="switchRoleTab('lec', 'kpi')" id="lec-tabbtn-kpi" class="hidden role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-bullseye mr-1 text-pink-400"></i> Program KPI</button>
           <button onclick="switchRoleTab('lec', 'statistik')" id="lec-tabbtn-statistik" class="role-tab-btn-lec px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-chart-column mr-1 text-sky-400"></i> Statistik</button>
         </div>
@@ -1508,6 +1509,11 @@ index.html
         <!-- TAB: UNIT PROGRAM PENSYARAH -->
         <div id="lec-tabpane-program" class="role-tabpane-lec hidden space-y-4">
           <div id="progContent-lec"></div>
+        </div>
+
+        <!-- TAB: GALERI (KHUSUS PIC UNIT YANG DIBENARKAN) -->
+        <div id="lec-tabpane-galeri" class="role-tabpane-lec hidden space-y-4">
+          <div id="galeriMount-lec"></div>
         </div>
 
         <!-- TAB: PROGRAM KPI KETUA PROGRAM (Walaupun bukan PIC) -->
@@ -2168,7 +2174,15 @@ index.html
       if (tabId === 'kpitambah') renderKPITambahForm('admin');
       if (tabId === 'peruntukan') renderPeruntukanAdmin();
       if (tabId === 'unit') renderUnitManagementAdmin();
-      if (tabId === 'galeri') renderGaleriAdmin();
+      if (tabId === 'galeri') {
+        const admGalPane = document.getElementById('admpane-galeri');
+        const lecGalMount = document.getElementById('galeriMount-lec');
+        if (admGalPane && lecGalMount) {
+          const galGrid = lecGalMount.querySelector('.grid');
+          if (galGrid) admGalPane.insertBefore(galGrid, admGalPane.firstChild);
+        }
+        renderGaleriAdmin();
+      }
     }
 
     function setApiStatus(ok, text) {
@@ -3201,6 +3215,19 @@ index.html
       }
       return true;
     }
+    
+    // Semak sama ada pensyarah/PIC Unit ada akses untuk mengemaskini Galeri
+    function canManageGaleri(lec) {
+      if (!lec) return false;
+      const unitStr = String(getVal(lec, 'PIC Unit', 'picUnit') || '').toUpperCase();
+      if (!unitStr) return false;
+      const allowedUnits = [
+        'KOMUNIKASI KORPORAT DAN TEKNOLOGI MAKLUMAT',
+        'PEMANTAUAN TAKWIM'
+      ];
+      return allowedUnits.some(u => unitStr.includes(u));
+    }
+
     function hasValidPortfolio(lec) {
       if (!lec) return false;
       return hasValidUnit(lec) || isStaffKP(getVal(lec, 'Email', 'email'));
@@ -3285,6 +3312,8 @@ index.html
       }
       const lecKpiTabBtn = document.getElementById('lec-tabbtn-kpi');
       if (lecKpiTabBtn) lecKpiTabBtn.classList.toggle('hidden', !isKP);
+      const lecGalTabBtn = document.getElementById('lec-tabbtn-galeri');
+      if (lecGalTabBtn) lecGalTabBtn.classList.toggle('hidden', !canManageGaleri(s));
       if (typeof updatePICProgramTabs === 'function') updatePICProgramTabs();
       if (!hasPortfolio) {
         const savedLec = localStorage.getItem('jpis_last_tab_lec');
@@ -4561,6 +4590,14 @@ index.html
       if (role === 'admin' && tabId === 'pengurusan') {
         const lastAdmTab = localStorage.getItem('jpis_last_admin_subtab') || 'staf';
         if (document.getElementById('admpane-' + lastAdmTab)) switchAdminTab(lastAdmTab);
+      }
+      if (role === 'lec' && tabId === 'galeri') {
+        const galMount = document.getElementById('galeriMount-lec');
+        const galGrid = document.querySelector('#admpane-galeri > .grid');
+        if (galMount && galGrid) {
+          galMount.appendChild(galGrid);
+          if (typeof renderGaleriAdmin === 'function') renderGaleriAdmin();
+        }
       }
       if (tabId === 'home') {
         renderAllHebahan();
@@ -8710,4 +8747,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index.html.
+Displaying index_full-v109.html.
