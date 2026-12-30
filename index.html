@@ -1,4 +1,4 @@
-index_full-v110.html
+index_full-v111.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -579,14 +579,14 @@ index_full-v110.html
       </div>
 
       <!-- GALERI (SLIDESHOW) -->
-      <div class="glass-card rounded-2xl p-6 border-t-4 border-t-sky-600 space-y-4">
+      <div id="galeriHomeSection" class="glass-card rounded-2xl p-6 border-t-4 border-t-sky-600 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-600 flex items-center justify-center text-lg">
               <i class="fa-solid fa-images"></i>
             </div>
             <div>
-              <h2 class="text-xl font-extrabold text-white tracking-wide">GALERI</h2>
+              <h2 class="text-xl font-extrabold text-white tracking-wide">Arkib Lensa JP</h2>
               <p class="text-xs text-slate-400">Sorotan aktiviti dan program Jabatan Perdagangan PTSS</p>
             </div>
           </div>
@@ -8508,16 +8508,19 @@ function normalizeKPIProgram(p) {
     }
 
     function renderGaleriSlideshow() {
+      const section = document.getElementById('galeriHomeSection');
       const mount = document.getElementById('galeriSlideshowMount');
       const badge = document.getElementById('galeriCounterBadge');
       if (!mount) return;
       const list = getGaleriList();
       if (galeriSlideIndex >= list.length) galeriSlideIndex = 0;
       if (!list.length) {
+        if (section) section.classList.add('hidden');
         if (badge) badge.textContent = '0 / 0';
-        mount.innerHTML = `<div class="p-10 text-center text-slate-300 text-sm">Belum ada gambar dalam galeri.</div>`;
+        mount.innerHTML = '';
         return;
       }
+      if (section) section.classList.remove('hidden');
       const item = list[galeriSlideIndex];
       if (badge) badge.textContent = `${galeriSlideIndex + 1} / ${list.length}`;
 
@@ -8755,4 +8758,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v110.html.
+Displaying index_full-v111.html.
