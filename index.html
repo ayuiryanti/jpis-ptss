@@ -1,4 +1,4 @@
-index_full-v105.html
+index_full-v106.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -3273,7 +3273,11 @@ index_full-v105.html
         const defaultOpt = prefix === 'admin'
           ? '<option value="PENGURUSAN JABATAN">PENGURUSAN JABATAN</option>'
           : '<option value="PENGURUSAN PROGRAM (KETUA PROGRAM)">PENGURUSAN PROGRAM (KETUA PROGRAM)</option>';
+        const prevVal = sel.value;
         sel.innerHTML = defaultOpt + units.map(u => `<option value="${u}">${u}</option>`).join('');
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
         });
       });
     }
@@ -8589,17 +8593,17 @@ function normalizeKPIProgram(p) {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const lastView = localStorage.getItem('jpis_last_view');
       populateKehadiranMonthDropdown();
       renderAll();
       renderCalendarDashboard();
-      const lastView = localStorage.getItem('jpis_last_view');
       if (lastView && document.getElementById('view-' + lastView)) {
         navigate(lastView);
       }
-      syncAllData();
+      syncAllData(true);
       fetchKehadiran('pensyarah', true);
     });
   </script>
 </body>
 </html>
-Displaying index_full-v105.html.
+Displaying index_full-v106.html.
