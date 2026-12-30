@@ -1,4 +1,4 @@
-index_full-v112.html
+index_full-v113.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -8524,6 +8524,36 @@ function normalizeKPIProgram(p) {
       const item = list[galeriSlideIndex];
       if (badge) badge.textContent = `${galeriSlideIndex + 1} / ${list.length}`;
 
+      // Kumpulkan program unik berdasarkan tajuk untuk paparan thumbnail jika > 1 program
+      const programGroups = [];
+      const groupMap = new Map();
+      list.forEach((g, idx) => {
+        const key = (g.tajuk || 'Program').trim().toUpperCase();
+        if (!groupMap.has(key)) {
+          const obj = { tajuk: g.tajuk || 'Program', keterangan: g.keterangan || '', imageUrl: g.imageUrl, firstIdx: idx, count: 1 };
+          groupMap.set(key, obj);
+          programGroups.push(obj);
+        } else {
+          groupMap.get(key).count++;
+        }
+      });
+
+      const activeKey = (item.tajuk || 'Program').trim().toUpperCase();
+      const thumbStrip = programGroups.length > 1 ? `
+        <div class="bg-slate-950/90 border-t border-white/10 p-3 flex items-center gap-2.5 overflow-x-auto custom-scroll">
+          ${programGroups.map(p => {
+            const isActive = (p.tajuk || 'Program').trim().toUpperCase() === activeKey;
+            return `
+              <button type="button" onclick="galeriSlideIndex=${p.firstIdx};renderGaleriSlideshow();" class="shrink-0 flex items-center gap-2.5 p-1.5 pr-3 rounded-xl border transition text-left ${isActive ? 'bg-sky-900/60 border-sky-400 shadow-lg ring-1 ring-sky-400/50' : 'bg-slate-900/80 border-white/15 hover:border-white/40'}">
+                <img src="${p.imageUrl}" alt="${p.tajuk}" class="w-12 h-9 rounded-lg object-cover shrink-0 border border-white/20" />
+                <div class="min-w-0 max-w-[140px]">
+                  <div class="text-[11px] font-bold truncate" style="color:#ffffff !important;">${p.tajuk}</div>
+                  <div class="text-[10px]" style="color:#94a3b8 !important;">${p.count} gambar</div>
+                </div>
+              </button>`;
+          }).join('')}
+        </div>` : '';
+
       mount.innerHTML = `
         <div class="relative w-full h-[260px] sm:h-[360px] md:h-[420px] bg-slate-900 overflow-hidden">
           <img src="${item.imageUrl}" alt="${item.tajuk}" class="w-full h-full object-cover transition-all duration-300" />
@@ -8548,6 +8578,7 @@ function normalizeKPIProgram(p) {
             </div>
           </div>
         </div>
+        ${thumbStrip}
       `;
     }
 
@@ -8817,4 +8848,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v112.html.
+Displaying index_full-v113.html.
