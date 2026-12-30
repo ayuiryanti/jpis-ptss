@@ -1,4 +1,4 @@
-index_full-v106.html
+index_full-v107.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2352,7 +2352,7 @@ index_full-v106.html
           // 1. Masukkan semua data tempatan sedia ada dahulu
           localList.forEach(lp => mergedMap.set(String(lp.id).trim(), lp));
 
-          // 2. Gabungkan dengan data Google Sheet tanpa memadam medan tempatan yang sudah berisi
+          // 2. Gabungkan dengan data Google Sheet: kekalkan pindaan tempatan (seperti SDG) secara kekal
           remoteNormalized.forEach(rp => {
             const rid = String(rp.id).trim();
             if (!mergedMap.has(rid)) {
@@ -2365,7 +2365,11 @@ index_full-v106.html
                 const rv = rp[k];
                 const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
                 const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
-                if (rEmpty && lHas) merged[k] = lv;
+                if (rEmpty && lHas) {
+                  merged[k] = lv;
+                } else if (k.toLowerCase().includes('sdg') && lHas) {
+                  merged[k] = lv;
+                }
               });
               mergedMap.set(rid, merged);
             }
@@ -2401,9 +2405,28 @@ index_full-v106.html
         }
         if (Array.isArray(kpEmailsArr) && kpEmailsArr.length > 0 && kpEmailsArr[0].JSON) {
           try {
-            state.kpEmails = JSON.parse(kpEmailsArr[0].JSON);
-            localStorage.setItem('jpis_kp_emails', JSON.stringify(state.kpEmails));
+            const remoteKP = JSON.parse(kpEmailsArr[0].JSON);
+            if (Array.isArray(remoteKP) && remoteKP.length > 0) {
+              state.kpEmails = remoteKP;
+              _origSetItem('jpis_kp_emails', JSON.stringify(state.kpEmails));
+            } else if (Array.isArray(state.kpEmails) && state.kpEmails.length > 0) {
+              // Kekalkan lantikan tempatan & segerakkan semula ke Google Sheet
+              postSheetAction({
+                action: 'upsert_kv',
+                sheet: 'KP_Emails',
+                key: 'jpis_kp_emails',
+                json: JSON.stringify(state.kpEmails)
+              }).catch(() => {});
+            }
           } catch (_) {}
+        } else if (Array.isArray(state.kpEmails) && state.kpEmails.length > 0) {
+          // Jika Google Sheet belum ada rekod KP_Emails, simpan rekod tempatan secara kekal
+          postSheetAction({
+            action: 'upsert_kv',
+            sheet: 'KP_Emails',
+            key: 'jpis_kp_emails',
+            json: JSON.stringify(state.kpEmails)
+          }).catch(() => {});
         }
         if (Array.isArray(lecAccArr) && lecAccArr.length > 0 && lecAccArr[0].JSON) {
           try {
@@ -2498,6 +2521,21 @@ index_full-v106.html
               key: key,
               json: value
             }).catch(() => {});
+          } else if (cfg.mode === 'array' && key === 'jpis_kpi_programs') {
+            // Segerakkan semula data penuh KPI/SDG ke Google Sheet supaya pindaan tidak hilang
+            const arr = JSON.parse(value || '[]');
+            if (Array.isArray(arr)) {
+              arr.forEach(item => {
+                if (item && item.id) {
+                  postSheetAction({
+                    action: 'upsert_kpi_program',
+                    sheet: 'KPI_Programs',
+                    id: item.id,
+                    data: item
+                  }).catch(() => {});
+                }
+              });
+            }
           }
         } catch (_) {}
       }, 600);
@@ -3180,6 +3218,12 @@ index_full-v106.html
       if (checked && !state.kpEmails.includes(e)) state.kpEmails.push(e);
       if (!checked) state.kpEmails = state.kpEmails.filter(x => x !== e);
       localStorage.setItem('jpis_kp_emails', JSON.stringify(state.kpEmails));
+      postSheetAction({
+        action: 'upsert_kv',
+        sheet: 'KP_Emails',
+        key: 'jpis_kp_emails',
+        json: JSON.stringify(state.kpEmails)
+      }).catch(() => {});
       showToast(checked ? `Akses Ketua Program diaktifkan untuk ${e}` : `Akses Ketua Program dibuang untuk ${e}`);
       if (state.currentLecturer && String(getVal(state.currentLecturer,'Email','email')).trim().toLowerCase() === e) {
         updateLecturerAuthUI();
@@ -8606,4 +8650,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v106.html.
+Displaying index_full-v107.html.
