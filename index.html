@@ -1,4 +1,4 @@
-index_full-v113.html
+index_full-v114.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2632,16 +2632,14 @@ index_full-v113.html
 
     function populateKehadiranMonthDropdown() {
       const MONTHS_CODE = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGO', 'SEP', 'OKT', 'NOV', 'DIS'];
-      const currentMonthIdx = new Date().getMonth(); // 0 = JAN ... 11 = DIS
-      const allowedMonths = MONTHS_CODE.slice(0, currentMonthIdx + 1);
-      const currentCode = MONTHS_CODE[currentMonthIdx];
-
       ['pensyarahMonthSelect', 'adminMonthSelect'].forEach(selId => {
         const sel = document.getElementById(selId);
         if (!sel) return;
         const prevVal = sel.value;
-        sel.innerHTML = allowedMonths.map(m => `<option value="${m}">${m}</option>`).join('');
-        sel.value = allowedMonths.includes(prevVal) ? prevVal : currentCode;
+        if (sel.options.length !== MONTHS_CODE.length) {
+          sel.innerHTML = MONTHS_CODE.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+        sel.value = MONTHS_CODE.includes(prevVal) ? prevVal : 'JAN';
       });
     }
 
@@ -8848,4 +8846,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v113.html.
+Displaying index_full-v114.html.
