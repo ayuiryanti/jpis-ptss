@@ -1,4 +1,4 @@
-index_full-v121.html
+index_full-v122.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2363,6 +2363,8 @@ index_full-v121.html
             .map(normalizeKPIProgram)
             .filter(p => p && !deletedIds.includes(String(p.id).trim()));
 
+          const lastEditTs = Number(localStorage.getItem('jpis_kpi_last_edit_ts') || 0);
+          const isRecentLocalEdit = (Date.now() - lastEditTs) < 120000; // 2 minit perlindungan selepas edit
           const mergedMap = new Map();
           // 1. Masukkan semua data tempatan sedia ada dahulu
           localList.forEach(lp => mergedMap.set(String(lp.id).trim(), lp));
@@ -2376,7 +2378,7 @@ index_full-v121.html
               const lp = mergedMap.get(rid);
               const lTime = Number(lp.updatedAt || 0);
               const rTime = Number(rp.updatedAt || 0);
-              const useLocal = (lTime >= rTime);
+              const useLocal = isRecentLocalEdit || (lTime >= rTime);
               const merged = useLocal ? { ...rp, ...lp } : { ...lp, ...rp };
               Object.keys(lp).forEach(k => {
                 const lv = lp[k];
@@ -6563,7 +6565,8 @@ function renderKPITambahForm(role) {
         jumlah: os29 + os42,
         kertasKerjaUrl: kkUrl,
         laporanUrl: lapUrl,
-        gambarUrls: gambarUrls.slice(0, 5)
+        gambarUrls: gambarUrls.slice(0, 5),
+        updatedAt: Date.now()
       };
 
       if (existingIdx !== -1) {
@@ -6654,7 +6657,8 @@ function normalizeKPIProgram(p) {
         gambarUrls: parseJSONSafe(getVal(p, 'gambarUrls', 'Gambar URLs', 'Gambar'), []),
         kpi411Programs: parseJSONSafe(getVal(p, 'kpi411Programs', 'KPI 4.1.1 Programs'), []),
         tempohJam: parseInt(getVal(p, 'tempohJam', 'Tempoh Jam') || 0, 10) || 0,
-        tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0
+        tempohMinit: parseInt(getVal(p, 'tempohMinit', 'Tempoh Minit') || 0, 10) || 0,
+        updatedAt: Number(getVal(p, 'updatedAt', 'Updated At', 'updated_at') || 0) || 0
       };
     }
 
@@ -9096,4 +9100,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v121.html.
+Displaying index_full-v122.html.
