@@ -2539,21 +2539,22 @@ index_full-v120.html
               json: value
             }).catch(() => {});
           } else if (cfg.mode === 'array' && key === 'jpis_kpi_programs') {
-            // Segerakkan semula data penuh KPI/SDG ke Google Sheet supaya pindaan tidak hilang
-            const arr = JSON.parse(value || '[]');
-            if (Array.isArray(arr)) {
-              arr.forEach(item => {
-                if (item && item.id) {
-                  postSheetAction({
-                    action: 'upsert_kpi_program',
-                    sheet: 'KPI_Programs',
-                    id: item.id,
-                    data: item
-                  }).catch(() => {});
-                }
-              });
-            }
-          }
+  const arr = JSON.parse(value || '[]');
+  if (Array.isArray(arr)) {
+    const now = Date.now();
+    arr.forEach(item => {
+      if (item && item.id) {
+        if (!item.updatedAt) item.updatedAt = now;
+        postSheetAction({
+          action: 'upsert_kpi_program',
+          sheet: 'KPI_Programs',
+          id: item.id,
+          data: item
+        }).catch(() => {});
+      }
+    });
+  }
+}
         } catch (_) {}
       }, 600);
     };
