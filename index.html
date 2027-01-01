@@ -1,4 +1,4 @@
-index_full-v116.html
+index_full-v117.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5721,14 +5721,16 @@ index_full-v116.html
       const rows = kpiList.map((k, idx) => {
         const matched = programs.filter(p => String(p.kpiPTSS || '').trim() === k);
         const target = Number(targets[k] || 0);
-        const done = matched.length;
+        const planned = matched.length;
+        const done = matched.filter(p => typeof calcKPIProgress === 'function' ? calcKPIProgress(p) === 100 : false).length;
         const status = (target > 0 && done >= target) ? 'TERCAPAI' : (target === 0 ? 'TIADA SASARAN' : 'BELUM TERCAPAI');
         return `
           <tr>
             <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;">${idx + 1}</td>
             <td style="border:1px solid #cbd5e1;padding:8px;">${k}</td>
             <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:bold;">${target}</td>
-            <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:bold;">${done}</td>
+            <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:bold;">${planned}</td>
+            <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:bold;color:#047857;">${done}</td>
             <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:bold;color:${status === 'TERCAPAI' ? '#047857' : '#b45309'};">${status}</td>
           </tr>`;
       }).join('');
@@ -5741,7 +5743,7 @@ index_full-v116.html
         <h2>Laporan Tahunan Pemantauan KPI PTSS — Tahun ${year}</h2>
         <p>Jabatan Perdagangan • Politeknik Tuanku Syed Sirajuddin (PTSS) • Dijana daripada sistem JPiS</p>
         <table>
-          <thead><tr><th>#</th><th>KPI PTSS</th><th>Sasaran Program</th><th>Dirancang / Dilaksanakan</th><th>Status</th></tr></thead>
+          <thead><tr><th>#</th><th>KPI PTSS</th><th>Sasaran Program</th><th>Dirancang</th><th>Selesai</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
         <script>window.onload=function(){window.print();}<\/script>
@@ -5759,7 +5761,8 @@ index_full-v116.html
       const rows = kpiList.length ? kpiList.map((k, idx) => {
         const matched = programs.filter(p => String(p.kpiPTSS || '').trim() === k);
         const target = Number(targets[k] || 0);
-        const done = matched.length;
+        const planned = matched.length;
+        const done = matched.filter(p => typeof calcKPIProgress === 'function' ? calcKPIProgress(p) === 100 : false).length;
         const achieved = target > 0 && done >= target;
         const pct = target > 0 ? Math.min(100, Math.round((done / target) * 100)) : 0;
         return `
@@ -5767,7 +5770,8 @@ index_full-v116.html
             <td class="p-2.5 text-slate-400">${idx + 1}</td>
             <td class="p-2.5 text-white font-medium">${k}</td>
             <td class="p-2.5 text-center font-bold text-indigo-300">${target}</td>
-            <td class="p-2.5 text-center font-bold text-sky-300">${done}</td>
+            <td class="p-2.5 text-center font-bold text-sky-300">${planned}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-300">${done}</td>
             <td class="p-2.5 text-center">
               ${achieved
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold"><i class="fa-solid fa-thumbs-up"></i> Tercapai</span>`
@@ -5776,7 +5780,7 @@ index_full-v116.html
                     : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-600 text-white text-[11px] font-bold">${pct}%</span>`)}
             </td>
           </tr>`;
-      }).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">Belum ada KPI PTSS direkodkan.</td></tr>`;
+      }).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">Belum ada KPI PTSS direkodkan.</td></tr>`;
 
       return `
         <div class="glass-card rounded-xl p-5 border-l-4 border-l-indigo-600 space-y-4 mt-4">
@@ -5802,8 +5806,9 @@ index_full-v116.html
                 <tr>
                   <th class="p-2.5 w-10">#</th>
                   <th class="p-2.5">KPI PTSS</th>
-                  <th class="p-2.5 text-center w-28">Target</th>
-                  <th class="p-2.5 text-center w-36">Dirancang / Selesai</th>
+                  <th class="p-2.5 text-center w-24">Target</th>
+                  <th class="p-2.5 text-center w-28">Dirancang</th>
+                  <th class="p-2.5 text-center w-24">Selesai</th>
                   <th class="p-2.5 text-center w-32">Status</th>
                 </tr>
               </thead>
@@ -9067,4 +9072,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v116.html.
+Displaying index_full-v117.html.
