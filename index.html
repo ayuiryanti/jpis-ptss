@@ -1,4 +1,4 @@
-index_full-v118.html
+index_full-v119.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -5904,10 +5904,25 @@ function renderKPI411ForKetuaProgram() {
           </div>
 
           ${reminders.length ? `
-          <div class="glass-card rounded-xl p-4 border-l-4 border-l-rose-500 bg-rose-950/25 space-y-2">
-            <div class="text-xs font-bold text-rose-300 uppercase flex items-center gap-2"><i class="fa-solid fa-bell animate-bounce"></i> Peringatan Automatik (${reminders.length})</div>
-            <div class="space-y-1 text-xs text-slate-200">
-              ${reminders.map(r => `<div class="p-2 rounded-lg ${r.level==='error'?'bg-red-900/40 border border-red-700/50':'bg-amber-900/40 border border-amber-600/50'}">${r.msg}</div>`).join('')}
+          <div class="flex justify-end">
+            <button type="button" onclick="document.getElementById('kpiPeringatanPopup-${role}').classList.remove('hidden')" class="px-3.5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-bell animate-bounce"></i> Peringatan (${reminders.length})
+            </button>
+          </div>
+          <div id="kpiPeringatanPopup-${role}" class="fixed bottom-5 right-5 z-[110] w-[calc(100%-2.5rem)] max-w-md rounded-2xl shadow-2xl border-2 border-red-800 overflow-hidden" style="background-color:#dc2626;color:#ffffff;">
+            <div class="px-4 py-3 flex items-center justify-between border-b border-white/20" style="background-color:#b91c1c;">
+              <div class="text-xs font-extrabold uppercase tracking-wide flex items-center gap-2" style="color:#ffffff;">
+                <i class="fa-solid fa-bell animate-bounce"></i> Peringatan (${reminders.length})
+              </div>
+              <button type="button" onclick="document.getElementById('kpiPeringatanPopup-${role}').classList.add('hidden')" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/20 transition" style="color:#ffffff;" title="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div class="p-4 space-y-2 max-h-64 overflow-y-auto text-xs leading-relaxed" style="color:#ffffff;">
+              ${reminders.map(r => `<div class="p-2.5 rounded-lg border border-white/25" style="background-color:rgba(255,255,255,0.12);color:#ffffff;">${r.msg}</div>`).join('')}
+            </div>
+            <div class="px-4 py-2.5 flex justify-end border-t border-white/20" style="background-color:#b91c1c;">
+              <button type="button" onclick="document.getElementById('kpiPeringatanPopup-${role}').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-white text-red-700 hover:bg-red-50 text-xs font-bold shadow transition">Tutup</button>
             </div>
           </div>` : ''}
 
@@ -9072,4 +9087,5 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v118.html.
+Download
+Displaying index_full-v119.html.
