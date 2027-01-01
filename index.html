@@ -2369,26 +2369,29 @@ index_full-v120.html
 
           // 2. Gabungkan dengan data Google Sheet: kekalkan pindaan tempatan (seperti SDG) secara kekal
           remoteNormalized.forEach(rp => {
-            const rid = String(rp.id).trim();
-            if (!mergedMap.has(rid)) {
-              mergedMap.set(rid, rp);
-            } else {
-              const lp = mergedMap.get(rid);
-              const merged = { ...rp };
-              Object.keys(lp).forEach(k => {
-                const lv = lp[k];
-                const rv = rp[k];
-                const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
-                const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
-                if (rEmpty && lHas) {
-                  merged[k] = lv;
-                } else if (k.toLowerCase().includes('sdg') && lHas) {
-                  merged[k] = lv;
-                }
-              });
-              mergedMap.set(rid, merged);
-            }
-          });
+  const rid = String(rp.id).trim();
+  if (!mergedMap.has(rid)) {
+    mergedMap.set(rid, rp);
+  } else {
+    const lp = mergedMap.get(rid);
+    const lTime = Number(lp.updatedAt || 0);
+    const rTime = Number(rp.updatedAt || 0);
+    // Jika rekod tempatan lebih baharu (atau sama), kekalkan perubahan tempatan
+    const merged = (lTime >= rTime) ? { ...rp, ...lp } : { ...lp, ...rp };
+    Object.keys(lp).forEach(k => {
+      const lv = lp[k];
+      const rv = rp[k];
+      const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
+      const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
+      if (rEmpty && lHas) {
+        merged[k] = lv;
+      } else if (k.toLowerCase().includes('sdg') && lHas) {
+        merged[k] = lv;
+      }
+    });
+    mergedMap.set(rid, merged);
+  }
+});
 
           state.kpiPrograms = Array.from(mergedMap.values());
           localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
