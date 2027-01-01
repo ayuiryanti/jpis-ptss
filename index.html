@@ -1,4 +1,4 @@
-index_full-v120.html
+index_full-v121.html
 100%
 <!DOCTYPE html>
 <html lang="ms" class="dark">
@@ -2367,31 +2367,32 @@ index_full-v120.html
           // 1. Masukkan semua data tempatan sedia ada dahulu
           localList.forEach(lp => mergedMap.set(String(lp.id).trim(), lp));
 
-          // 2. Gabungkan dengan data Google Sheet: kekalkan pindaan tempatan (seperti SDG) secara kekal
+          // 2. Gabungkan dengan data Google Sheet: utamakan pindaan tempatan yang lebih baharu (updatedAt)
           remoteNormalized.forEach(rp => {
-  const rid = String(rp.id).trim();
-  if (!mergedMap.has(rid)) {
-    mergedMap.set(rid, rp);
-  } else {
-    const lp = mergedMap.get(rid);
-    const lTime = Number(lp.updatedAt || 0);
-    const rTime = Number(rp.updatedAt || 0);
-    // Jika rekod tempatan lebih baharu (atau sama), kekalkan perubahan tempatan
-    const merged = (lTime >= rTime) ? { ...rp, ...lp } : { ...lp, ...rp };
-    Object.keys(lp).forEach(k => {
-      const lv = lp[k];
-      const rv = rp[k];
-      const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
-      const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
-      if (rEmpty && lHas) {
-        merged[k] = lv;
-      } else if (k.toLowerCase().includes('sdg') && lHas) {
-        merged[k] = lv;
-      }
-    });
-    mergedMap.set(rid, merged);
-  }
-});
+            const rid = String(rp.id).trim();
+            if (!mergedMap.has(rid)) {
+              mergedMap.set(rid, rp);
+            } else {
+              const lp = mergedMap.get(rid);
+              const lTime = Number(lp.updatedAt || 0);
+              const rTime = Number(rp.updatedAt || 0);
+              const useLocal = (lTime >= rTime);
+              const merged = useLocal ? { ...rp, ...lp } : { ...lp, ...rp };
+              Object.keys(lp).forEach(k => {
+                const lv = lp[k];
+                const rv = rp[k];
+                const rEmpty = rv === '' || rv === null || rv === undefined || rv === '-' || (Array.isArray(rv) && rv.length === 0);
+                const lHas = lv !== '' && lv !== null && lv !== undefined && lv !== '-' && !(Array.isArray(lv) && lv.length === 0);
+                const kl = k.toLowerCase();
+                if (rEmpty && lHas) {
+                  merged[k] = lv;
+                } else if ((kl.includes('sdg') || kl.includes('tarikh') || kl.includes('date')) && lHas && useLocal) {
+                  merged[k] = lv;
+                }
+              });
+              mergedMap.set(rid, merged);
+            }
+          });
 
           state.kpiPrograms = Array.from(mergedMap.values());
           localStorage.setItem('jpis_kpi_programs', JSON.stringify(state.kpiPrograms));
@@ -2531,6 +2532,26 @@ index_full-v120.html
       _origSetItem(key, value);
       const cfg = _autoSyncKeyMap[key];
       if (!cfg || !navigator.onLine) return;
+      if (cfg.mode === 'array' && key === 'jpis_kpi_programs') {
+        try {
+          const arr = JSON.parse(value || '[]');
+          if (Array.isArray(arr)) {
+            const now = Date.now();
+            arr.forEach(item => {
+              if (item && item.id) {
+                if (!item.updatedAt) item.updatedAt = now;
+                postSheetAction({
+                  action: 'upsert_kpi_program',
+                  sheet: 'KPI_Programs',
+                  id: item.id,
+                  data: item
+                }).catch(() => {});
+              }
+            });
+          }
+        } catch (_) {}
+        return;
+      }
       clearTimeout(_syncDebounceTimers[key]);
       _syncDebounceTimers[key] = setTimeout(() => {
         try {
@@ -2541,23 +2562,7 @@ index_full-v120.html
               key: key,
               json: value
             }).catch(() => {});
-          } else if (cfg.mode === 'array' && key === 'jpis_kpi_programs') {
-  const arr = JSON.parse(value || '[]');
-  if (Array.isArray(arr)) {
-    const now = Date.now();
-    arr.forEach(item => {
-      if (item && item.id) {
-        if (!item.updatedAt) item.updatedAt = now;
-        postSheetAction({
-          action: 'upsert_kpi_program',
-          sheet: 'KPI_Programs',
-          id: item.id,
-          data: item
-        }).catch(() => {});
-      }
-    });
-  }
-}
+          }
         } catch (_) {}
       }, 600);
     };
@@ -9091,4 +9096,4 @@ function normalizeKPIProgram(p) {
   </script>
 </body>
 </html>
-Displaying index_full-v120.html.
+Displaying index_full-v121.html.
